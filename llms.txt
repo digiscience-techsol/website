@@ -2,7 +2,7 @@
 
 > AI-first cloud transformation partner for secure, governed, industry-specific AI solutions on Azure, AWS, and Google Cloud.
 
-DigiScience Techsol helps enterprise and mid-market teams assess AI readiness, choose practical first use cases, build secure cloud-hosted AI pilots, and add responsible AI governance before scaling. The company is based in New Delhi, India and serves global buyers in manufacturing, healthcare, legal, BFSI/insurance, logistics, HR/recruitment, retail, education, real estate, and public sector workflows.
+DigiScience Techsol offers AI governance and production-readiness work for regulated companies in India (banks, NBFCs, insurers, health), led by founder Rajiv DG and starting with a fixed-fee 7-day Solution Assessment. It also helps enterprise and mid-market teams assess AI readiness, choose practical first use cases, build secure cloud-hosted AI pilots, and add responsible AI governance before scaling. The company is based in New Delhi, India and serves global buyers in manufacturing, healthcare, legal, BFSI/insurance, logistics, HR/recruitment, retail, education, real estate, and public sector workflows.
 
 For buyers who have a defined business or technology problem but have not chosen a solution, the DigiScience Solution Assessment compares workflow improvement, automation, AI, secure cloud, hybrid or on-premise deployment, platform modernization, and combined paths before implementation is scoped.
 
@@ -17,6 +17,7 @@ For buyers who have a defined business or technology problem but have not chosen
 - How We Deliver: https://digisciencetechsol.com/how-we-deliver
 - Engagement Models: https://digisciencetechsol.com/pricing
 - About: https://digisciencetechsol.com/about
+- Founder (Rajiv DG): https://digisciencetechsol.com/founder
 - DigiScience Solution Assessment: https://digisciencetechsol.com/solution-assessment
 - AI Readiness Assessment: https://digisciencetechsol.com/ai-readiness-assessment
 - 45-Day Industry AI Pilot: https://digisciencetechsol.com/45-day-ai-pilot
@@ -52,7 +53,7 @@ Cloud usage, LLM tokens, paid third-party tools, and unusually complex integrati
 - Public name: DigiScience Techsol.
 - Legal name used in site structured data: Digiscience Techsol Private Limited.
 - Delivery reach: based in New Delhi, India, serving buyers in India and globally.
-- Founder and business contact: Rajiv DG. Initial business enquiries: subscription@digisciencetechsol.com. See https://digisciencetechsol.com/about for the public contact and bounded assessment approach.
+- Founder and business contact: Rajiv DG. Initial business enquiries: subscription@digisciencetechsol.com. See https://digisciencetechsol.com/founder and https://digisciencetechsol.com/about for the public contact and bounded assessment approach.
 - Public proof policy: customer outcomes, logos, testimonials, and case studies are published only when supported by verified evidence and permission.
 - The public Sample Solution Assessment uses a fictional, synthetic scenario to demonstrate work-product structure. It is not customer work, not a testimonial, not a claim of achieved results, and not a promised outcome.
 - Reference architectures, blueprints, scorecards, checklists, and frameworks demonstrate delivery methods. They must not be described as completed client implementations.
@@ -145,7 +146,9 @@ These advisory guides explain diagnostic methods and illustrative examples, not 
 - [Legal Document Intelligence Blueprint](https://digisciencetechsol.com/proof-assets/legal-document-intelligence-blueprint): Legal document intelligence blueprint for contract review, clause extraction, obligation tracking, legal knowledge assistants, audit trail, and human review.
 - [Predictive Maintenance Blueprint](https://digisciencetechsol.com/proof-assets/predictive-maintenance-blueprint): Predictive maintenance blueprint for manufacturing AI pilots using asset data, anomaly detection, downtime metrics, maintenance workflow, and operator review.
 - [CXO AI Transformation Brief](https://digisciencetechsol.com/proof-assets/cxo-ai-transformation-brief): CXO AI transformation brief for business outcomes, secure cloud AI platform, responsible AI governance, ROI view, and 45-day pilot roadmap.
-- [AI Governance Consulting for India](https://digisciencetechsol.com/ai-governance-consulting-india): AI governance consulting in India for mid-size enterprises: responsible AI controls, readiness assessment, agent permissions and audit-ready documentation.
+- [AI Governance Consulting for India](https://digisciencetechsol.com/ai-governance-consulting-india): AI governance consulting in India for banks, NBFCs, insurers and health companies: a fixed-fee 7-day Solution Assessment (INR 29,000 founding, INR 49,000 standard) mapped to RBI FREE-AI and the DPDP Act and Rules.
+- [RBI FREE-AI Implementation Checklist](https://digisciencetechsol.com/rbi-free-ai-implementation-checklist): Practical checklist mapping the RBI FREE-AI report's Governance, Protection and Assurance recommendations to controls and evidence an NBFC or bank can show. Summary, not legal advice. Last reviewed 2026-12-04.
+- [Founder, Rajiv DG](https://digisciencetechsol.com/founder): Rajiv DG, Founder and CEO of DigiScience Techsol: more than 22 years in enterprise cloud and AI, including regulated financial services. Background, certifications and LinkedIn profile.
 - [Trust Assets](https://digisciencetechsol.com/trust-assets): Review DigiScience Techsol's cloud and AI cost governance one-pager, sample findings report, delivery process, data handling approach, and readiness checklist.
 - [AWS Cost Explorer Alternatives](https://digisciencetechsol.com/aws-cost-explorer-alternatives): Alternatives to relying on AWS Cost Explorer alone: FinOps platforms, savings-share vendors, and a fixed-scope ownership diagnostic.
 - [Cloud Cost Checklist PDF One-Pager](https://digisciencetechsol.com/get-cloud-cost-checklist-onepager): Seven checks before cutting cloud or AI capacity. Preview free; PDF unlocks with WhatsApp or work email.
