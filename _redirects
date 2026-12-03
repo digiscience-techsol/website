@@ -34,8 +34,6 @@
 /observability.php /services 301
 /pricing.php /pricing 301
 /portfolio.php /proof-assets/ 301
-/portfolio /proof-assets/ 301
-/portfolio.html /proof-assets/ 301
 /privacy.php /privacy 301
 
 # Older cloud/FinOps pages consolidate into current AI-first buyer pages.
