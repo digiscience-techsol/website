@@ -143,3 +143,8 @@
 - **Cloudability Alternatives:** https://digisciencetechsol.com/cloudability-alternatives — Cloudability alternatives for mid-size teams: DigiScience ownership maps, fixed-fee FinOps diagnostics, and when native cloud tools are enough.
 - **Savings-Share vs Fixed-Fee FinOps:** https://digisciencetechsol.com/savings-share-vs-fixed-fee-finops — Compare savings-share FinOps pricing with DigiScience fixed-fee diagnostics: ownership clarity, risk trade-offs, and when each model fits best.
 - **Editorial and Corrections Policy:** https://digisciencetechsol.com/editorial-policy — How DigiScience Techsol labels synthetic examples, cites sources, dates updates and handles corrections on its guides and proof assets.
+
+## AI governance readiness scorecard and guides (2026-12-04)
+- AI Governance Readiness Scorecard (free 12-question self-check, not an audit): https://digisciencetechsol.com/ai-governance-readiness-scorecard
+- AI governance assessment in India: https://digisciencetechsol.com/guides/ai-governance-assessment-india/
+- AI audit checklist for Indian regulated firms: https://digisciencetechsol.com/guides/ai-audit-checklist-india/
