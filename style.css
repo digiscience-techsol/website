@@ -1941,6 +1941,19 @@ select:focus-visible {
 .optional-intake { margin: 1rem 0; border: 1px solid var(--border); padding: 1rem; border-radius: 8px; }
 .optional-intake summary { cursor: pointer; font-weight: 700; padding: .5rem 0; }
 @media (max-width: 768px) {
+  .contact-form input,
+  .contact-form textarea,
+  .contact-form select,
+  form[action="/api/lead"] input:not(.hidden-field),
+  form[action="/api/lead"] textarea,
+  form[action="/api/lead"] select {
+    font-size: 16px;
+  }
+  .contact-form button[type="submit"],
+  form[action="/api/lead"] button[type="submit"] {
+    min-height: 48px;
+    width: 100%;
+  }
   #home #portfolio .card-visual, #home #industries .card-visual { display: none; }
   #home #portfolio .card, #home #industries .card { padding: 1rem; }
   #home #portfolio, #home #industries { padding-block: 2rem; }

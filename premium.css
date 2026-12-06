@@ -430,7 +430,12 @@
 .ds-sticky-btn {
   font-size: 0.84rem;
   font-weight: 750;
-  padding: 7px 13px;
+  padding: 10px 14px;
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 999px;
   text-decoration: none;
 }
@@ -494,11 +499,23 @@
 .ds-email-capture-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
 .ds-email-capture-status { margin: 0; font-size: 0.88rem; color: var(--primary-2); min-height: 1.1em; }
 
+body.ds-form-field-focus .ds-sticky-cta,
+body.ds-form-field-focus .ds-scroll-nudge.is-open {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
 @media (max-width: 720px) {
   .ds-email-capture.is-mobile-sheet { align-items: end; padding: 10px; }
   .ds-email-capture-grid { grid-template-columns: 1fr; }
   .ds-sticky-label { display: none; }
-  .ds-sticky-cta { left: 12px; bottom: 16px; padding: 8px 11px; }
+  .ds-sticky-cta {
+    left: 12px;
+    right: 12px;
+    bottom: max(12px, env(keyboard-inset-height, 0px), env(safe-area-inset-bottom, 0px));
+    padding: 8px 11px;
+  }
 }
 
 /* --- Design refinement pass (Impeccable, 2026-11-21) --- */

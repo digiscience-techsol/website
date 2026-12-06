@@ -130,6 +130,13 @@ for (const f of ['contact.html', 'pricing.html', 'solution-assessment.html', 'ai
   check(`${f} F-006 variant wa_hero_f006`, /wa_hero_f006/.test(h));
 }
 check('F-006 contact hero uses click_booking', /hero-actions[\s\S]*data-track="click_booking"/.test(read('contact.html')));
+check('F-007 installMobileFormLayout wired', /installMobileFormLayout/.test(script) && /ds-form-field-focus/.test(script));
+check('F-007 sticky defers when form focused', /shouldShow[\s\S]*ds-form-field-focus/.test(script));
+check('F-007 mobile 16px inputs', /@media \(max-width: 768px\)[\s\S]*font-size: 16px/.test(fs.readFileSync(path.join(root, 'style.css'), 'utf8')));
+check('F-007 sticky btn 44px min', /\.ds-sticky-btn[\s\S]*min-height: 44px/.test(fs.readFileSync(path.join(root, 'premium.css'), 'utf8')));
+for (const f of ['contact.html', 'pricing.html', 'solution-assessment.html', 'design-partner.html', 'ai-governance-readiness-scorecard.html']) {
+  check(`${f} F-007 variant mobile_f007`, /mobile_f007/.test(read(f)));
+}
 
 if (failed) { console.error(`${failed} funnel signal checks failed`); process.exit(1); }
 console.log('Funnel signal checks passed');

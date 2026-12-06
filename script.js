@@ -2016,7 +2016,8 @@ const initStickyConversionBar = () => {
     const doc = document.documentElement;
     const maxScroll = Math.max(doc.scrollHeight - window.innerHeight, 1);
     const ratio = (window.scrollY || doc.scrollTop || 0) / maxScroll;
-    const shouldShow = ratio >= (ctx ? 0.2 : 0.35) && maxScroll > 320;
+    const shouldShow =
+      ratio >= (ctx ? 0.2 : 0.35) && maxScroll > 320 && !document.body.classList.contains('ds-form-field-focus');
     bar.hidden = !shouldShow;
     bar.classList.toggle('is-visible', shouldShow);
   };
@@ -2432,6 +2433,41 @@ const installFormTrustMicrocopy = () => {
 };
 installFormTrustMicrocopy();
 
+// F-007: mobile keyboards, tap targets, hide sticky/nudge while a lead form field is focused (no overlay on typing).
+const installMobileFormLayout = () => {
+  try {
+    if (navigator.virtualKeyboard && 'overlaysContent' in navigator.virtualKeyboard) navigator.virtualKeyboard.overlaysContent = true;
+  } catch { /* optional API */ }
+  const setFormFieldFocus = (on) => { document.body.classList.toggle('ds-form-field-focus', on); };
+  const leadSelectors = 'form[action="/api/lead"], form#contactForm';
+  document.querySelectorAll(leadSelectors).forEach((form) => {
+    const fields = [...form.querySelectorAll('input:not([type="hidden"]):not(.hidden-field), textarea, select')];
+    fields.forEach((field, idx) => {
+      if (field.type === 'email' && !field.hasAttribute('inputmode')) field.setAttribute('inputmode', 'email');
+      if (field.type === 'tel' && !field.hasAttribute('inputmode')) field.setAttribute('inputmode', 'tel');
+      if (!field.hasAttribute('enterkeyhint')) field.setAttribute('enterkeyhint', idx < fields.length - 1 ? 'next' : 'send');
+      field.addEventListener(
+        'focus',
+        () => {
+          setFormFieldFocus(true);
+          if (window.matchMedia('(max-width: 768px)').matches) {
+            window.requestAnimationFrame(() => {
+              try { field.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch { /* ignore */ }
+            });
+          }
+        },
+        { passive: true }
+      );
+    });
+    form.addEventListener('focusout', () => {
+      window.setTimeout(() => {
+        if (!form.contains(document.activeElement)) setFormFieldFocus(false);
+      }, 0);
+    });
+  });
+};
+installMobileFormLayout();
+
 // --- Funnel: form view / start / submit, scorecard start, booking links outside our own prompts ---
 (() => {
   const forms = document.querySelectorAll('form[action="/api/lead"], form#contactForm');
@@ -2445,7 +2481,10 @@ installFormTrustMicrocopy();
       }, { threshold: 0.3 });
       io.observe(form);
     }
-    form.addEventListener('focusin', () => once('dsStart', () => trackEvent('form_start', { form_name: name })));
+    form.addEventListener('focusin', () => {
+      const device_class = window.innerWidth < 768 ? 'mobile' : window.innerWidth < 1024 ? 'tablet' : 'desktop';
+      once('dsStart', () => trackEvent('form_start', { form_name: name, device_class }));
+    });
     // form_submit is emitted from lead_submit_attempt (validated attempt) inside trackEvent; no raw submit listener, which also fired on failed validation.
   });
   const sc = document.getElementById('scForm');
