@@ -463,6 +463,155 @@ const trackEvent = (eventName, params = {}) => {
 };
 window.dsTrackEvent = trackEvent;
 
+// F-008: field-level inline validation (blur + live clear; specific messages; aria-describedby).
+const DS_EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const DS_FIELD_EMPTY_MSG = {
+  name: 'Enter your full name.',
+  email: 'Enter your work email address.',
+  businessProblem: 'Enter your workflow or need in one line.',
+  need: 'Enter the problem or workflow you are evaluating in one line.',
+  company: 'Enter your company name.',
+  message: 'Enter what outcome or use case we should discuss.',
+};
+const DS_INVALID_EMAIL_MSG = 'Enter an email address with @ and a domain, such as you@company.com.';
+const DS_CONSENT_MSG = 'Tick the consent box so we may contact you about this enquiry.';
+const dsFieldLabelText = (field) => {
+  const label = field.closest('label');
+  if (!label) return field.getAttribute('aria-label') || field.name || 'This field';
+  const clone = label.cloneNode(true);
+  clone.querySelectorAll('input, textarea, select, .ds-field-error').forEach((el) => el.remove());
+  const text = clone.textContent.trim().replace(/\s+/g, ' ');
+  return text || field.name || 'This field';
+};
+const dsInlineErrorId = (field) => `ds-field-err-${field.name || field.id || 'input'}`;
+const dsClearInlineFieldError = (field) => {
+  if (!field) return;
+  field.removeAttribute('aria-invalid');
+  const errId = dsInlineErrorId(field);
+  const described = (field.getAttribute('aria-describedby') || '').split(/\s+/).filter((id) => id && id !== errId);
+  if (described.length) field.setAttribute('aria-describedby', described.join(' '));
+  else field.removeAttribute('aria-describedby');
+  const parent = field.parentElement;
+  if (parent) parent.querySelectorAll(`.ds-field-error#${errId}`).forEach((el) => el.remove());
+  field.closest('label')?.classList.remove('has-field-error');
+};
+const dsShowInlineFieldError = (field, message) => {
+  if (!field || !message) return;
+  dsClearInlineFieldError(field);
+  field.setAttribute('aria-invalid', 'true');
+  const errId = dsInlineErrorId(field);
+  const err = document.createElement('span');
+  err.className = 'ds-field-error';
+  err.id = errId;
+  err.setAttribute('role', 'alert');
+  err.textContent = message;
+  const described = (field.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+  if (!described.includes(errId)) described.push(errId);
+  field.setAttribute('aria-describedby', described.join(' '));
+  field.insertAdjacentElement('afterend', err);
+  field.closest('label')?.classList.add('has-field-error');
+};
+const dsClearConsentError = (form) => {
+  form.querySelectorAll('.ds-consent-error').forEach((el) => el.remove());
+  const consent = form.elements.consent;
+  if (consent) consent.removeAttribute('aria-invalid');
+};
+const dsShowConsentError = (form, message = DS_CONSENT_MSG) => {
+  dsClearConsentError(form);
+  const consent = form.elements.consent;
+  if (!consent) return;
+  const wrap = consent.closest('label') || consent.parentElement;
+  if (!wrap) return;
+  consent.setAttribute('aria-invalid', 'true');
+  const err = document.createElement('span');
+  err.className = 'ds-field-error ds-consent-error';
+  err.setAttribute('role', 'alert');
+  err.textContent = message;
+  wrap.insertAdjacentElement('afterend', err);
+};
+const dsCheckLeadField = (field) => {
+  if (!field || field.classList.contains('hidden-field') || field.type === 'hidden') return { ok: true };
+  if (field.type === 'checkbox' || field.type === 'radio') return { ok: true };
+  const value = String(field.value || '').trim();
+  const required = field.required || field.hasAttribute('required');
+  if (required && !value) {
+    const msg = DS_FIELD_EMPTY_MSG[field.name] || `Enter ${dsFieldLabelText(field).toLowerCase()}.`;
+    return { ok: false, failure_reason: field.name === 'email' ? 'missing_identity_or_problem' : 'required_fields', message: msg };
+  }
+  if ((field.type === 'email' || field.name === 'email') && value && !DS_EMAIL_PATTERN.test(value)) {
+    return { ok: false, failure_reason: 'invalid_email', message: DS_INVALID_EMAIL_MSG };
+  }
+  return { ok: true };
+};
+const dsValidateLeadForm = (form, formName = 'lead_form') => {
+  if (!form) return { ok: true };
+  const fields = [...form.querySelectorAll('input:not([type="hidden"]):not(.hidden-field), textarea, select')].filter(
+    (f) => f.type !== 'checkbox' && f.type !== 'radio'
+  );
+  fields.forEach((f) => dsClearInlineFieldError(f));
+  dsClearConsentError(form);
+  let first = null;
+  fields.forEach((field) => {
+    const result = dsCheckLeadField(field);
+    if (!result.ok && !first) {
+      first = { field, error_field: field.name, failure_reason: result.failure_reason, message: result.message };
+    }
+    if (!result.ok) dsShowInlineFieldError(field, result.message);
+  });
+  const consent = form.elements.consent;
+  if (consent && (consent.required || consent.hasAttribute('required')) && !consent.checked) {
+    const consentMsg = form.id === 'scLead'
+      ? 'Tick the consent box so we may email you the gap report.'
+      : DS_CONSENT_MSG;
+    dsShowConsentError(form, consentMsg);
+    if (!first) {
+      first = { error_field: 'consent', failure_reason: 'missing_consent', message: consentMsg };
+    }
+  }
+  if (formName.includes('contact') || form.id === 'contactForm') {
+    const get = (n) => (form.elements[n] ? String(form.elements[n].value || '').trim() : '');
+    if (!get('name') || !get('email') || !get('businessProblem')) {
+      if (!first) first = { error_field: !get('name') ? 'name' : !get('email') ? 'email' : 'businessProblem', failure_reason: 'missing_identity_or_problem', message: 'Enter your name, work email, and need in one line before submitting.' };
+    } else if (!DS_EMAIL_PATTERN.test(get('email'))) {
+      if (!first) first = { error_field: 'email', failure_reason: 'invalid_email', message: DS_INVALID_EMAIL_MSG };
+    }
+  }
+  if ((formName.includes('contact') || form.id === 'contactForm') && first && ['name', 'email', 'businessProblem'].includes(first.error_field)) {
+    first.failure_reason = 'missing_identity_or_problem';
+  }
+  if (!first) return { ok: true, form_name: formName };
+  first.field?.focus();
+  return { ok: false, form_name: formName, ...first };
+};
+const installFormInlineValidation = () => {
+  const selector = 'form[action="/api/lead"], form#contactForm, form.ai-lead-form';
+  document.querySelectorAll(selector).forEach((form) => {
+    const fields = [...form.querySelectorAll('input:not([type="hidden"]):not(.hidden-field), textarea, select')];
+    fields.forEach((field) => {
+      if (field.type === 'checkbox' || field.type === 'radio') return;
+      field.addEventListener('blur', () => {
+        field.dataset.dsTouched = '1';
+        const result = dsCheckLeadField(field);
+        if (!result.ok) dsShowInlineFieldError(field, result.message);
+        else dsClearInlineFieldError(field);
+      });
+      field.addEventListener('input', () => {
+        if (field.getAttribute('aria-invalid') !== 'true') return;
+        const result = dsCheckLeadField(field);
+        if (result.ok) dsClearInlineFieldError(field);
+        else dsShowInlineFieldError(field, result.message);
+      });
+    });
+    const consent = form.elements.consent;
+    if (consent) {
+      consent.addEventListener('change', () => {
+        if (consent.checked) dsClearConsentError(form);
+      });
+    }
+  });
+};
+window.dsValidateLeadForm = dsValidateLeadForm;
+
 // --- FinOps lead-gen context: page-specific offers (DigiScience only; WhatsApp 918448160510) ---
 const DS_BOOK_URL = 'https://cal.com/digiscience/30-min-free-cloud-assessment';
 const DS_TRIAGE_URL = '/cloud-waste-triage';
@@ -989,10 +1138,12 @@ const initLeadAssistant = () => {
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      if (!form.reportValidity()) {
+      const assistantFail = dsValidateLeadForm(form, 'assistant_lead_form');
+      if (!assistantFail.ok || !form.reportValidity()) {
         trackEvent('form_validation_error', {
           form_name: 'assistant_lead_form',
-          failure_reason: 'required_fields'
+          failure_reason: assistantFail.failure_reason || 'required_fields',
+          error_field: assistantFail.error_field || ''
         });
         return;
       }
@@ -1467,7 +1618,14 @@ if (contactForm && formNote) {
   const formName = formType === 'ai_readiness_intake' ? 'ai_readiness_intake_form' : 'contact_form';
   let formStarted = false;
   let submissionInFlight = false;
-  contactForm.addEventListener('invalid', () => trackEvent('form_validation_error', {form_name: formName, failure_reason: 'native_validation'}), true);
+  contactForm.addEventListener('invalid', (event) => {
+    const field = event.target;
+    if (field && field.form === contactForm) {
+      const check = dsCheckLeadField(field);
+      if (!check.ok) dsShowInlineFieldError(field, check.message);
+    }
+    trackEvent('form_validation_error', { form_name: formName, failure_reason: 'native_validation', error_field: field?.name || '' });
+  }, true);
 
   contactForm.addEventListener('focusin', () => {
     if (formStarted) return;
@@ -1496,9 +1654,19 @@ if (contactForm && formNote) {
     event.preventDefault();
     if (submissionInFlight) return;
 
+    const inlineFail = dsValidateLeadForm(contactForm, formName);
+    if (!inlineFail.ok) {
+      trackEvent('form_validation_error', {
+        form_name: formName,
+        failure_reason: inlineFail.failure_reason,
+        error_field: inlineFail.error_field || ''
+      });
+      showFormNote(inlineFail.message);
+      return;
+    }
     if (!contactForm.reportValidity()) {
       trackEvent('form_validation_error', { form_name: formName, failure_reason: 'required_fields' });
-      showFormNote('Please complete the required fields and then submit your enquiry again.');
+      showFormNote('Check the highlighted fields, then submit your enquiry again.');
       return;
     }
 
@@ -1569,21 +1737,28 @@ if (contactForm && formNote) {
     };
 
     if (!payload.fullName || !payload.businessEmail || !payload.businessProblem) {
-      trackEvent('form_validation_error', { form_name: formName, failure_reason: 'missing_identity_or_problem' });
-      showFormNote('Please complete your name, email, and requirement before submitting.');
+      const vf = dsValidateLeadForm(contactForm, formName);
+      trackEvent('form_validation_error', {
+        form_name: formName,
+        failure_reason: 'missing_identity_or_problem',
+        error_field: vf.error_field || ''
+      });
+      showFormNote(vf.message || 'Enter your name, work email, and need in one line before submitting.');
       return;
     }
 
     if (!isValidEmail(payload.businessEmail)) {
-      trackEvent('form_validation_error', { form_name: formName, failure_reason: 'invalid_email' });
-      showFormNote('Please enter a valid email address and submit your enquiry again.');
+      dsShowInlineFieldError(contactForm.elements.email, DS_INVALID_EMAIL_MSG);
+      trackEvent('form_validation_error', { form_name: formName, failure_reason: 'invalid_email', error_field: 'email' });
+      showFormNote(DS_INVALID_EMAIL_MSG);
       contactForm.elements.email.focus();
       return;
     }
 
     if (!payload.consent) {
-      trackEvent('form_validation_error', { form_name: formName, failure_reason: 'missing_consent' });
-      showFormNote('Please confirm consent before submitting your enquiry.');
+      dsShowConsentError(contactForm);
+      trackEvent('form_validation_error', { form_name: formName, failure_reason: 'missing_consent', error_field: 'consent' });
+      showFormNote(DS_CONSENT_MSG);
       return;
     }
 
@@ -1681,12 +1856,14 @@ document.querySelectorAll('[data-quick-form]').forEach((quickForm) => {
     const field = (name) => quickForm.elements[name] ? String(quickForm.elements[name].value || '').trim() : '';
     const need = field('need');
     const email = field('email');
-    if (!need || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      say('Please add what you need and a valid email so we can reply.');
-      return;
-    }
-    if (!(quickForm.elements.consent && quickForm.elements.consent.checked)) {
-      say('Please tick the box so we may reply to you.');
+    const quickFail = dsValidateLeadForm(quickForm, 'quick_need');
+    if (!quickFail.ok) {
+      trackEvent('form_validation_error', {
+        form_name: 'quick_need',
+        failure_reason: quickFail.failure_reason,
+        error_field: quickFail.error_field || ''
+      });
+      say(quickFail.message);
       return;
     }
     const payload = {
@@ -2477,6 +2654,7 @@ const installMobileFormLayout = () => {
   });
 };
 installMobileFormLayout();
+installFormInlineValidation();
 
 // --- Funnel: form view / start / submit, scorecard start, booking links outside our own prompts ---
 (() => {

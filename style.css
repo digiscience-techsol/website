@@ -1581,6 +1581,24 @@ textarea {
   margin-bottom: 0;
 }
 
+.ds-field-error {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: #ffb4b4;
+  font-weight: 600;
+}
+
+.contact-form label.has-field-error input,
+.contact-form label.has-field-error textarea,
+.contact-form label.has-field-error select,
+.quick-need label.has-field-error input,
+.quick-need label.has-field-error textarea {
+  border-color: rgba(255, 120, 120, 0.75);
+  box-shadow: 0 0 0 1px rgba(255, 120, 120, 0.25);
+}
+
 .footer {
   border-top: 1px solid rgba(255,255,255,0.08);
   padding: 28px 0 40px;

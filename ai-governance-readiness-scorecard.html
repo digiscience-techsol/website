@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-IN" data-ds-variant="instant_result_f004_trust_f005_wa_hero_f006_mobile_f007">
+<html lang="en-IN" data-ds-variant="instant_result_f004_trust_f005_wa_hero_f006_mobile_f007_validation_f008">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -103,8 +103,8 @@ function say(m){note.textContent=m;note.classList.add('show')}
 function vid(){var m=document.cookie.match(/(?:^|;\s*)ds_vid=([a-f0-9]{16})/i);return m?m[1]:''}
 lead.addEventListener('submit',function(e){e.preventDefault();var T=function(n,p){try{if(window.dsTrackEvent)dsTrackEvent(n,p);else if(window.gtag)gtag('event',n,p)}catch(x){}};
 var q=function(n){return lead.elements[n]?String(lead.elements[n].value||'').trim():''};
-if(!q('name')||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(q('email'))){T('form_validation_error',{form_name:'scorecard_lead_form',failure_reason:'missing_identity_or_email'});say('Please add your name and a valid business email.');return}
-if(!lead.elements.consent.checked){T('form_validation_error',{form_name:'scorecard_lead_form',failure_reason:'missing_consent'});say('Please tick the box so we may email you the report.');return}
+var vf=window.dsValidateLeadForm?dsValidateLeadForm(lead,'scorecard_lead_form'):{ok:false,message:'Enter your name and a valid business email.',failure_reason:'missing_identity_or_email'};
+if(!vf.ok){var fr=vf.failure_reason||'missing_identity_or_email';if(fr==='missing_identity_or_problem'||fr==='required_fields')fr='missing_identity_or_email';T('form_validation_error',{form_name:'scorecard_lead_form',failure_reason:fr,error_field:vf.error_field||''});say(vf.message);return}
 var answers=[];for(var i=1;i<=12;i++){var c=f.querySelector('input[name=q'+i+']:checked');answers.push(i+'. '+G[i-1].short+': '+(c?(c.value==='1'?'Yes':'No'):'not answered'))}
 var p=new URLSearchParams(location.search);
 var msg='Scorecard result: '+state.score+'/12. Please send the one-page gap report.\nGaps: '+(state.gaps.length?state.gaps.map(function(k){return G[k].short+' ('+G[k].ref+')'}).join('; '):'none')+'\nAnswers: '+answers.join(' | ');

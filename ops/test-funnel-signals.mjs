@@ -137,6 +137,13 @@ check('F-007 sticky btn 44px min', /\.ds-sticky-btn[\s\S]*min-height: 44px/.test
 for (const f of ['contact.html', 'pricing.html', 'solution-assessment.html', 'design-partner.html', 'ai-governance-readiness-scorecard.html']) {
   check(`${f} F-007 variant mobile_f007`, /mobile_f007/.test(read(f)));
 }
+check('F-008 installFormInlineValidation wired', /installFormInlineValidation/.test(script) && /window\.dsValidateLeadForm/.test(script));
+check('F-008 field-specific empty messages', /DS_FIELD_EMPTY_MSG/.test(script) && /DS_INVALID_EMAIL_MSG/.test(script));
+check('F-008 inline error aria', /\.ds-field-error/.test(fs.readFileSync(path.join(root, 'style.css'), 'utf8')) && /dsShowInlineFieldError/.test(script));
+check('F-008 form_validation_error error_field param', /error_field/.test(script));
+for (const f of ['contact.html', 'pricing.html', 'solution-assessment.html', 'design-partner.html', 'ai-governance-readiness-scorecard.html']) {
+  check(`${f} F-008 variant validation_f008`, /validation_f008/.test(read(f)));
+}
 
 if (failed) { console.error(`${failed} funnel signal checks failed`); process.exit(1); }
 console.log('Funnel signal checks passed');
