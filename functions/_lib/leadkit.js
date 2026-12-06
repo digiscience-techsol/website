@@ -157,8 +157,8 @@ export const sha256Hex = async (value) => {
   const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
   return Array.from(new Uint8Array(hash)).map((x) => x.toString(16).padStart(2, '0')).join('');
 };
-// Same operator credential as /api/leads (env token or the stored hash). The read-only product reader hash is NOT accepted for writes.
-export const OPS_TOKEN_SHA256 = '51f999ac01aadb1d00ba5c532d137ea7625de455b5cc2515fb3c9c14ab99743f';
+// Dedicated ops credential for the inbound runner (key file .credentials/site-digisciencetechsol-com/inbound-ops.key; only its hash lives here). The read-only /api/leads reader tokens are NOT accepted.
+export const OPS_TOKEN_SHA256 = '138369b40f20dd6722d4e2e48c54940b00b7d1b9475f24d74bf62b2fdb12bcf9';
 export const isOpsAuthorized = async (request, env) => {
   const t = bearer(request);
   if (!t) return false;
