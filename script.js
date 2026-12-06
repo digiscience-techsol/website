@@ -388,8 +388,21 @@ const DS_FUNNEL_MAP = {
   click_booking: 'booking_click', click_whatsapp: 'whatsapp_click', sticky_cta_click: 'sticky_cta_click',
   scroll_nudge_open: 'prompt_shown', email_capture_open: 'prompt_shown',
   scroll_nudge_dismiss: 'prompt_dismiss', email_capture_dismiss: 'prompt_dismiss',
-  scroll_nudge_click: 'prompt_accept', email_capture_tool_click: 'prompt_accept'
+  scroll_nudge_click: 'prompt_accept', email_capture_tool_click: 'prompt_accept',
+  // form_submit = a validated submit attempt (fired by lead_submit_attempt) on an on-page enquiry form, so novalidate forms are not over-counted.
+  lead_submit_attempt: 'form_submit'
 };
+// Chat-assistant and exit-prompt forms are measured by their own events/prompt_* counters; keep them out of the page-form funnel.
+const dsSignalName = (eventName, params) => {
+  const sig = DS_FUNNEL_MAP[eventName];
+  if (!sig) return '';
+  if ((eventName === 'form_start' || eventName === 'lead_submit_attempt') && /^(assistant_|exit_)/.test(String(params.form_name || ''))) return '';
+  return sig;
+};
+// Per page load: count form_view / form_start once (several handlers may see the same form); de-duplicate click events fired by overlapping handlers.
+const dsSigSeen = {};
+const DS_CLICK_DEDUPE_MS = 800;
+const dsVariant = () => (document.documentElement.getAttribute('data-ds-variant') || 'control');
 const dsTrackingOptedOut = () => {
   try {
     if (navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1') return true;
@@ -425,15 +438,22 @@ dsNoteIntentPage();
 
 const trackEvent = (eventName, params = {}) => {
   if (!eventName) return;
+  if (eventName === 'click_whatsapp' || eventName === 'click_booking') {
+    const now = Date.now();
+    if (dsSigSeen[eventName] && now - dsSigSeen[eventName] < DS_CLICK_DEDUPE_MS) return;
+    dsSigSeen[eventName] = now;
+  }
   if (typeof window.gtag === 'function') {
     window.gtag('event', eventName, {
       event_category: 'engagement',
       page_path: window.location.pathname,
+      variant: dsVariant(),
       ...params
     });
   }
-  const sig = DS_FUNNEL_MAP[eventName];
-  if (sig) {
+  const sig = dsSignalName(eventName, params);
+  if (sig && !((sig === 'form_view' || sig === 'form_start') && dsSigSeen['sig:' + sig])) {
+    if (sig === 'form_view' || sig === 'form_start') dsSigSeen['sig:' + sig] = true;
     dsSendSignal({ e: sig });
     if (window._paq) window._paq.push(['trackEvent', 'Funnel', eventName, window.location.pathname]);
   }
@@ -1884,10 +1904,12 @@ const initStickyConversionBar = () => {
   }
 
   bar.querySelector('a[href*="cal.com"]').addEventListener('click', () => {
+    trackEvent('sticky_cta_click', { event_label: 'sticky_bar_calcom', target: 'booking', page_path: p });
     trackEvent('click_book_call', { event_label: 'sticky_bar_calcom' });
     trackEvent('click_booking', { event_label: 'sticky_bar_calcom' });
   });
   bar.querySelector('a[href*="wa.me"]').addEventListener('click', () => {
+    trackEvent('sticky_cta_click', { event_label: 'sticky_bar_whatsapp', target: 'whatsapp', page_path: p });
     trackEvent('click_whatsapp', { event_label: 'sticky_bar_whatsapp' });
   });
 
@@ -2271,7 +2293,7 @@ initExitIntentCapture();
 (() => {
   const forms = document.querySelectorAll('form[action="/api/lead"], form#contactForm');
   forms.forEach((form) => {
-    const name = form.id || 'lead_form';
+    const name = form.id || (form.hasAttribute('data-quick-form') ? 'quick_need' : 'lead_form');
     const once = (flag, fn) => { if (form.dataset[flag]) return; form.dataset[flag] = '1'; fn(); };
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver((entries) => {
@@ -2280,7 +2302,7 @@ initExitIntentCapture();
       io.observe(form);
     }
     form.addEventListener('focusin', () => once('dsStart', () => trackEvent('form_start', { form_name: name })));
-    form.addEventListener('submit', () => trackEvent('form_submit', { form_name: name }));
+    // form_submit is emitted from lead_submit_attempt (validated attempt) inside trackEvent; no raw submit listener, which also fired on failed validation.
   });
   const sc = document.getElementById('scForm');
   if (sc) sc.addEventListener('change', () => { if (!sc.dataset.dsStart) { sc.dataset.dsStart = '1'; trackEvent('scorecard_start'); } });

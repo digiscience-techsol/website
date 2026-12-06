@@ -1,0 +1,113 @@
+// Funnel measurement test: runs the real measurement block of script.js in a stubbed browser and checks which
+// anonymous /api/signal counters would be sent, plus static wiring checks on the form pages. No network, no secrets.
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+import { SIGNAL_EVENTS } from '../functions/_lib/leadkit.js';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const script = fs.readFileSync(path.join(root, 'script.js'), 'utf8');
+let failed = 0;
+const check = (name, ok) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name}`); if (!ok) failed += 1; };
+
+const start = script.indexOf('const DS_FUNNEL_MAP');
+const end = script.indexOf('window.dsTrackEvent = trackEvent;');
+check('measurement block found', start > 0 && end > start);
+const block = script.slice(start, end) + 'window.dsTrackEvent = trackEvent;';
+
+const makeEnv = (opts = {}) => {
+  const sent = [];
+  const gtagCalls = [];
+  const store = {};
+  const win = {
+    location: { pathname: opts.path || '/contact' },
+    localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } },
+    sessionStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } },
+    gtag: (...a) => gtagCalls.push(a),
+  };
+  const ctx = {
+    window: win,
+    navigator: { globalPrivacyControl: opts.gpc === true, doNotTrack: opts.dnt ? '1' : null, sendBeacon: (url, blob) => { sent.push({ url, blob }); return true; } },
+    document: { documentElement: { getAttribute: (k) => (k === 'data-ds-variant' ? opts.variant || null : null) } },
+    Blob: class { constructor(parts) { this.text = parts.join(''); } },
+    JSON, Date, Set, String, Object, Boolean, Math,
+  };
+  ctx.window.navigator = ctx.navigator;
+  vm.createContext(ctx);
+  vm.runInContext(block, ctx);
+  const events = () => sent.map((s) => JSON.parse(s.blob.text).e);
+  return { ctx, track: win.dsTrackEvent, events, sent, gtagCalls, win };
+};
+
+// 1. Each funnel event reaches /api/signal under a name the endpoint accepts.
+{
+  const env = makeEnv();
+  const cases = [
+    ['form_view', {}, 'form_view'], ['form_start', { form_name: 'contact_form' }, 'form_start'],
+    ['lead_submit_attempt', { form_name: 'contact_form' }, 'form_submit'], ['scorecard_start', {}, 'scorecard_start'],
+    ['scorecard_complete', { score: 5 }, 'scorecard_complete'], ['click_whatsapp', {}, 'whatsapp_click'],
+    ['click_booking', {}, 'booking_click'], ['sticky_cta_click', {}, 'sticky_cta_click'],
+    ['scroll_nudge_open', {}, 'prompt_shown'], ['scroll_nudge_click', {}, 'prompt_accept'], ['scroll_nudge_dismiss', {}, 'prompt_dismiss'],
+  ];
+  for (const [ev, params, expected] of cases) {
+    const before = env.sent.length;
+    env.track(ev, params);
+    const got = env.events().slice(before)[0];
+    check(`${ev} -> /api/signal ${expected}`, got === expected && SIGNAL_EVENTS.has(expected));
+  }
+  check('beacon url is /api/signal', env.sent.every((s) => s.url === '/api/signal'));
+  check('signal payload has no identifier fields', env.sent.every((s) => Object.keys(JSON.parse(s.blob.text)).join() === 'e'));
+}
+
+// 2. Chat/exit-prompt forms do not inflate the page-form funnel; form_view/form_start count once per page load.
+{
+  const env = makeEnv();
+  env.track('form_start', { form_name: 'assistant_email_capture' });
+  env.track('lead_submit_attempt', { form_name: 'assistant_email_capture' });
+  env.track('lead_submit_attempt', { form_name: 'exit_email_capture' });
+  check('assistant/exit forms send no form_start/form_submit signal', env.events().length === 0);
+  env.track('form_start', { form_name: 'contact_form' });
+  env.track('form_start', { form_name: 'contactForm' });
+  env.track('form_view', { form_name: 'a' });
+  env.track('form_view', { form_name: 'b' });
+  check('form_start and form_view counted once per page load', env.events().join() === 'form_start,form_view');
+}
+
+// 3. Overlapping click handlers count one click once; GA4 gets a variant parameter.
+{
+  const env = makeEnv({ variant: 'b' });
+  env.track('click_whatsapp', {}); env.track('click_whatsapp', {}); env.track('click_booking', {}); env.track('click_booking', {});
+  check('duplicate click handlers de-duplicated', env.events().join() === 'whatsapp_click,booking_click');
+  const last = env.gtagCalls[0][2];
+  check('GA4 events carry variant param (default control, override via data-ds-variant)', last.variant === 'b');
+  const ctl = makeEnv(); ctl.track('form_view', {});
+  check('variant defaults to control', ctl.gtagCalls[0][2].variant === 'control');
+}
+
+// 4. Consent: GPC/DNT send nothing to /api/signal.
+{
+  const g = makeEnv({ gpc: true }); g.track('form_view', {});
+  const d = makeEnv({ dnt: true }); d.track('form_view', {});
+  check('GPC honoured', g.sent.length === 0);
+  check('DNT honoured', d.sent.length === 0);
+}
+
+// 5. Static wiring on form pages.
+const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+check('script.js has no raw submit listener for form_submit', !/addEventListener\('submit', \(\) => trackEvent\('form_submit'/.test(script));
+for (const f of ['design-partner.html', 'ai-governance-readiness-scorecard.html']) {
+  const h = read(f);
+  for (const ev of ['lead_submit_attempt', 'lead_submit_success', 'lead_submit_error', 'form_validation_error']) {
+    check(`${f} emits ${ev}`, h.includes(`'${ev}'`));
+  }
+}
+const sc = read('ai-governance-readiness-scorecard.html');
+check('scorecard_complete sent once (no duplicate direct gtag)', !/gtag\('event','scorecard_complete'/.test(sc) && /dsTrackEvent\('scorecard_complete'/.test(sc));
+check('scorecard_start wired on scForm', /getElementById\('scForm'\)/.test(script) && /trackEvent\('scorecard_start'\)/.test(script));
+for (const f of ['contact.html', 'pricing.html', 'solution-assessment.html', 'design-partner.html', 'ai-governance-readiness-scorecard.html']) {
+  check(`${f} has script.js and lead form`, /script\.js\?v=/.test(read(f)) && /action="\/api\/lead"/.test(read(f)));
+}
+
+if (failed) { console.error(`${failed} funnel signal checks failed`); process.exit(1); }
+console.log('Funnel signal checks passed');

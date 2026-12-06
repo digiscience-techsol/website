@@ -89,7 +89,6 @@ document.getElementById('scGapTitle').hidden=gaps.length===0;
 if(!gaps.length){var li=document.createElement('li');li.textContent='No gaps from these 12 questions. This is a self-check; confirm it with evidence and an independent review.';ol.appendChild(li)}
 gaps.forEach(function(k){var li=document.createElement('li'),st=document.createElement('strong');st.textContent=G[k].short;li.appendChild(st);li.appendChild(document.createTextNode(': '+G[k].fix));var sm=document.createElement('small');sm.textContent='Basis: '+G[k].ref;li.appendChild(sm);ol.appendChild(li)});
 res.hidden=false;res.focus();res.scrollIntoView({behavior:'smooth',block:'start'});
-if(window.gtag)try{gtag('event','scorecard_complete',{score:s})}catch(x){}
 if(window.dsTrackEvent)try{dsTrackEvent('scorecard_complete',{score:s})}catch(x){}
 });
 document.getElementById('scReset').addEventListener('click',function(){res.hidden=true;err.hidden=true});
@@ -98,19 +97,19 @@ var lead=document.getElementById('scLead'),note=document.getElementById('scNote'
 ['pointerdown','keydown','touchstart','focusin'].forEach(function(n){window.addEventListener(n,function(){hi=true},{once:true,passive:true})});
 function say(m){note.textContent=m;note.classList.add('show')}
 function vid(){var m=document.cookie.match(/(?:^|;\s*)ds_vid=([a-f0-9]{16})/i);return m?m[1]:''}
-lead.addEventListener('submit',function(e){e.preventDefault();
+lead.addEventListener('submit',function(e){e.preventDefault();var T=function(n,p){try{if(window.dsTrackEvent)dsTrackEvent(n,p);else if(window.gtag)gtag('event',n,p)}catch(x){}};
 var q=function(n){return lead.elements[n]?String(lead.elements[n].value||'').trim():''};
-if(!q('name')||!q('company')||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(q('email'))){say('Please add your name, company and a valid business email.');return}
-if(!lead.elements.consent.checked){say('Please tick the box so we may email you the report.');return}
+if(!q('name')||!q('company')||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(q('email'))){T('form_validation_error',{form_name:'scorecard_lead_form',failure_reason:'missing_identity_or_email'});say('Please add your name, company and a valid business email.');return}
+if(!lead.elements.consent.checked){T('form_validation_error',{form_name:'scorecard_lead_form',failure_reason:'missing_consent'});say('Please tick the box so we may email you the report.');return}
 var answers=[];for(var i=1;i<=12;i++){var c=f.querySelector('input[name=q'+i+']:checked');answers.push(i+'. '+G[i-1].short+': '+(c?(c.value==='1'?'Yes':'No'):'not answered'))}
 var p=new URLSearchParams(location.search);
 var msg='Scorecard result: '+state.score+'/12. Please send the one-page gap report.\nGaps: '+(state.gaps.length?state.gaps.map(function(k){return G[k].short+' ('+G[k].ref+')'}).join('; '):'none')+'\nAnswers: '+answers.join(' | ');
 var payload={formType:'scorecard',sourcePage:'/ai-governance-readiness-scorecard',fullName:q('name'),businessEmail:q('email'),name:q('name'),email:q('email'),company:q('company'),role:q('role'),visitorId:vid(),aiInterestArea:'AI Governance Readiness Scorecard',service:'AI Governance Readiness Scorecard',businessProblem:msg,consent:true,nurtureOptIn:!!(lead.elements.nurtureOptIn&&lead.elements.nurtureOptIn.checked),scorecard:{score:state.score,gaps:state.gaps},intentPages:(function(){try{return JSON.parse(sessionStorage.getItem('dsIntentPages')||'[]')}catch(x){return []}})(),website:q('website'),'cf-turnstile-response':q('cf-turnstile-response'),landingPage:location.pathname,referrer:document.referrer.slice(0,300),utmSource:p.get('utm_source')||'',utmMedium:p.get('utm_medium')||'',utmCampaign:p.get('utm_campaign')||'',clientProof:{dwellMs:Date.now()-t0,interacted:hi},submittedAt:new Date().toISOString()};
-var btn=lead.querySelector('button[type=submit]');btn.disabled=true;say('Sending...');
+var btn=lead.querySelector('button[type=submit]');btn.disabled=true;say('Sending...');T('lead_submit_attempt',{form_name:'scorecard_lead_form',service:'AI Governance Readiness Scorecard'});
 fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){return [r,j]})}).then(function(a){var r=a[0],j=a[1];
-if(!r.ok||!j.ok||!(j.delivery&&j.delivery.accepted===true)){say((j.error||'We could not send this right now.')+' Your answers are still on this page; retry, or email subscription@digisciencetechsol.com.');if(window.turnstile)try{window.turnstile.reset()}catch(x){};return}
-if(window.gtag)try{gtag('event','generate_lead',{form_name:'scorecard'})}catch(x){}
-lead.reset();say('Thank you. We have your request and will email the gap report within 2 business days.')}).catch(function(){say('We could not send this right now. Please try again.')}).then(function(){btn.disabled=false});
+if(!r.ok||!j.ok||!(j.delivery&&j.delivery.accepted===true)){T('lead_submit_error',{form_name:'scorecard_lead_form',failure_stage:'request',http_status:r.status});say((j.error||'We could not send this right now.')+' Your answers are still on this page; retry, or email subscription@digisciencetechsol.com.');if(window.turnstile)try{window.turnstile.reset()}catch(x){};return}
+T('lead_submit_success',{form_name:'scorecard_lead_form',service:'AI Governance Readiness Scorecard'});T('generate_lead',{form_name:'scorecard'});
+lead.reset();say('Thank you. We have your request and will email the gap report within 2 business days.')}).catch(function(){T('lead_submit_error',{form_name:'scorecard_lead_form',failure_stage:'network'});say('We could not send this right now. Please try again.')}).then(function(){btn.disabled=false});
 });
 })();
 </script>
