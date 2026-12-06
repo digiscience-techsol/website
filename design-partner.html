@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-IN" data-ds-variant="trust_microcopy_f005_mobile_f007_validation_f008">
+<html lang="en-IN" data-ds-variant="trust_microcopy_f005_mobile_f007_validation_f008_speed_f010">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -42,7 +42,7 @@
 <label>The AI use case or DPDP question you want assessed (no confidential data)<textarea name="businessProblem" rows="5" maxlength="2000" required></textarea></label>
 <label class="checkbox-line"><input type="checkbox" name="consent" value="yes" required /> <span>I agree to be contacted by DigiScience Techsol about this application. <a href="/privacy">How enquiry data is used</a>.</span></label>
 <label class="checkbox-line"><input type="checkbox" name="nurtureOptIn" value="yes" /> <span>Optional, separate from the above: also email me a short 3-part guide series (the 12-point checklist, the DPDP and AI guide, a sample assessment) over about 10 days. Unsubscribe any time.</span></label>
-<div class="cf-turnstile" data-sitekey="0x4AAAAAAFzbtNsBR--WYtOc" data-theme="light"></div><script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<div class="cf-turnstile" data-sitekey="0x4AAAAAAFzbtNsBR--WYtOc" data-theme="light"></div>
 <button class="btn btn-primary" type="submit">Send application</button><p class="form-note" id="dpNote" role="status" aria-live="polite"></p>
 </form></div></section>
 <script>
@@ -51,10 +51,11 @@ var lead=document.getElementById('dpLead'),note=document.getElementById('dpNote'
 ['pointerdown','keydown','touchstart','focusin'].forEach(function(n){window.addEventListener(n,function(){hi=true},{once:true,passive:true})});
 function say(m){note.textContent=m;note.classList.add('show')}
 function vid(){var m=document.cookie.match(/(?:^|;\s*)ds_vid=([a-f0-9]{16})/i);return m?m[1]:''}
-lead.addEventListener('submit',function(e){e.preventDefault();var T=function(n,p){try{if(window.dsTrackEvent)dsTrackEvent(n,p);else if(window.gtag)gtag('event',n,p)}catch(x){}};
+lead.addEventListener('submit',async function(e){e.preventDefault();var T=function(n,p){try{if(window.dsTrackEvent)dsTrackEvent(n,p);else if(window.gtag)gtag('event',n,p)}catch(x){}};
 var q=function(n){return lead.elements[n]?String(lead.elements[n].value||'').trim():''};
 var vf=window.dsValidateLeadForm?dsValidateLeadForm(lead,'design_partner_form'):{ok:false,message:'Please add your name, company, a valid business email and the use case.',failure_reason:'missing_identity_or_problem'};
 if(!vf.ok){T('form_validation_error',{form_name:'design_partner_form',failure_reason:vf.failure_reason||'missing_identity_or_problem',error_field:vf.error_field||''});say(vf.message);return}
+if(window.dsEnsureTurnstileToken){try{await window.dsEnsureTurnstileToken(lead)}catch(x){}}
 var p=new URLSearchParams(location.search);
 var payload={formType:'design_partner',sourcePage:'/design-partner',fullName:q('name'),businessEmail:q('email'),name:q('name'),email:q('email'),company:q('company'),role:q('role'),visitorId:vid(),aiInterestArea:'Founding Design Partner',service:'Founding Design Partner',businessProblem:'Design-partner application: '+q('businessProblem'),consent:true,nurtureOptIn:!!(lead.elements.nurtureOptIn&&lead.elements.nurtureOptIn.checked),intentPages:(function(){try{return JSON.parse(sessionStorage.getItem('dsIntentPages')||'[]')}catch(x){return []}})(),website:q('website'),'cf-turnstile-response':q('cf-turnstile-response'),landingPage:location.pathname,referrer:document.referrer.slice(0,300),utmSource:p.get('utm_source')||'',utmMedium:p.get('utm_medium')||'',utmCampaign:p.get('utm_campaign')||'',clientProof:{dwellMs:Date.now()-t0,interacted:hi},submittedAt:new Date().toISOString()};
 var btn=lead.querySelector('button[type=submit]');btn.disabled=true;say('Sending...');T('lead_submit_attempt',{form_name:'design_partner_form',service:'Founding Design Partner'});

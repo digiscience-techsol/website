@@ -413,6 +413,107 @@ const dsTrackingOptedOut = () => {
   } catch { return false; }
 };
 
+// F-010: defer Turnstile script + explicit widget until the form is near view or focused (speed_f010 variant pages).
+const DS_TURNSTILE_EXPLICIT_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+let dsTurnstileExplicitLoad = null;
+const dsTurnstileWidgets = new WeakMap();
+
+const dsLoadTurnstileExplicitScript = () => {
+  if (window.turnstile && typeof window.turnstile.render === 'function') return Promise.resolve();
+  if (dsTurnstileExplicitLoad) return dsTurnstileExplicitLoad;
+  dsTurnstileExplicitLoad = new Promise((resolve, reject) => {
+    const done = () => resolve();
+    const fail = () => reject(new Error('turnstile_script_failed'));
+    const existing = document.querySelector('script[src*="turnstile/v0/api.js"]');
+    if (existing) {
+      if (window.turnstile) { done(); return; }
+      existing.addEventListener('load', done, { once: true });
+      existing.addEventListener('error', fail, { once: true });
+      return;
+    }
+    const s = document.createElement('script');
+    s.src = DS_TURNSTILE_EXPLICIT_SRC;
+    s.async = true;
+    s.defer = true;
+    s.onload = done;
+    s.onerror = fail;
+    document.head.appendChild(s);
+  });
+  return dsTurnstileExplicitLoad;
+};
+
+const dsTurnstileTokenFromForm = (form, widgetId) => {
+  const field = form && form.querySelector('[name="cf-turnstile-response"]');
+  if (field && field.value) return String(field.value).trim();
+  if (widgetId != null && window.turnstile && typeof window.turnstile.getResponse === 'function') {
+    try {
+      const t = window.turnstile.getResponse(widgetId);
+      if (t) return String(t).trim();
+    } catch { /* ignore */ }
+  }
+  return '';
+};
+
+const dsRenderDeferredTurnstile = async (mount) => {
+  if (!mount || !mount.getAttribute('data-sitekey')) return null;
+  await dsLoadTurnstileExplicitScript();
+  if (!window.turnstile || typeof window.turnstile.render !== 'function') return null;
+  let widgetId = dsTurnstileWidgets.get(mount);
+  if (widgetId == null && mount.dataset.dsTurnstileWidgetId) widgetId = mount.dataset.dsTurnstileWidgetId;
+  if (widgetId == null) {
+    widgetId = window.turnstile.render(mount, {
+      sitekey: mount.getAttribute('data-sitekey'),
+      theme: mount.getAttribute('data-theme') || 'light',
+      execution: 'execute',
+      appearance: 'interaction-only'
+    });
+    mount.dataset.dsTurnstileWidgetId = String(widgetId);
+    dsTurnstileWidgets.set(mount, widgetId);
+    try { window.turnstile.execute(widgetId); } catch { /* optional */ }
+  }
+  return widgetId;
+};
+
+const dsWaitTurnstileToken = (form, widgetId, timeoutMs = 10000) => new Promise((resolve) => {
+  const finish = () => resolve(dsTurnstileTokenFromForm(form, widgetId));
+  if (dsTurnstileTokenFromForm(form, widgetId)) { finish(); return; }
+  const timer = window.setTimeout(finish, timeoutMs);
+  try { if (widgetId != null) window.turnstile.execute(widgetId); } catch { /* ignore */ }
+  const poll = window.setInterval(() => {
+    if (dsTurnstileTokenFromForm(form, widgetId)) {
+      window.clearInterval(poll);
+      window.clearTimeout(timer);
+      finish();
+    }
+  }, 160);
+  window.setTimeout(() => window.clearInterval(poll), timeoutMs);
+});
+
+window.dsEnsureTurnstileToken = async (formEl, opts = {}) => {
+  if (!dsVariant().includes('speed_f010') || !formEl) return '';
+  const mount = formEl.querySelector('.cf-turnstile[data-sitekey]');
+  if (!mount) return '';
+  const widgetId = await dsRenderDeferredTurnstile(mount);
+  const existing = dsTurnstileTokenFromForm(formEl, widgetId);
+  if (existing) return existing;
+  return dsWaitTurnstileToken(formEl, widgetId, opts.timeoutMs || 10000);
+};
+
+const installDeferredTurnstileF010 = () => {
+  if (!dsVariant().includes('speed_f010')) return;
+  document.querySelectorAll('.cf-turnstile[data-sitekey]').forEach((mount) => {
+    const form = mount.closest('form');
+    const kick = () => { dsRenderDeferredTurnstile(mount).catch(() => {}); };
+    if (form) form.addEventListener('focusin', kick, { once: true, passive: true });
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) { kick(); io.disconnect(); }
+      }, { rootMargin: '200px 0px', threshold: 0 });
+      io.observe(mount);
+    }
+  });
+};
+
 // F-009: at most one growth prompt (scroll nudge or exit modal) per browser session; shared snooze on dismiss.
 const DS_PROMPT_DONE_SESSION = 'dsGrowthPromptDoneSession';
 const DS_PROMPT_SNOOZE_UNTIL = 'dsGrowthPromptSnoozeUntil';
@@ -1795,6 +1896,11 @@ if (contactForm && formNote) {
       return;
     }
 
+    if (typeof window.dsEnsureTurnstileToken === 'function') {
+      try { await window.dsEnsureTurnstileToken(contactForm); } catch { /* human proof may still pass */ }
+      payload['cf-turnstile-response'] = getField('cf-turnstile-response');
+    }
+
     const leadEndpointUrl = appConfig.leadEndpointUrl || '/api/lead';
 
     // Resilient fallback: preserve buyer text and offer immediate direct email or calendar booking if API is unreachable.
@@ -2696,6 +2802,7 @@ const installMobileFormLayout = () => {
   });
 };
 installMobileFormLayout();
+installDeferredTurnstileF010();
 installFormInlineValidation();
 
 // --- Funnel: form view / start / submit, scorecard start, booking links outside our own prompts ---

@@ -152,6 +152,14 @@ check('F-009 exit modal does not replace open scroll nudge', !/exit-intent after
 check('F-009 premium hides email capture while typing', /ds-form-field-focus[\s\S]*ds-email-capture\.is-open/.test(fs.readFileSync(path.join(root, 'premium.css'), 'utf8')));
 check('F-009 variant param on prompt events', /scroll_nudge_open[\s\S]*prompt_audit_f009/.test(script) && /email_capture_open[\s\S]*prompt_audit_f009/.test(script));
 check('cloudability-alternatives F-009 variant prompt_audit_f009', /prompt_audit_f009/.test(read('cloudability-alternatives.html')));
+check('F-010 installDeferredTurnstileF010 wired', /installDeferredTurnstileF010/.test(script) && /window\.dsEnsureTurnstileToken/.test(script));
+check('F-010 explicit render execute interaction-only', /render=explicit/.test(script) && /execution:\s*'execute'/.test(script) && /appearance:\s*'interaction-only'/.test(script));
+for (const f of ['contact.html', 'design-partner.html', 'ai-governance-readiness-scorecard.html']) {
+  const h = read(f);
+  check(`${f} F-010 variant speed_f010`, /speed_f010/.test(h));
+  check(`${f} F-010 no eager turnstile script tag`, !/turnstile\/v0\/api\.js/.test(h));
+  check(`${f} F-010 cf-turnstile mount kept`, /cf-turnstile/.test(h));
+}
 
 if (failed) { console.error(`${failed} funnel signal checks failed`); process.exit(1); }
 console.log('Funnel signal checks passed');
