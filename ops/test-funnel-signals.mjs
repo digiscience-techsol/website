@@ -122,8 +122,14 @@ check('F-004 in-result booking tracked', /id="scBook"/.test(sc) && /data-track="
 check('F-004 scorecard lead skips auto form_view', /data-ds-scorecard-lead/.test(sc) && /data-ds-scorecard-lead/.test(script));
 check('F-005 installFormTrustMicrocopy wired', /installFormTrustMicrocopy/.test(script) && /ds-form-trust/.test(script));
 check('F-005 honest paused-reply timing copy', /Inbound email replies are temporarily paused/.test(script));
-check('F-005 contact variant includes trust_f005', /data-ds-variant="minimal_pp_trust_f005"/.test(read('contact.html')));
+check('F-005 contact variant includes trust_f005', /data-ds-variant="[^"]*minimal_pp_trust_f005/.test(read('contact.html')));
 check('F-005 contact removed false 2-day promise', !/We reply within 2 business days/.test(read('contact.html')));
+for (const f of ['contact.html', 'pricing.html', 'solution-assessment.html', 'ai-governance-readiness-scorecard.html', 'rbi-free-ai-implementation-checklist.html']) {
+  const h = read(f);
+  check(`${f} F-006 static WhatsApp + click_whatsapp`, /wa\.me\/918448160510/.test(h) && /data-track="click_whatsapp"/.test(h));
+  check(`${f} F-006 variant wa_hero_f006`, /wa_hero_f006/.test(h));
+}
+check('F-006 contact hero uses click_booking', /hero-actions[\s\S]*data-track="click_booking"/.test(read('contact.html')));
 
 if (failed) { console.error(`${failed} funnel signal checks failed`); process.exit(1); }
 console.log('Funnel signal checks passed');
