@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-IN">
+<html lang="en-IN" data-ds-variant="trust_microcopy_f005">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -61,7 +61,7 @@ var btn=lead.querySelector('button[type=submit]');btn.disabled=true;say('Sending
 fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){return [r,j]})}).then(function(a){var r=a[0],j=a[1];
 if(!r.ok||!j.ok||!(j.delivery&&j.delivery.accepted===true)){T('lead_submit_error',{form_name:'design_partner_form',failure_stage:'request',http_status:r.status});say((j.error||'We could not send this right now.')+' Please retry, or email subscription@digisciencetechsol.com.');if(window.turnstile)try{window.turnstile.reset()}catch(x){};return}
 T('lead_submit_success',{form_name:'design_partner_form',service:'Founding Design Partner'});T('generate_lead',{form_name:'design_partner'});
-lead.reset();say('Thank you. We have your application and will reply within 2 business days.')}).catch(function(){T('lead_submit_error',{form_name:'design_partner_form',failure_stage:'network'});say('We could not send this right now. Please try again.')}).then(function(){btn.disabled=false});
+lead.reset();say('Thank you — we have your application stored securely. Inbound email replies are paused; when they resume we aim within 2 business days.')}).catch(function(){T('lead_submit_error',{form_name:'design_partner_form',failure_stage:'network'});say('We could not send this right now. Please try again.')}).then(function(){btn.disabled=false});
 });
 })();
 </script>

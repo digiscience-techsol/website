@@ -1562,6 +1562,25 @@ textarea {
   font-weight: 700;
 }
 
+.ds-form-trust {
+  margin: 12px 0 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.ds-form-trust p {
+  margin: 0 0 8px;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.ds-form-trust p:last-child {
+  margin-bottom: 0;
+}
+
 .footer {
   border-top: 1px solid rgba(255,255,255,0.08);
   padding: 28px 0 40px;

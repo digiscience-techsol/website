@@ -1237,7 +1237,7 @@ const initLeadAssistant = () => {
         phone: detectedPhone
       });
       const confirmMsg = savedOk
-        ? 'Thanks — your contact details are recorded and DigiScience will follow up within one business day. You can also pick a 30-minute time at cal.com/digiscience/30-min-free-cloud-assessment.'
+        ? `Thanks — your contact details are recorded securely. ${DS_TRUST_TIMING} You can also pick a 30-minute time at cal.com/digiscience/30-min-free-cloud-assessment.`
         : 'Thanks — please also confirm via the short enquiry form below or email subscription@digisciencetechsol.com so nothing is missed.';
       transcript.push(`Assistant: ${confirmMsg}`);
       addMessage(confirmMsg, 'bot');
@@ -1738,7 +1738,7 @@ document.querySelectorAll('[data-quick-form]').forEach((quickForm) => {
       stitchVisitorIdentity({ name: field('name'), email, phone: field('phone') });
       trackEvent('generate_lead', { form_name: 'quick_need', service: 'One-line question' });
       quickForm.reset();
-      say('Thank you. We have your message and will reply by email.', 'success');
+      say(`Thank you — stored securely. ${DS_TRUST_TIMING} Or book on Cal.com anytime.`, 'success');
     } catch (error) {
       console.error(error);
       trackEvent('lead_submit_error', { form_name: 'quick_need', failure_stage: 'network' });
@@ -2387,6 +2387,50 @@ const initExitIntentCapture = () => {
 };
 initExitIntentCapture();
 
+// F-005: honest purpose / next-step / timing microcopy beside each /api/lead form (variant trust_microcopy_f005 on wired pages).
+const DS_TRUST_CAL_URL = 'https://cal.com/digiscience/30-min-free-cloud-assessment';
+const DS_TRUST_TIMING =
+  'Inbound email replies are temporarily paused. We store your submission securely. When replies resume, we aim to respond within 2 business days.';
+const DS_TRUST_PURPOSE = {
+  contact_form: 'To understand your cloud or AI need and suggest the right next step (assessment, pilot, or governance review).',
+  quick_need: 'To answer your one-line question when inbound replies resume.',
+  scorecard_lead_form: 'To prepare a one-page gap report from your scorecard answers.',
+  design_partner_form: 'To review your application for one of the two founding design-partner assessment slots.',
+  lead_form: 'To route your enquiry to the right DigiScience contact.',
+};
+const dsFormTrustKind = (form) => {
+  if (form.id === 'contactForm' || form.hasAttribute('data-lead-form')) return 'contact_form';
+  if (form.hasAttribute('data-quick-form')) return 'quick_need';
+  if (form.hasAttribute('data-ds-scorecard-lead')) return 'scorecard_lead_form';
+  if (form.id === 'dpLead') return 'design_partner_form';
+  return 'lead_form';
+};
+const installFormTrustMicrocopy = () => {
+  const dishonestIntro = /replies?\s+within\s+(one|1)\s+business\s+day/i;
+  document.querySelectorAll('form[action="/api/lead"]').forEach((form) => {
+    const intro = form.querySelector(':scope > h2 + p, :scope > h3 + p');
+    if (intro && dishonestIntro.test(intro.textContent)) {
+      intro.innerHTML =
+        `Share your workflow or constraint in one line. We store it under our <a href="/privacy">privacy notice</a>. ${DS_TRUST_TIMING}, or <a href="${DS_TRUST_CAL_URL}">pick a 30-minute slot on Cal.com</a> anytime (self-serve).`;
+    }
+    form.querySelectorAll(':scope > p').forEach((p) => {
+      if (/^We reply within 2 business days\.?$/i.test(p.textContent.trim())) p.remove();
+    });
+    if (form.querySelector('.ds-form-trust')) return;
+    const submit = form.querySelector('button[type="submit"]');
+    if (!submit) return;
+    const kind = dsFormTrustKind(form);
+    const purpose = DS_TRUST_PURPOSE[kind] || DS_TRUST_PURPOSE.lead_form;
+    const trust = document.createElement('div');
+    trust.className = 'ds-form-trust privacy-note';
+    trust.setAttribute('role', 'note');
+    trust.innerHTML = `<p><strong>Purpose:</strong> ${purpose} See <a href="/privacy">how enquiry data is used (DPDP)</a>.</p>
+<p><strong>What happens next:</strong> (1) On-screen confirmation if send succeeds. (2) We use your details only for this request — no resale, no unrelated lists. (3) ${DS_TRUST_TIMING} (4) <a href="${DS_TRUST_CAL_URL}">Book a 30-minute call</a> on Cal.com is self-serve and available now.</p>
+<p>Optional 3-part guide series only if you tick that separate box. Consent above is required and never pre-ticked.</p>`;
+    submit.parentNode.insertBefore(trust, submit);
+  });
+};
+installFormTrustMicrocopy();
 
 // --- Funnel: form view / start / submit, scorecard start, booking links outside our own prompts ---
 (() => {

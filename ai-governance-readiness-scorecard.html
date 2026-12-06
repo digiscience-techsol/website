@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-IN" data-ds-variant="instant_result_f004">
+<html lang="en-IN" data-ds-variant="instant_result_f004_trust_f005">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -59,7 +59,7 @@
 <div class="hero-actions sc-noprint"><a class="btn btn-primary" href="https://cal.com/digiscience/30-min-free-cloud-assessment" data-track="click_booking" id="scBook">Book a 30-minute call to walk through your gaps</a><a class="btn btn-secondary" href="/proof-assets/sample-solution-assessment" data-track="click_proof_asset">See a sample assessment</a><button class="btn btn-secondary" type="button" id="scPrint">Print or save as PDF</button></div>
 <details class="sc-report-opt sc-noprint" id="scReportOpt">
 <summary>Optional: email me the one-page gap report</summary>
-<p class="sc-note">Purpose: we prepare a one-page gap report from your scorecard answers and email it within 2 business days. Separate optional box below for a 3-part guide series. <a href="/privacy">Privacy notice</a>. Please do not include confidential data in the form.</p>
+<p class="sc-note">Optional gap report: purpose and next steps are spelled out beside the send button. <a href="/privacy">Privacy notice</a>. Please do not include confidential data in the form.</p>
 <form class="contact-form sc-form" id="scLead" method="post" action="/api/lead" novalidate data-ds-scorecard-lead="1">
 <input type="hidden" name="formType" value="scorecard" /><input type="hidden" name="sourcePage" value="/ai-governance-readiness-scorecard" /><input type="text" name="website" autocomplete="off" tabindex="-1" aria-hidden="true" class="hidden-field" />
 <div class="form-grid two"><label>Full Name<input type="text" name="name" maxlength="120" autocomplete="name" required /></label><label>Business Email<input type="email" name="email" maxlength="160" autocomplete="email" placeholder="you@company.com" required /></label><label>Company (optional)<input type="text" name="company" maxlength="160" autocomplete="organization" /></label><label>Role (optional)<input type="text" name="role" maxlength="120" autocomplete="organization-title" /></label></div>
@@ -113,7 +113,7 @@ var btn=lead.querySelector('button[type=submit]');btn.disabled=true;say('Sending
 fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){return [r,j]})}).then(function(a){var r=a[0],j=a[1];
 if(!r.ok||!j.ok||!(j.delivery&&j.delivery.accepted===true)){T('lead_submit_error',{form_name:'scorecard_lead_form',failure_stage:'request',http_status:r.status});say((j.error||'We could not send this right now.')+' Your answers are still on this page; retry, or email subscription@digisciencetechsol.com.');if(window.turnstile)try{window.turnstile.reset()}catch(x){};return}
 T('lead_submit_success',{form_name:'scorecard_lead_form',service:'AI Governance Readiness Scorecard'});T('generate_lead',{form_name:'scorecard'});
-lead.reset();say('Thank you. We have your request and will email the gap report within 2 business days.')}).catch(function(){T('lead_submit_error',{form_name:'scorecard_lead_form',failure_stage:'network'});say('We could not send this right now. Please try again.')}).then(function(){btn.disabled=false});
+lead.reset();say('Thank you — stored securely. Inbound email replies are paused; when they resume we aim to email the gap report within 2 business days.')}).catch(function(){T('lead_submit_error',{form_name:'scorecard_lead_form',failure_stage:'network'});say('We could not send this right now. Please try again.')}).then(function(){btn.disabled=false});
 });
 })();
 </script>
