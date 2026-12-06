@@ -117,3 +117,11 @@ test('page keeps static guidance and safe progressive enhancement without a lead
   assert.match(section, /role="status" aria-live="polite"/);
   assert.match(section, /href="\/solution-assessment"/);
 });
+
+test('governance checklist hub has contextual crawlable links to three fixed-price service URLs', () => {
+  const html = readFileSync(new URL('../proof-assets/responsible-ai-governance-checklist.html', import.meta.url), 'utf8');
+  assert.match(html, /id="governance-checklist-priced-services"/);
+  for (const svc of ['/cloud-ai-cost-review', '/ai-readiness-report', '/ai-workflow-pilot']) {
+    assert.ok((html.match(new RegExp(`href="${svc}"`, 'g')) || []).length >= 2, `expected multiple crawlable links to ${svc}`);
+  }
+});
