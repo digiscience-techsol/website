@@ -105,7 +105,7 @@
 - **CXO AI Transformation Brief:** https://digisciencetechsol.com/proof-assets/cxo-ai-transformation-brief
 
 - [Enterprise AI Governance Assessment, Legal & HR Checklist](https://digisciencetechsol.com/guides/ai-governance-assessment-and-enterprise-audit-checklist/)
-- [Enquiry Process Flow Chart & B2B RFQ Triage Guide](https://digisciencetechsol.com/guides/enquiry-process-flowchart-and-rfq-triage/)
+- [Enquiry Process Flow Chart: 6-Stage B2B RFQ Triage](https://digisciencetechsol.com/guides/enquiry-process-flowchart-and-rfq-triage/)
 - [Healthcare AI Workflow Assistant Architecture & Governance Guide](https://digisciencetechsol.com/guides/healthcare-ai-workflow-assistant-and-clinical-governance/)
 
 ## Additional pages (kept in sync with sitemap.xml)
