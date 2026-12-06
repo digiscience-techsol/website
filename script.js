@@ -587,10 +587,97 @@ const dsFinopsContext = (rawPath) => {
       }
     };
   }
-  // RBI FREE-AI + DPDP wedge pages: scorecard-first prompts, 30-minute call, WhatsApp with a page-specific prefilled draft.
+  // F-003: one intent-matched primary next step per wedge/pricing page (variant page_offer_f003 on those HTML roots).
+  if (p === '/rbi-free-ai-implementation-checklist') {
+    const where = 'RBI FREE-AI checklist page';
+    const waText = `Hi DigiScience, I read your ${where} and have a question about an RBI FREE-AI or DPDP readiness assessment. (ref: ${p})`;
+    return {
+      kind: 'governance', path: p, waText,
+      stickyLabel: 'Finished the RBI checklist?',
+      stickyPrimary: { label: 'Free 12-question scorecard', href: DS_SCORECARD_URL, track: 'scorecard' },
+      stickyExtra: { label: 'Book a 30-minute call', href: DS_BOOK_URL, track: 'booking' },
+      nudge: {
+        eyebrow: 'Free · 3 minutes · result on screen',
+        title: 'See your gaps against RBI FREE-AI',
+        body: '12 yes/no questions mapped to RBI FREE-AI and DPDP. You see your gap list immediately; nothing is sent unless you ask.',
+        primary: { label: 'Take the scorecard', href: DS_SCORECARD_URL },
+        secondary: { label: 'Book a 30-minute call', href: DS_BOOK_URL },
+        waLabel: 'Ask on WhatsApp',
+        waText
+      },
+      exit: {
+        eyebrow: 'Before you go',
+        title: 'Check your AI governance gaps in 3 minutes',
+        lead: 'The free <a href="/ai-governance-readiness-scorecard">12-question scorecard</a> shows gaps against RBI FREE-AI and DPDP on screen, no email needed. Opt-in only if you leave an email for the gap report.',
+        waLabel: 'Ask on WhatsApp',
+        waText,
+        submitLabel: 'Send me the gap report',
+        extra: { label: 'Take the scorecard', href: DS_SCORECARD_URL },
+        interest: 'AI governance checklist (RBI page exit capture)'
+      }
+    };
+  }
+  if (p === '/dpdp-rules-ai-compliance-nbfc') {
+    const where = 'DPDP and AI compliance page';
+    const waText = `Hi DigiScience, I read your ${where} and have a question about DPDP and AI compliance. (ref: ${p})`;
+    return {
+      kind: 'governance', path: p, waText,
+      stickyLabel: 'Want to see a scoped assessment output?',
+      stickyPrimary: { label: 'Sample assessment (synthetic)', href: DS_SAMPLE_URL, track: 'sample' },
+      stickyExtra: { label: 'Free governance scorecard', href: DS_SCORECARD_URL, track: 'scorecard' },
+      nudge: {
+        eyebrow: 'Illustrative · not a customer file',
+        title: 'See what a 7-day assessment looks like',
+        body: 'Our public sample uses a synthetic NBFC scenario: decision, options, risks, and a 30-day plan. No login.',
+        primary: { label: 'Open the sample assessment', href: DS_SAMPLE_URL },
+        secondary: { label: 'Take the free scorecard', href: DS_SCORECARD_URL },
+        waLabel: 'Ask on WhatsApp',
+        waText
+      },
+      exit: {
+        eyebrow: 'Before you go',
+        title: 'See a sample assessment outline',
+        lead: 'The <a href="/proof-assets/sample-solution-assessment">sample assessment</a> shows structure and depth for one AI workflow (synthetic scenario). Or take the <a href="/ai-governance-readiness-scorecard">free scorecard</a> first. Opt-in only.',
+        waLabel: 'Ask on WhatsApp',
+        waText,
+        submitLabel: 'Send me the DPDP guide link',
+        extra: { label: 'See sample assessment', href: DS_SAMPLE_URL },
+        interest: 'DPDP sample assessment (exit capture)'
+      }
+    };
+  }
+  if (p === '/pricing') {
+    const where = 'pricing page';
+    const waText = `Hi DigiScience, I read your ${where} and want to discuss which engagement model fits. (ref: ${p})`;
+    return {
+      kind: 'governance', path: p, waText,
+      stickyLabel: 'Picked an engagement model?',
+      stickyPrimary: { label: 'Book a free 30-minute call', href: DS_BOOK_URL, track: 'booking' },
+      stickyExtra: { label: 'Sample assessment', href: DS_SAMPLE_URL, track: 'sample' },
+      nudge: {
+        eyebrow: 'No obligation · calendar pick',
+        title: 'Not sure which model fits?',
+        body: 'Book a 30-minute call to walk through scope, or skim the synthetic sample assessment while you decide.',
+        primary: { label: 'Book a 30-minute call', href: DS_BOOK_URL },
+        secondary: { label: 'See sample assessment', href: DS_SAMPLE_URL },
+        waLabel: 'Ask on WhatsApp',
+        waText
+      },
+      exit: {
+        eyebrow: 'Before you go',
+        title: 'Talk through the right entry offer',
+        lead: 'Pick a slot on <a href="https://cal.com/digiscience/30-min-free-cloud-assessment">Cal.com</a> or see the <a href="/proof-assets/sample-solution-assessment">sample assessment</a> structure. Opt-in only.',
+        waLabel: 'Ask on WhatsApp',
+        waText,
+        submitLabel: 'Send pricing follow-up',
+        extra: { label: 'Book a 30-minute call', href: DS_BOOK_URL },
+        interest: 'Pricing engagement model (exit capture)'
+      }
+    };
+  }
+  // RBI FREE-AI + DPDP wedge pages (generic): scorecard-first prompts, WhatsApp with a page-specific prefilled draft.
   const govLabels = {
-    '/': 'home page', '/pricing': 'pricing page', '/solution-assessment': 'solution assessment page',
-    '/rbi-free-ai-implementation-checklist': 'RBI FREE-AI checklist page', '/dpdp-rules-ai-compliance-nbfc': 'DPDP and AI compliance page',
+    '/': 'home page', '/solution-assessment': 'solution assessment page',
     '/design-partner': 'design-partner page', '/portfolio': 'portfolio page', '/ai-governance-consulting-india': 'AI governance consulting page',
     '/ai-readiness-assessment': 'AI readiness assessment page', '/guides/ai-governance-assessment-india': 'AI governance assessment guide',
     '/guides/ai-audit-checklist-india': 'AI audit checklist guide', '/guides/dpdp-ai-compliance-india': 'DPDP AI compliance guide',
@@ -1886,28 +1973,40 @@ const initStickyConversionBar = () => {
   bar.setAttribute('aria-label', 'Quick booking and WhatsApp contact');
   bar.hidden = true;
   const waIntent = (ctx && ctx.waText) || 'Hi DigiScience, I want to discuss one AI or cloud problem';
+  const stickyPrimary = (ctx && ctx.stickyPrimary) || { label: 'Book a 30-minute call', href: DS_BOOK_URL, track: 'booking' };
   const extraBtn = ctx && ctx.stickyExtra
     ? `<a class="ds-sticky-btn ds-sticky-secondary" data-ds-sticky-extra href="${ctx.stickyExtra.href}">${ctx.stickyExtra.label}</a>`
     : '';
   bar.innerHTML = `
     <span class="ds-sticky-label">${(ctx && ctx.stickyLabel) || 'Discuss one AI or cloud problem:'}</span>
-    <a class="ds-sticky-btn ds-sticky-primary" href="${DS_BOOK_URL}">Book a 30-minute call</a>
+    <a class="ds-sticky-btn ds-sticky-primary" data-ds-sticky-primary href="${stickyPrimary.href}">${stickyPrimary.label}</a>
     <a class="ds-sticky-btn ds-sticky-secondary" href="https://wa.me/918448160510?text=${encodeURIComponent(waIntent)}">WhatsApp</a>
     ${extraBtn}
   `;
   document.body.appendChild(bar);
+  const emitStickyTrack = (track, label) => {
+    if (track === 'booking') {
+      trackEvent('sticky_cta_click', { event_label: label || 'sticky_bar_calcom', target: 'booking', page_path: p });
+      trackEvent('click_book_call', { event_label: label || 'sticky_bar_calcom' });
+      trackEvent('click_booking', { event_label: label || 'sticky_bar_calcom' });
+    } else {
+      trackEvent('sticky_cta_click', { event_label: label || `sticky_bar_${track}`, target: track, page_path: p });
+    }
+  };
   const extraLink = bar.querySelector('[data-ds-sticky-extra]');
   if (extraLink) {
+    const extraTrack = (ctx.stickyExtra && ctx.stickyExtra.track) || 'extra';
     extraLink.addEventListener('click', () => {
-      trackEvent('sticky_cta_click', { event_label: 'sticky_bar_extra', target: ctx.stickyExtra.href, page_path: p });
+      if (extraTrack === 'booking') emitStickyTrack('booking', 'sticky_bar_extra_booking');
+      else if (extraTrack === 'scorecard') emitStickyTrack('scorecard', 'sticky_bar_extra_scorecard');
+      else if (extraTrack === 'sample') emitStickyTrack('sample', 'sticky_bar_extra_sample');
+      else trackEvent('sticky_cta_click', { event_label: 'sticky_bar_extra', target: ctx.stickyExtra.href, page_path: p });
     });
   }
 
-  bar.querySelector('a[href*="cal.com"]').addEventListener('click', () => {
-    trackEvent('sticky_cta_click', { event_label: 'sticky_bar_calcom', target: 'booking', page_path: p });
-    trackEvent('click_book_call', { event_label: 'sticky_bar_calcom' });
-    trackEvent('click_booking', { event_label: 'sticky_bar_calcom' });
-  });
+  const primaryLink = bar.querySelector('[data-ds-sticky-primary]');
+  const primaryTrack = stickyPrimary.track || 'booking';
+  primaryLink.addEventListener('click', () => emitStickyTrack(primaryTrack, primaryTrack === 'booking' ? 'sticky_bar_calcom' : `sticky_bar_${primaryTrack}`));
   bar.querySelector('a[href*="wa.me"]').addEventListener('click', () => {
     trackEvent('sticky_cta_click', { event_label: 'sticky_bar_whatsapp', target: 'whatsapp', page_path: p });
     trackEvent('click_whatsapp', { event_label: 'sticky_bar_whatsapp' });

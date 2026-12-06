@@ -108,6 +108,14 @@ check('scorecard_start wired on scForm', /getElementById\('scForm'\)/.test(scrip
 for (const f of ['contact.html', 'pricing.html', 'solution-assessment.html', 'design-partner.html', 'ai-governance-readiness-scorecard.html']) {
   check(`${f} has script.js and lead form`, /script\.js\?v=/.test(read(f)) && /action="\/api\/lead"/.test(read(f)));
 }
+{
+  const rbiBlock = script.split("p === '/rbi-free-ai-implementation-checklist'")[1];
+  const dpdpBlock = script.split("p === '/dpdp-rules-ai-compliance-nbfc'")[1];
+  const priceBlock = script.split("p === '/pricing'")[1];
+  check('F-003 RBI sticky primary is scorecard', rbiBlock && /stickyPrimary:[\s\S]*track: 'scorecard'/.test(rbiBlock.split("p === '/dpdp-rules-ai-compliance-nbfc'")[0]));
+  check('F-003 DPDP sticky primary is sample assessment', dpdpBlock && /stickyPrimary:[\s\S]*track: 'sample'/.test(dpdpBlock.split("p === '/pricing'")[0]));
+  check('F-003 pricing sticky primary is booking', priceBlock && /stickyPrimary:[\s\S]*track: 'booking'/.test(priceBlock.split('// RBI FREE-AI')[0]));
+}
 
 if (failed) { console.error(`${failed} funnel signal checks failed`); process.exit(1); }
 console.log('Funnel signal checks passed');
