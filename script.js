@@ -677,7 +677,10 @@ const dsShowInlineFieldError = (field, message) => {
 const dsClearConsentError = (form) => {
   form.querySelectorAll('.ds-consent-error').forEach((el) => el.remove());
   const consent = form.elements.consent;
-  if (consent) consent.removeAttribute('aria-invalid');
+  if (consent) {
+    consent.removeAttribute('aria-invalid');
+    consent.removeAttribute('aria-describedby');
+  }
 };
 const dsShowConsentError = (form, message = DS_CONSENT_MSG) => {
   dsClearConsentError(form);
@@ -686,11 +689,47 @@ const dsShowConsentError = (form, message = DS_CONSENT_MSG) => {
   const wrap = consent.closest('label') || consent.parentElement;
   if (!wrap) return;
   consent.setAttribute('aria-invalid', 'true');
+  const errId = `ds-consent-err-${form.id || form.getAttribute('data-ds-form-key') || 'form'}`;
   const err = document.createElement('span');
   err.className = 'ds-field-error ds-consent-error';
+  err.id = errId;
   err.setAttribute('role', 'alert');
   err.textContent = message;
+  consent.setAttribute('aria-describedby', errId);
   wrap.insertAdjacentElement('afterend', err);
+};
+const dsClearFormErrorSummary = (form) => {
+  if (!form) return;
+  const summary = form.querySelector('.ds-form-error-summary');
+  if (!summary) return;
+  summary.hidden = true;
+  summary.textContent = '';
+};
+const dsShowFormErrorSummary = (form, issues) => {
+  if (!form || !issues?.length) return;
+  let summary = form.querySelector('.ds-form-error-summary');
+  if (!summary) return;
+  summary.textContent = '';
+  const title = document.createElement('p');
+  title.className = 'ds-form-error-summary-title';
+  title.textContent = issues.length === 1 ? 'There is 1 problem with your enquiry.' : `There are ${issues.length} problems with your enquiry.`;
+  const list = document.createElement('ul');
+  issues.forEach((issue) => {
+    const li = document.createElement('li');
+    const link = document.createElement('a');
+    link.href = issue.field?.id ? `#${issue.field.id}` : '#';
+    const label = issue.labelText || 'Field';
+    link.textContent = `${label}: ${issue.message}`;
+    link.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      issue.field?.focus();
+    });
+    li.appendChild(link);
+    list.appendChild(li);
+  });
+  summary.append(title, list);
+  summary.hidden = false;
+  summary.focus();
 };
 const dsCheckLeadField = (field) => {
   if (!field || field.classList.contains('hidden-field') || field.type === 'hidden') return { ok: true };
@@ -713,13 +752,20 @@ const dsValidateLeadForm = (form, formName = 'lead_form') => {
   );
   fields.forEach((f) => dsClearInlineFieldError(f));
   dsClearConsentError(form);
-  let first = null;
+  dsClearFormErrorSummary(form);
+  const issues = [];
   fields.forEach((field) => {
     const result = dsCheckLeadField(field);
-    if (!result.ok && !first) {
-      first = { field, error_field: field.name, failure_reason: result.failure_reason, message: result.message };
+    if (!result.ok) {
+      dsShowInlineFieldError(field, result.message);
+      issues.push({
+        field,
+        error_field: field.name,
+        failure_reason: result.failure_reason,
+        message: result.message,
+        labelText: dsFieldLabelText(field),
+      });
     }
-    if (!result.ok) dsShowInlineFieldError(field, result.message);
   });
   const consent = form.elements.consent;
   if (consent && (consent.required || consent.hasAttribute('required')) && !consent.checked) {
@@ -727,10 +773,15 @@ const dsValidateLeadForm = (form, formName = 'lead_form') => {
       ? 'Tick the consent box so we may email you the gap report.'
       : DS_CONSENT_MSG;
     dsShowConsentError(form, consentMsg);
-    if (!first) {
-      first = { error_field: 'consent', failure_reason: 'missing_consent', message: consentMsg };
-    }
+    issues.push({
+      field: consent,
+      error_field: 'consent',
+      failure_reason: 'missing_consent',
+      message: consentMsg,
+      labelText: 'Consent',
+    });
   }
+  let first = issues[0] || null;
   if (formName.includes('contact') || form.id === 'contactForm') {
     const get = (n) => (form.elements[n] ? String(form.elements[n].value || '').trim() : '');
     if (!get('name') || !get('email') || !get('businessProblem')) {
@@ -743,8 +794,55 @@ const dsValidateLeadForm = (form, formName = 'lead_form') => {
     first.failure_reason = 'missing_identity_or_problem';
   }
   if (!first) return { ok: true, form_name: formName };
-  first.field?.focus();
+  dsShowFormErrorSummary(form, issues);
   return { ok: false, form_name: formName, ...first };
+};
+// F-013: explicit label ids, form error summary mount, Turnstile name (WCAG/WAI form patterns).
+const dsEnsureLeadFieldId = (field, form, index) => {
+  if (field.id) return field.id;
+  const formKey = (form.id || form.getAttribute('data-ds-form-key') || 'lead').replace(/[^a-zA-Z0-9_-]/g, '');
+  const base = String(field.name || field.type || `f${index}`).replace(/[^a-zA-Z0-9_-]/g, '') || `f${index}`;
+  let id = `ds-${formKey}-${base}`;
+  let n = 0;
+  while (document.getElementById(id)) {
+    n += 1;
+    id = `ds-${formKey}-${base}-${n}`;
+  }
+  field.id = id;
+  return id;
+};
+const installFormAccessibilityF013 = () => {
+  const selector = 'form[action="/api/lead"], form#contactForm, form.ai-lead-form';
+  document.querySelectorAll(selector).forEach((form, formIdx) => {
+    if (!form.id && !form.getAttribute('data-ds-form-key')) {
+      form.setAttribute('data-ds-form-key', form.hasAttribute('data-quick-form') ? 'quick' : `lead${formIdx}`);
+    }
+    const formKey = form.id || form.getAttribute('data-ds-form-key');
+    const heading = form.querySelector('h2, h3');
+    if (heading) {
+      if (!heading.id) heading.id = `ds-form-title-${formKey}`;
+      if (!form.getAttribute('aria-labelledby')) form.setAttribute('aria-labelledby', heading.id);
+    }
+    const fields = [...form.querySelectorAll('input:not([type="hidden"]):not(.hidden-field), textarea, select')];
+    fields.forEach((field, idx) => {
+      const id = dsEnsureLeadFieldId(field, form, idx);
+      const label = field.closest('label');
+      if (label && !label.htmlFor) label.htmlFor = id;
+    });
+    form.querySelectorAll('.cf-turnstile').forEach((mount) => {
+      if (!mount.getAttribute('aria-label')) mount.setAttribute('aria-label', 'Spam protection check');
+    });
+    if (!form.querySelector('.ds-form-error-summary')) {
+      const summary = document.createElement('div');
+      summary.className = 'ds-form-error-summary';
+      summary.id = `ds-form-err-summary-${formKey}`;
+      summary.setAttribute('role', 'alert');
+      summary.setAttribute('aria-live', 'assertive');
+      summary.tabIndex = -1;
+      summary.hidden = true;
+      form.insertBefore(summary, form.firstChild);
+    }
+  });
 };
 const installFormInlineValidation = () => {
   const selector = 'form[action="/api/lead"], form#contactForm, form.ai-lead-form';
@@ -2915,6 +3013,7 @@ const installMobileFormLayout = () => {
 };
 installMobileFormLayout();
 installDeferredTurnstileF010();
+installFormAccessibilityF013();
 installFormInlineValidation();
 
 // --- Funnel: form view / start / submit, scorecard start, booking links outside our own prompts ---

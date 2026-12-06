@@ -1625,8 +1625,45 @@ textarea {
   margin-top: 6px;
   font-size: 0.86rem;
   line-height: 1.45;
-  color: #ffb4b4;
+  color: #ffe0e0;
   font-weight: 600;
+}
+
+.ds-form-error-summary {
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  border: 2px solid #ff8a8a;
+  border-left-width: 6px;
+  border-radius: 8px;
+  background: rgba(80, 12, 12, 0.55);
+  color: #fff2f2;
+}
+
+.ds-form-error-summary:focus {
+  outline: 2px solid rgba(132, 240, 218, 0.9);
+  outline-offset: 3px;
+}
+
+.ds-form-error-summary-title {
+  margin: 0 0 10px;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.ds-form-error-summary ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.ds-form-error-summary a {
+  color: #b8fff0;
+  font-weight: 600;
+  text-underline-offset: 0.15em;
+}
+
+.ds-form-error-summary a:hover,
+.ds-form-error-summary a:focus-visible {
+  color: #e8fff9;
 }
 
 .contact-form label.has-field-error input,
@@ -1967,7 +2004,8 @@ textarea {
 .faq-question:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
-select:focus-visible {
+select:focus-visible,
+input[type="checkbox"]:focus-visible {
   outline: 2px solid rgba(132, 240, 218, 0.9);
   outline-offset: 3px;
 }
