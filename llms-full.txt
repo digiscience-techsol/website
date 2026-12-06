@@ -142,9 +142,10 @@
 - **Azure Cost Management Alternatives:** https://digisciencetechsol.com/azure-cost-management-alternatives — Alternatives when Azure Cost Management visibility is not enough: FinOps platforms, savings-share vendors, and a fixed-scope ownership diagnostic.
 - **Cloudability Alternatives:** https://digisciencetechsol.com/cloudability-alternatives — Cloudability alternatives for mid-size teams: DigiScience ownership maps, fixed-fee FinOps diagnostics, and when native cloud tools are enough.
 - **Savings-Share vs Fixed-Fee FinOps:** https://digisciencetechsol.com/savings-share-vs-fixed-fee-finops — Compare savings-share FinOps pricing with DigiScience fixed-fee diagnostics: ownership clarity, risk trade-offs, and when each model fits best.
-- **Editorial and Corrections Policy:** https://digisciencetechsol.com/editorial-policy — How DigiScience Techsol labels synthetic examples, cites sources, dates updates and handles corrections on its guides and proof assets.
+- **Editorial and Corrections Policy:** https://digisciencetechsol.com/editorial-policy — How DigiScience Techsol labels synthetic examples, cites sources, dates updates and handles corrections on its guides, research datasets and proof assets.
 
-## AI governance readiness scorecard and guides (2026-12-04)
+## AI governance readiness scorecard, guides and disclosure benchmark (2026-12-04 to 2026-12-06)
+- AI Governance Disclosure Benchmark of 30 Indian NBFCs, Fintechs and Insurers (public-disclosure benchmark against RBI FREE-AI and DPDP Rules 2025; open `scores.csv` and `evidence.csv`; DigiScience 0/10 self-score excluded from sample averages; not a compliance finding; retrieved 2026-12-06): https://digisciencetechsol.com/research/ai-governance-disclosure-benchmark/
 - AI Governance Readiness Scorecard (free 12-question self-check, not an audit): https://digisciencetechsol.com/ai-governance-readiness-scorecard
 - AI governance assessment in India: https://digisciencetechsol.com/guides/ai-governance-assessment-india/
 - AI audit checklist for Indian regulated firms: https://digisciencetechsol.com/guides/ai-audit-checklist-india/

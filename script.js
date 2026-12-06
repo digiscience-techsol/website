@@ -575,7 +575,8 @@ const dsFinopsContext = (rawPath) => {
     '/ai-readiness-assessment': 'AI readiness assessment page', '/guides/ai-governance-assessment-india': 'AI governance assessment guide',
     '/guides/ai-audit-checklist-india': 'AI audit checklist guide', '/guides/dpdp-ai-compliance-india': 'DPDP AI compliance guide',
     '/guides/bfsi-ai-governance-india': 'BFSI AI governance guide',
-    '/guides/ai-governance-assessment-and-enterprise-audit-checklist': 'AI governance assessment checklist guide'
+    '/guides/ai-governance-assessment-and-enterprise-audit-checklist': 'AI governance assessment checklist guide',
+    '/research/ai-governance-disclosure-benchmark': '30-firm AI governance disclosure benchmark'
   };
   if (govLabels[p]) {
     const where = govLabels[p];
