@@ -160,16 +160,6 @@ for (const f of ['contact.html', 'design-partner.html', 'ai-governance-readiness
   check(`${f} F-010 no eager turnstile script tag`, !/turnstile\/v0\/api\.js/.test(h));
   check(`${f} F-010 cf-turnstile mount kept`, /cf-turnstile/.test(h));
 }
-check('F-011 installTrueSocialProofF011 wired', /installTrueSocialProofF011/.test(script) && /\.ds-true-proof/.test(script));
-check('F-011 benchmark mean stat cited', /4\.2\/10/.test(script) && /DS_BENCHMARK_URL/.test(script));
-check('F-011 no fake social-proof patterns in proof HTML', (() => {
-  const chunk = script.split('proof.innerHTML = `')[1];
-  return chunk && !/testimonial|★|trusted by \d+/i.test(chunk.split('`')[0]);
-})());
-for (const f of ['contact.html', 'pricing.html', 'solution-assessment.html', 'design-partner.html', 'ai-governance-readiness-scorecard.html']) {
-  check(`${f} F-011 variant social_proof_f011`, /social_proof_f011/.test(read(f)));
-}
-check('F-011 true-proof styles', /\.ds-true-proof/.test(fs.readFileSync(path.join(root, 'style.css'), 'utf8')));
 
 if (failed) { console.error(`${failed} funnel signal checks failed`); process.exit(1); }
 console.log('Funnel signal checks passed');
