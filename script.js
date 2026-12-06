@@ -1157,7 +1157,7 @@ const initLeadAssistant = () => {
     }
 
     if (asksPricing) {
-      return `The DigiScience Solution Assessment is INR 29,000 / USD 349 for the first five paid customers, then INR 49,000 / USD 599 standard. It covers one defined problem in seven business days after required inputs, with 50% to begin and 50% before the final package. The full paid fee is credited toward a DigiScience implementation signed within 60 days. See the ${link('assessment terms', '/solution-assessment')}.`;
+      return `DigiScience has three fixed-price services: the Cloud & AI Cost Review (INR 24,999 / USD 499, 5 working days), the AI Readiness Report (INR 29,999 / USD 799, 7 working days) and the AI Workflow Pilot (from INR 74,999 / USD 1,800 plus INR 14,999 / USD 300 per month). Companies based in India are invoiced in INR and all others in USD. Eligible cost reviews carry a refund guarantee. See the ${link('pricing page', '/pricing')}.`;
     }
 
     if (asksPilot) {
@@ -2216,7 +2216,7 @@ const initGeoCurrency = () => {
       bar.setAttribute('role', 'group');
       bar.setAttribute('aria-label', 'Display fee band currency');
       bar.innerHTML = `
-        <span class="ds-currency-note">7-Day Solution Assessment Founding Offer: <strong data-ds-inr="INR 29,000 (Standard INR 49,000)" data-ds-usd="USD 349 (Standard USD 599)"></strong></span>
+        <span class="ds-currency-note">AI Readiness Report: <strong data-ds-inr="INR 29,999" data-ds-usd="USD 799"></strong></span>
         <span class="ds-currency-toggle">
           <button type="button" data-ds-currency-btn="INR">INR ₹</button>
           <button type="button" data-ds-currency-btn="USD">USD $</button>

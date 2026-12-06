@@ -30,8 +30,8 @@
 - **What It Evaluates:** Compares practical options objectively—workflow improvement, conventional deterministic automation, generative/predictive AI, secure cloud landing zones (Azure, AWS, GCP), hybrid or on-premise deployment, platform modernization, or a combination. Not every problem needs AI.
 - **Deliverables & Turnaround:** Written decision package (options analysis, data/security/governance boundaries, risks, dependencies, recommended architecture, and implementation brief) delivered in **seven business days** after required buyer inputs. Bounded pre-implementation engagement (not full coding or production deployment).
 - **Published Pricing:**
-  - **Founding-Customer Offer (first 5 paid customers):** **INR 29,000** or **USD 349**
-  - **Standard Price:** **INR 49,000** or **USD 599**
+  - **AI Readiness Report:** **INR 29,999** or **USD 799** (Cloud & AI Cost Review: INR 24,999 or USD 499)
+  - **AI Workflow Pilot:** from **INR 74,999** or **USD 1,800** plus monthly support
   - **Payment & Fee Credit:** 50% to begin, 50% before final package delivery. 100% of the paid assessment fee is credited toward a DigiScience implementation engagement signed within 60 days.
 
 ---
@@ -123,7 +123,7 @@
 - **Privacy Policy:** https://digisciencetechsol.com/privacy — Privacy policy for DigiScience Techsol website enquiries and consulting conversations.
 - **Terms of Service:** https://digisciencetechsol.com/terms — Website terms of use and pre-engagement terms for DigiScience Techsol advisory, assessment, and cloud transformation enquiries.
 - **Cloud Cost Governance for Indian Enterprises:** https://digisciencetechsol.com/cloud-cost-governance-consultant-india — Cloud cost governance for Indian enterprises: who approves spend, India-region and regulated-data limits, INR budgets and partner billing. Fixed scope.
-- **AI Governance Consulting for India:** https://digisciencetechsol.com/ai-governance-consulting-india — AI governance consulting in India for banks, NBFCs, insurers and health companies: a fixed-fee 7-day Solution Assessment (INR 29,000 founding, INR 49,000 standard) mapped to RBI FREE-AI and the DPDP Act and Rules.
+- **AI Governance Consulting for India:** https://digisciencetechsol.com/ai-governance-consulting-india — AI governance consulting in India for banks, NBFCs, insurers and health companies: a fixed-fee 7-day AI Readiness Report (INR 29,999 / USD 799) mapped to RBI FREE-AI and the DPDP Act and Rules.
 - **RBI FREE-AI Implementation Checklist:** https://digisciencetechsol.com/rbi-free-ai-implementation-checklist — Practical checklist mapping the RBI FREE-AI report's Governance, Protection and Assurance recommendations to controls and evidence an NBFC or bank can show. Summary, not legal advice. Last reviewed 2026-12-04.
 - **DPDP Rules 2025 and AI: Checklist for NBFCs:** https://digisciencetechsol.com/dpdp-rules-ai-compliance-nbfc — Rule-by-rule mapping of the DPDP Rules, 2025 to AI workloads at an NBFC, with gazette sources. Last reviewed 2026-12-04.
 - **Founder, Rajiv DG:** https://digisciencetechsol.com/founder — Rajiv DG, Founder and CEO of DigiScience Techsol: more than 22 years in enterprise cloud and AI, including regulated financial services. Background, certifications and LinkedIn profile.

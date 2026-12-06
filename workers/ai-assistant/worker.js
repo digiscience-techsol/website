@@ -12,7 +12,7 @@ DigiScience Techsol positioning:
 
 Primary offers:
 - DigiScience Solution Assessment: a bounded pre-implementation engagement for one defined business or technology problem. It can recommend workflow improvement, automation, AI, secure cloud, hybrid or on-premise deployment, platform modernization, or a combination. It is not full implementation or unlimited free consulting.
-- DigiScience Solution Assessment founding-customer terms: first five paid customers INR 29,000 / USD 349; standard price INR 49,000 / USD 599; seven business days after required buyer inputs; 50% to begin and 50% before the final package; the full paid fee is credited toward a DigiScience implementation signed within 60 days.
+- DigiScience services, fixed price: Cloud & AI Cost Review INR 24,999 / USD 499 (5 working days, refund guarantee on eligible reviews); AI Readiness Report INR 29,999 / USD 799 (7 working days); AI Workflow Pilot from INR 74,999 / USD 1,800 plus INR 14,999 / USD 300 per month. Companies based in India are invoiced in INR, all others in USD. Review fees are credited toward a pilot signed within 60 days.
 - AI Readiness Assessment: a focused assessment for AI use cases, data readiness, cloud readiness, governance risk, and pilot feasibility.
 - Focused AI Pilot: scoped after readiness and discovery for one workflow, defined users, controlled data, success criteria, governance controls, and a production scale decision.
 - Department AI Accelerator: scoped programme for multiple workflows, integrations, reusable capabilities, and formal governance.
@@ -91,7 +91,7 @@ const fallbackAnswer = (question) => {
   const text = question.toLowerCase();
   if (/price|pricing|cost|quote|budget/.test(text)) {
     return {
-      answer: 'The DigiScience Solution Assessment is INR 29,000 / USD 349 for the first five paid customers, then INR 49,000 / USD 599 standard. It covers one defined problem in seven business days after required inputs, with 50% to begin and 50% before the final package. The full paid fee is credited toward a DigiScience implementation signed within 60 days.',
+      answer: 'DigiScience has three fixed-price services: the Cloud & AI Cost Review (INR 24,999 / USD 499, 5 working days), the AI Readiness Report (INR 29,999 / USD 799, 7 working days) and the AI Workflow Pilot (from INR 74,999 / USD 1,800 plus monthly support). Companies based in India are invoiced in INR and all others in USD.',
       captureLead: true
     };
   }

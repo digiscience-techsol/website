@@ -39,7 +39,7 @@ For buyers who have a defined business or technology problem but have not chosen
 
 ## Engagement Model Snapshot
 
-- DigiScience Solution Assessment: first five paid customers INR 29K / USD 349; standard INR 49K / USD 599. One defined problem, seven business days after required buyer inputs, 50% to begin and 50% before the final package. The full paid fee is credited toward a DigiScience implementation signed within 60 days.
+- DigiScience services (fixed price, invoiced in INR for companies based in India, USD otherwise): Cloud & AI Cost Review INR 24,999 / USD 499 (5 working days, refund guarantee on eligible reviews); AI Readiness Report INR 29,999 / USD 799 (7 working days); AI Workflow Pilot from INR 74,999 / USD 1,800 plus INR 14,999 / USD 300 per month. Review fees are credited toward a pilot signed within 60 days.
 - AI Readiness Assessment: a focused downstream option when the defined problem requires AI opportunity, readiness, governance, and pilot assessment.
 - Focused AI Pilot: scoped after readiness and discovery.
 - Department AI Accelerator: scoped programme for multiple workflows, integrations, and formal controls.
@@ -149,7 +149,7 @@ These advisory guides explain diagnostic methods and illustrative examples, not 
 - [Legal Document Intelligence Blueprint](https://digisciencetechsol.com/proof-assets/legal-document-intelligence-blueprint): Legal document intelligence blueprint for contract review, clause extraction, obligation tracking, legal knowledge assistants, audit trail, and human review.
 - [Predictive Maintenance Blueprint](https://digisciencetechsol.com/proof-assets/predictive-maintenance-blueprint): Predictive maintenance blueprint for manufacturing AI pilots using asset data, anomaly detection, downtime metrics, maintenance workflow, and operator review.
 - [CXO AI Transformation Brief](https://digisciencetechsol.com/proof-assets/cxo-ai-transformation-brief): CXO AI transformation brief for business outcomes, secure cloud AI platform, responsible AI governance, ROI view, and 45-day pilot roadmap.
-- [AI Governance Consulting for India](https://digisciencetechsol.com/ai-governance-consulting-india): AI governance consulting in India for banks, NBFCs, insurers and health companies: a fixed-fee 7-day Solution Assessment (INR 29,000 founding, INR 49,000 standard) mapped to RBI FREE-AI and the DPDP Act and Rules.
+- [AI Governance Consulting for India](https://digisciencetechsol.com/ai-governance-consulting-india): AI governance consulting in India for banks, NBFCs, insurers and health companies: a fixed-fee 7-day AI Readiness Report (INR 29,999 / USD 799) mapped to RBI FREE-AI and the DPDP Act and Rules.
 - [RBI FREE-AI Implementation Checklist](https://digisciencetechsol.com/rbi-free-ai-implementation-checklist): Practical checklist mapping the RBI FREE-AI report's Governance, Protection and Assurance recommendations to controls and evidence an NBFC or bank can show. Summary, not legal advice. Last reviewed 2026-12-04.
 - [Founding Design Partner](https://digisciencetechsol.com/design-partner): Two founding slots for NBFCs, fintech and insurers: 7-day RBI FREE-AI and DPDP readiness assessment, free or 50% off, in exchange for a client-approved written outcome. No client results are published yet.
 - [AI Governance Readiness Scorecard](https://digisciencetechsol.com/ai-governance-readiness-scorecard): Free 12-question self-check with instant score and gap list, mapped to RBI FREE-AI recommendations and DPDP Rules 2025. A self-check, not an audit.
