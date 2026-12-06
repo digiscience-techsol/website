@@ -379,6 +379,50 @@ if (serviceSelect && serviceOptions[serviceQuery]) {
   }
 }
 
+// --- Inbound funnel measurement: aggregate-only counters (/api/signal), no identifiers, no cookies, GPC/DNT honoured. ---
+// Research brief: ceo/research/standards/lead-conversion.md. Flow doc: ceo/LEAD-CONVERSION.md.
+const DS_FUNNEL_MAP = {
+  pricing_view: 'page_pricing', design_partner_view: 'page_design_partner', scorecard_page_view: 'page_scorecard',
+  form_view: 'form_view', form_start: 'form_start', form_submit: 'form_submit',
+  scorecard_start: 'scorecard_start', scorecard_complete: 'scorecard_complete',
+  click_booking: 'booking_click', click_whatsapp: 'whatsapp_click', sticky_cta_click: 'sticky_cta_click',
+  scroll_nudge_open: 'prompt_shown', email_capture_open: 'prompt_shown',
+  scroll_nudge_dismiss: 'prompt_dismiss', email_capture_dismiss: 'prompt_dismiss',
+  scroll_nudge_click: 'prompt_accept', email_capture_tool_click: 'prompt_accept'
+};
+const dsTrackingOptedOut = () => {
+  try {
+    if (navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1') return true;
+    return window.localStorage.getItem('dsConsent') === 'declined';
+  } catch { return false; }
+};
+const dsSendSignal = (payload) => {
+  if (dsTrackingOptedOut()) return;
+  try {
+    const body = JSON.stringify(payload);
+    if (navigator.sendBeacon) navigator.sendBeacon('/api/signal', new Blob([body], { type: 'text/plain' }));
+    else window.fetch('/api/signal', { method: 'POST', body, keepalive: true }).catch(() => {});
+  } catch { /* measurement must never break the page */ }
+};
+const DS_INTENT_PATHS = { '/pricing': 'pricing', '/design-partner': 'design_partner', '/ai-governance-readiness-scorecard': 'scorecard', '/solution-assessment': 'assessment' };
+const dsIntentPagesList = () => {
+  try { return JSON.parse(window.sessionStorage.getItem('dsIntentPages') || '[]'); } catch { return []; }
+};
+const dsNoteIntentPage = () => {
+  const key = DS_INTENT_PATHS[window.location.pathname.replace(/\/+$/, '').replace(/\.html$/, '') || '/'];
+  if (!key) return;
+  try {
+    const pages = dsIntentPagesList();
+    if (!pages.includes(key)) pages.push(key);
+    window.sessionStorage.setItem('dsIntentPages', JSON.stringify(pages));
+    if (pages.length >= 2 && window.sessionStorage.getItem('dsIntentComboSent') !== pages.slice().sort().join('+')) {
+      window.sessionStorage.setItem('dsIntentComboSent', pages.slice().sort().join('+'));
+      dsSendSignal({ e: 'intent_combo', c: pages });
+    }
+  } catch { /* ignore */ }
+};
+dsNoteIntentPage();
+
 const trackEvent = (eventName, params = {}) => {
   if (!eventName) return;
   if (typeof window.gtag === 'function') {
@@ -388,12 +432,20 @@ const trackEvent = (eventName, params = {}) => {
       ...params
     });
   }
+  const sig = DS_FUNNEL_MAP[eventName];
+  if (sig) {
+    dsSendSignal({ e: sig });
+    if (window._paq) window._paq.push(['trackEvent', 'Funnel', eventName, window.location.pathname]);
+  }
 };
+window.dsTrackEvent = trackEvent;
 
 // --- FinOps lead-gen context: page-specific offers (DigiScience only; WhatsApp 918448160510) ---
 const DS_BOOK_URL = 'https://cal.com/digiscience/30-min-free-cloud-assessment';
 const DS_TRIAGE_URL = '/cloud-waste-triage';
 const DS_PDF_URL = '/get-finops-comparison-onepager';
+const DS_SCORECARD_URL = '/ai-governance-readiness-scorecard';
+const DS_SAMPLE_URL = '/proof-assets/sample-solution-assessment';
 const dsFinopsContext = (rawPath) => {
   const p = String(rawPath || window.location.pathname || '/').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
   const compare = [
@@ -515,6 +567,45 @@ const dsFinopsContext = (rawPath) => {
       }
     };
   }
+  // RBI FREE-AI + DPDP wedge pages: scorecard-first prompts, 30-minute call, WhatsApp with a page-specific prefilled draft.
+  const govLabels = {
+    '/': 'home page', '/pricing': 'pricing page', '/solution-assessment': 'solution assessment page',
+    '/rbi-free-ai-implementation-checklist': 'RBI FREE-AI checklist page', '/dpdp-rules-ai-compliance-nbfc': 'DPDP and AI compliance page',
+    '/design-partner': 'design-partner page', '/portfolio': 'portfolio page', '/ai-governance-consulting-india': 'AI governance consulting page',
+    '/ai-readiness-assessment': 'AI readiness assessment page', '/guides/ai-governance-assessment-india': 'AI governance assessment guide',
+    '/guides/ai-audit-checklist-india': 'AI audit checklist guide', '/guides/dpdp-ai-compliance-india': 'DPDP AI compliance guide',
+    '/guides/bfsi-ai-governance-india': 'BFSI AI governance guide',
+    '/guides/ai-governance-assessment-and-enterprise-audit-checklist': 'AI governance assessment checklist guide'
+  };
+  if (govLabels[p]) {
+    const where = govLabels[p];
+    const waText = `Hi DigiScience, I read your ${where} and have a question about an RBI FREE-AI or DPDP readiness assessment. (ref: ${p})`;
+    return {
+      kind: 'governance', path: p,
+      stickyLabel: 'RBI FREE-AI and DPDP questions?',
+      stickyExtra: { label: 'Free 12-question scorecard', href: DS_SCORECARD_URL },
+      waText,
+      nudge: {
+        eyebrow: 'Free · 3 minutes · result on screen',
+        title: 'Where are your AI governance gaps?',
+        body: '12 yes/no questions mapped to RBI FREE-AI and the DPDP Rules. You see your gaps immediately; nothing is sent unless you ask for the gap report.',
+        primary: { label: 'Take the scorecard', href: DS_SCORECARD_URL },
+        secondary: { label: 'See a sample assessment', href: DS_SAMPLE_URL },
+        waLabel: 'Ask on WhatsApp',
+        waText
+      },
+      exit: {
+        eyebrow: 'Before you go',
+        title: 'Check your AI governance gaps in 3 minutes',
+        lead: 'The free <a href="/ai-governance-readiness-scorecard">12-question scorecard</a> shows your gaps against RBI FREE-AI and DPDP on screen, no email needed. Or leave an email and we send the checklist; you can also <a href="/proof-assets/sample-solution-assessment">look at a sample assessment</a>. Opt-in only.',
+        waLabel: 'Ask on WhatsApp',
+        waText,
+        submitLabel: 'Send me the checklist',
+        extra: { label: 'Take the scorecard', href: DS_SCORECARD_URL },
+        interest: 'AI governance checklist (exit/scroll capture)'
+      }
+    };
+  }
   return null;
 };
 window.dsFinopsContext = dsFinopsContext;
@@ -522,6 +613,8 @@ window.dsFinopsContext = dsFinopsContext;
 const funnelViewEvents = {
   '/solution-assessment': 'solution_assessment_view',
   '/pricing': 'pricing_view',
+  '/design-partner': 'design_partner_view',
+  '/ai-governance-readiness-scorecard': 'scorecard_page_view',
   '/contact': 'contact_view',
   '/ai-readiness-intake': 'ai_readiness_intake_view',
   '/thank-you': 'lead_thank_you_view'
@@ -1332,6 +1425,8 @@ if (contactForm && formNote) {
       timeline: getField('timeline'),
       budgetRange: getField('budget'),
       consent: Boolean(contactForm.elements.consent && contactForm.elements.consent.checked),
+      nurtureOptIn: Boolean(contactForm.elements.nurtureOptIn && contactForm.elements.nurtureOptIn.checked),
+      intentPages: dsIntentPagesList(),
       businessContext: getField('businessContext'),
       workflowPain: getField('workflowPain'),
       useCaseCandidate: getField('useCaseCandidate'),
@@ -1775,7 +1870,7 @@ const initStickyConversionBar = () => {
     : '';
   bar.innerHTML = `
     <span class="ds-sticky-label">${(ctx && ctx.stickyLabel) || 'Discuss one AI or cloud problem:'}</span>
-    <a class="ds-sticky-btn ds-sticky-primary" href="${DS_BOOK_URL}">Book 30-min free call</a>
+    <a class="ds-sticky-btn ds-sticky-primary" href="${DS_BOOK_URL}">Book a 30-minute call</a>
     <a class="ds-sticky-btn ds-sticky-secondary" href="https://wa.me/918448160510?text=${encodeURIComponent(waIntent)}">WhatsApp</a>
     ${extraBtn}
   `;
@@ -1970,6 +2065,10 @@ const initExitIntentCapture = () => {
           <input type="checkbox" name="consent" value="yes" required />
           <span>I agree to receive this resource and follow-up under the <a href="/privacy">Privacy notice</a>.</span>
         </label>
+        <label class="checkbox-line compact">
+          <input type="checkbox" name="nurture" value="yes" />
+          <span>Optional: also email me the 3-part guide series (checklist, DPDP guide, sample assessment). Unsubscribe any time.</span>
+        </label>
         <div class="ds-email-capture-actions">
           <a class="btn btn-primary" href="https://wa.me/918448160510?text=${encodeURIComponent(exitCopy ? exitCopy.waText : 'Hi DigiScience, I want AI governance / architecture notes')}" data-ds-wa-primary>${exitCopy ? exitCopy.waLabel : 'Chat on WhatsApp'}</a>
           <button type="submit" class="btn btn-secondary">${exitCopy ? exitCopy.submitLabel : 'Send checklist &amp; notes'}</button>
@@ -2115,6 +2214,8 @@ const initExitIntentCapture = () => {
       aiInterestArea: exitCopy ? exitCopy.interest : 'Governance & Architecture Notes Opt-In',
       businessProblem: noteText ? `${noteText} (via ${triggerReason} capture on ${path})` : `Email capture opt-in (${triggerReason}) on ${path}`,
       consent: true,
+      nurtureOptIn: Boolean(form.elements.nurture && form.elements.nurture.checked),
+      intentPages: dsIntentPagesList(),
       website: String(form.elements.website.value || '').trim(),
       landingPage: visitorAttribution.landingPage,
       referrer: visitorAttribution.referrer,
@@ -2163,3 +2264,27 @@ const initExitIntentCapture = () => {
   });
 };
 initExitIntentCapture();
+
+
+// --- Funnel: form view / start / submit, scorecard start, booking links outside our own prompts ---
+(() => {
+  const forms = document.querySelectorAll('form[action="/api/lead"], form#contactForm');
+  forms.forEach((form) => {
+    const name = form.id || 'lead_form';
+    const once = (flag, fn) => { if (form.dataset[flag]) return; form.dataset[flag] = '1'; fn(); };
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) { once('dsView', () => trackEvent('form_view', { form_name: name })); io.disconnect(); }
+      }, { threshold: 0.3 });
+      io.observe(form);
+    }
+    form.addEventListener('focusin', () => once('dsStart', () => trackEvent('form_start', { form_name: name })));
+    form.addEventListener('submit', () => trackEvent('form_submit', { form_name: name }));
+  });
+  const sc = document.getElementById('scForm');
+  if (sc) sc.addEventListener('change', () => { if (!sc.dataset.dsStart) { sc.dataset.dsStart = '1'; trackEvent('scorecard_start'); } });
+  document.addEventListener('click', (ev) => {
+    const a = ev.target && ev.target.closest ? ev.target.closest('a[href*="cal.com/digiscience"]') : null;
+    if (a && !a.closest('.ds-sticky-cta, .ds-scroll-nudge, .ds-email-capture')) trackEvent('click_booking', { event_label: 'page_link' });
+  });
+})();

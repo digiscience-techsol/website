@@ -1,6 +1,8 @@
 // Forces a fresh Pages Functions deployment after encrypted notification credentials change.
 const MICROSOFT_GRAPH_NOTIFICATION_VERSION = '2026-07-31.1';
 
+import { classifyLead, scoreLead, recommendedAction as nextAction, parseScorecard, parseIntentPages, randomToken, sha256Hex } from '../_lib/leadkit.js';
+
 const ALLOWED_ORIGINS = new Set([
   'https://digisciencetechsol.com',
   'https://www.digisciencetechsol.com'
@@ -116,38 +118,6 @@ const verifyTurnstile = async (env, payload, request) => {
   }
 };
 
-const calculateLeadScore = (lead) => {
-  let score = 0;
-  if (lead.businessEmail) score += 10;
-  if (lead.company) score += 10;
-  if (BUYER_ROLE_PATTERN.test(lead.role)) score += 15;
-  if (TARGET_INDUSTRIES.has(lead.industry)) score += 10;
-  if (lead.aiInterestArea) score += 10;
-  if (lead.businessProblem.length > 80) score += 15;
-  if (lead.desiredOutcome.length > 50) score += 15;
-  if (['Immediate', '30 days'].includes(lead.timeline)) score += 15;
-  if (['₹5L-₹15L', '₹15L+'].includes(lead.budgetRange)) score += 15;
-
-  const governanceText = [
-    lead.businessProblem,
-    lead.desiredOutcome,
-    lead.governanceRequirements,
-    lead.complianceConstraints,
-    lead.currentSystems
-  ].join(' ');
-  if (GOVERNANCE_PATTERN.test(governanceText)) score += 10;
-
-  const category = score >= 80 ? 'Hot' : score >= 50 ? 'Warm' : 'Nurture';
-  return { score, category };
-};
-
-const getRecommendedAction = (lead, scoreCategory) => {
-  if (scoreCategory === 'Hot' && /pilot/i.test(lead.aiInterestArea)) return 'Schedule 45-day pilot scoping call.';
-  if (scoreCategory === 'Hot') return 'Schedule founder-led discovery call within 1 business day.';
-  if (scoreCategory === 'Warm') return 'Send AI readiness intake follow-up and qualify budget/timeline.';
-  return 'Add to nurture list and share AI readiness assessment content.';
-};
-
 const toLead = (payload, request) => {
   const sourcePage = getFirst(payload, ['sourcePage', 'page']) || '/contact';
   const formType = getFirst(payload, ['formType']) || (sourcePage.includes('ai-readiness-intake') ? 'ai_readiness_intake' : 'contact');
@@ -182,6 +152,9 @@ const toLead = (payload, request) => {
     timeline: getFirst(payload, ['timeline']),
     budgetRange: getFirst(payload, ['budgetRange', 'budget']),
     consent: consentValue,
+    nurtureOptIn: payload.nurtureOptIn === true || payload.nurtureOptIn === 'true' || payload.nurtureOptIn === 'yes' || payload.nurtureOptIn === 'on',
+    intentPages: parseIntentPages(payload.intentPages),
+    scorecard: parseScorecard(payload.scorecard),
     businessContext: getFirst(payload, ['businessContext']),
     workflowPain: getFirst(payload, ['workflowPain']),
     useCaseCandidate: getFirst(payload, ['useCaseCandidate']),
@@ -379,6 +352,23 @@ const storeInKv = async (env, leadId, record) => {
 };
 
 
+// Ops queue (same KV store): inbox:pending feeds the instant-reply runner; idx:nurture lists opted-in leads; tok: maps the unsubscribe token to the lead.
+const pushIndex = async (kv, key, id, max) => {
+  const list = (await kv.get(key, 'json')) || [];
+  if (!list.includes(id)) list.push(id);
+  await kv.put(key, JSON.stringify(list.slice(-max)));
+};
+
+const queueForOps = async (env, leadId, record, unsubToken) => {
+  const kv = env.LEADS_KV;
+  if (!kv || typeof kv.put !== 'function' || typeof kv.get !== 'function') return;
+  await kv.put(`tok:${unsubToken}`, leadId);
+  if (record.quality !== 'real') return;
+  await pushIndex(kv, 'inbox:pending', leadId, 100);
+  const unsubscribed = record.lead.businessEmail && await kv.get(`unsub:${await sha256Hex(record.lead.businessEmail.toLowerCase())}`);
+  if (record.lead.nurtureOptIn && !unsubscribed) await pushIndex(kv, 'idx:nurture', leadId, 500);
+};
+
 const pushMatomoAndInstantWake = async (lead, leadId, request) => {
   const tasks = [];
   const uid = lead.businessEmail || lead.phone || '';
@@ -449,24 +439,42 @@ async function handleLead({ request, env, waitUntil }) {
     if (validationError) return jsonResponse({ ok: false, error: validationError }, 400, origin);
 
     const leadId = `DST-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
-    const { score, category } = calculateLeadScore(lead);
-    const recommendedAction = getRecommendedAction(lead, category);
+    const quality = classifyLead(lead, payload);
+    const scored = scoreLead(lead, { scorecard: lead.scorecard, intentPages: lead.intentPages });
+    const score = scored.total;
+    const category = scored.tier;
+    const quarantined = quality.quality === 'suspect' || quality.quality === 'spam';
+    const recommendedAction = nextAction(lead, category);
+    const unsubToken = randomToken(12);
     const record = {
       leadId,
-      status: 'New',
+      status: quarantined ? 'Quarantined' : 'New',
       owner: 'DigiScience lead operations',
       nextFollowUpDate: '',
       leadScore: score,
       leadCategory: category,
+      fitScore: scored.fit,
+      intentScore: scored.intent,
+      scoreBreakdown: scored.breakdown,
+      quality: quality.quality,
+      qualityPoints: quality.points,
+      qualityReasons: quality.reasons,
       recommendedAction,
+      engagement: { reply: quarantined || quality.quality === 'test' ? 'skipped' : 'pending', unsubToken },
       lead
     };
 
-    const results = await Promise.allSettled([storeInKv(env, leadId, record), forwardToWebhook(env, record), notifyByEmail(env, lead, leadId, score, category, recommendedAction)]);
+    // Quarantined leads are stored for audit but never notified or answered, and the sender still sees a normal success (no signal to bots, no error for a mis-flagged human).
+    const results = await Promise.allSettled([
+      storeInKv(env, leadId, record),
+      quarantined ? { configured: false, sent: false } : forwardToWebhook(env, record),
+      quarantined ? { configured: false, sent: false } : notifyByEmail(env, lead, leadId, score, category, recommendedAction)
+    ]);
     const [storage, webhook, email] = results.map(r => r.status === 'fulfilled' ? r.value : {configured: true, stored: false, sent: false});
     const accepted = Boolean(storage.stored || webhook.sent || email.sent);
     if (!accepted) return jsonResponse({ok: false, error: 'We could not confirm receipt. Please try again later.', delivery: {accepted: false}}, 503, origin);
-    if (typeof waitUntil === 'function' && (env.LEADS_KV || env.LEAD_WEBHOOK_URL)) {
+    if (storage.stored) await queueForOps(env, leadId, record, unsubToken).catch(() => null);
+    if (!quarantined && typeof waitUntil === 'function' && (env.LEADS_KV || env.LEAD_WEBHOOK_URL)) {
       waitUntil(pushMatomoAndInstantWake(lead, leadId, request));
     }
 

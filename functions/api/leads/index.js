@@ -38,6 +38,11 @@ const sanitizeRecord = (record) => ({
   nextFollowUpDate: record.nextFollowUpDate,
   leadScore: record.leadScore,
   leadCategory: record.leadCategory,
+  fitScore: record.fitScore,
+  intentScore: record.intentScore,
+  quality: record.quality,
+  qualityReasons: record.qualityReasons,
+  engagement: record.engagement ? { reply: record.engagement.reply, replySentAt: record.engagement.replySentAt, nurtureSent: record.engagement.nurtureSent, bookedAt: record.engagement.bookedAt, unsubscribedAt: record.engagement.unsubscribedAt } : undefined,
   recommendedAction: record.recommendedAction,
   lead: {
     submittedAt: record.lead?.submittedAt,
@@ -79,7 +84,7 @@ const listAllLeadKeys = async (kv) => {
   const allKeys = [];
   let cursor = undefined;
   for (let page = 0; page < 10; page += 1) {
-    const listed = await kv.list(cursor ? { limit: 1000, cursor } : { limit: 1000 });
+    const listed = await kv.list(cursor ? { prefix: 'DST-', limit: 1000, cursor } : { prefix: 'DST-', limit: 1000 });
     if (Array.isArray(listed?.keys)) allKeys.push(...listed.keys);
     if (!listed?.list_complete && listed?.cursor) {
       cursor = listed.cursor;
