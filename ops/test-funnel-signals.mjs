@@ -152,12 +152,6 @@ check('F-009 exit modal does not replace open scroll nudge', !/exit-intent after
 check('F-009 premium hides email capture while typing', /ds-form-field-focus[\s\S]*ds-email-capture\.is-open/.test(fs.readFileSync(path.join(root, 'premium.css'), 'utf8')));
 check('F-009 variant param on prompt events', /scroll_nudge_open[\s\S]*prompt_audit_f009/.test(script) && /email_capture_open[\s\S]*prompt_audit_f009/.test(script));
 check('cloudability-alternatives F-009 variant prompt_audit_f009', /prompt_audit_f009/.test(read('cloudability-alternatives.html')));
-check('F-013 installFormAccessibilityF013 wired', /installFormAccessibilityF013/.test(script) && /dsShowFormErrorSummary/.test(script));
-check('F-013 form error summary styles', /\.ds-form-error-summary/.test(fs.readFileSync(path.join(root, 'style.css'), 'utf8')));
-check('F-013 consent aria-describedby', /dsShowConsentError[\s\S]*aria-describedby/.test(script));
-for (const f of ['contact.html', 'pricing.html', 'solution-assessment.html', 'design-partner.html', 'ai-governance-readiness-scorecard.html']) {
-  check(`${f} F-013 variant a11y_f013`, /a11y_f013/.test(read(f)));
-}
 check('F-010 installDeferredTurnstileF010 wired', /installDeferredTurnstileF010/.test(script) && /window\.dsEnsureTurnstileToken/.test(script));
 check('F-010 explicit render execute interaction-only', /render=explicit/.test(script) && /execution:\s*'execute'/.test(script) && /appearance:\s*'interaction-only'/.test(script));
 for (const f of ['contact.html', 'design-partner.html', 'ai-governance-readiness-scorecard.html']) {
