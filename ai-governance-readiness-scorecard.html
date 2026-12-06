@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-IN">
+<html lang="en-IN" data-ds-variant="instant_result_f004">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -27,8 +27,8 @@
 .sc-wrap{max-width:860px}.sc-q{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 14px;background:var(--panel)}.sc-q legend{font-weight:600;line-height:1.5;padding:0 6px}.sc-n{display:inline-block;min-width:1.7em;color:#84f0da}.sc-ref{margin:4px 0 10px;font-size:.85rem;color:var(--muted)}.sc-opts{display:flex;flex-wrap:wrap;gap:8px 22px}.sc-opts label{display:flex;gap:8px;align-items:center;cursor:pointer}
 .sc-result{border:1px solid var(--line);border-radius:14px;padding:22px;margin-top:26px;background:var(--panel)}.sc-score{font-size:2.6rem;font-weight:700;line-height:1}.sc-band{font-weight:600;margin:.4rem 0 .8rem}.sc-bar{height:10px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden;margin:10px 0 14px}.sc-bar>i{display:block;height:100%;background:#84f0da;width:0}
 .sc-gaps{padding-left:1.2rem}.sc-gaps li{margin:0 0 14px;line-height:1.6}.sc-gaps small{color:var(--muted);display:block}.sc-note{font-size:.88rem;color:var(--muted)}
-.sc-form{margin-top:24px}[hidden]{display:none!important}.sc-err{color:#ffb4b4}
-@media print{.topbar,.footer,.hero-actions,.menu-toggle,.sc-form,#scForm,.sc-noprint{display:none!important}body{background:#fff;color:#000}.sc-q,.sc-result{border-color:#999;background:#fff}.sc-ref,.sc-note,.sc-gaps small{color:#333}a{color:#000}}
+.sc-form{margin-top:0}.sc-report-opt{margin-top:22px;border:1px solid var(--line);border-radius:12px;padding:4px 16px 16px;background:rgba(255,255,255,.03)}.sc-report-opt summary{cursor:pointer;font-weight:600;padding:12px 4px;list-style:none}.sc-report-opt summary::-webkit-details-marker{display:none}.sc-report-opt[open] summary{margin-bottom:8px}.sc-next{font-size:1.05rem;margin:0 0 12px}[hidden]{display:none!important}.sc-err{color:#ffb4b4}
+@media print{.topbar,.footer,.hero-actions,.menu-toggle,.sc-form,#scForm,.sc-noprint,.sc-report-opt summary{display:none!important}.sc-report-opt{border:none;padding:0}body{background:#fff;color:#000}.sc-q,.sc-result{border-color:#999;background:#fff}.sc-ref,.sc-note,.sc-gaps small{color:#333}a{color:#000}}
 </style>
 </head>
 <body>
@@ -52,20 +52,23 @@
 <div class="hero-actions"><button class="btn btn-primary" type="submit">Show my score and gaps</button><button class="btn btn-secondary" type="reset" id="scReset">Clear answers</button></div><p class="sc-note sc-err" id="scErr" role="alert" hidden>Please answer every question so the score is accurate.</p>
 </form>
 <div class="sc-result" id="scResult" aria-live="polite" tabindex="-1" hidden>
-<div class="sc-score"><span id="scNum">0</span> / 12</div><div class="sc-bar"><i id="scFill"></i></div><div class="sc-band" id="scBand"></div><p id="scBandText"></p>
-<h2 class="section-title smaller" id="scGapTitle">Your gaps, in the order to close them</h2><ol class="sc-gaps" id="scGaps"></ol>
+<h2 class="section-title smaller">Your score and gaps (on this page — no email required)</h2>
+<div class="sc-score"><span id="scNum">0</span> / 12</div><div class="sc-bar"><i id="scFill"></i></div><div class="sc-band" id="scBand"></div><p class="sc-band-text sc-next" id="scBandText"></p>
+<h3 class="section-title smaller" id="scGapTitle">Gaps to close first</h3><ol class="sc-gaps" id="scGaps"></ol>
 <p class="sc-note">Bands are our own rule of thumb (0 to 4 early, 5 to 8 partial, 9 to 11 mostly in place, 12 all in place). They are not a regulatory rating. Expect the RBI and MeitY to keep issuing guidance; check the sources below before you rely on any date or duty.</p>
-<div class="hero-actions sc-noprint"><button class="btn btn-secondary" type="button" id="scPrint">Print or save as PDF</button><a class="btn btn-primary" href="https://cal.com/digiscience/30-min-free-cloud-assessment">Book a 30-minute call to walk through your gaps</a><a class="btn btn-secondary" href="/proof-assets/sample-solution-assessment">See a sample assessment</a></div>
-<form class="contact-form sc-form sc-noprint" id="scLead" method="post" action="/api/lead" novalidate>
-<h2 class="section-title smaller">Optional: send me the one-page gap report</h2>
-<p>We will email you a one-page gap report built from your answers within 2 business days. It is prepared by a person from the answers you give here, using the same mapping as this page. Please do not include confidential data.</p>
+<div class="hero-actions sc-noprint"><a class="btn btn-primary" href="https://cal.com/digiscience/30-min-free-cloud-assessment" data-track="click_booking" id="scBook">Book a 30-minute call to walk through your gaps</a><a class="btn btn-secondary" href="/proof-assets/sample-solution-assessment" data-track="click_proof_asset">See a sample assessment</a><button class="btn btn-secondary" type="button" id="scPrint">Print or save as PDF</button></div>
+<details class="sc-report-opt sc-noprint" id="scReportOpt">
+<summary>Optional: email me the one-page gap report</summary>
+<p class="sc-note">Purpose: we prepare a one-page gap report from your scorecard answers and email it within 2 business days. Separate optional box below for a 3-part guide series. <a href="/privacy">Privacy notice</a>. Please do not include confidential data in the form.</p>
+<form class="contact-form sc-form" id="scLead" method="post" action="/api/lead" novalidate data-ds-scorecard-lead="1">
 <input type="hidden" name="formType" value="scorecard" /><input type="hidden" name="sourcePage" value="/ai-governance-readiness-scorecard" /><input type="text" name="website" autocomplete="off" tabindex="-1" aria-hidden="true" class="hidden-field" />
-<div class="form-grid two"><label>Full Name<input type="text" name="name" maxlength="120" autocomplete="name" required /></label><label>Business Email<input type="email" name="email" maxlength="160" autocomplete="email" placeholder="you@company.com" required /></label><label>Company<input type="text" name="company" maxlength="160" autocomplete="organization" required /></label><label>Role (optional)<input type="text" name="role" maxlength="120" autocomplete="organization-title" /></label></div>
+<div class="form-grid two"><label>Full Name<input type="text" name="name" maxlength="120" autocomplete="name" required /></label><label>Business Email<input type="email" name="email" maxlength="160" autocomplete="email" placeholder="you@company.com" required /></label><label>Company (optional)<input type="text" name="company" maxlength="160" autocomplete="organization" /></label><label>Role (optional)<input type="text" name="role" maxlength="120" autocomplete="organization-title" /></label></div>
 <label class="checkbox-line"><input type="checkbox" name="consent" value="yes" required /> <span>I agree to be contacted by DigiScience Techsol about this gap report. <a href="/privacy">How enquiry data is used</a>.</span></label>
 <label class="checkbox-line"><input type="checkbox" name="nurtureOptIn" value="yes" /> <span>Optional, separate from the above: also email me a short 3-part guide series (the 12-point checklist, the DPDP and AI guide, a sample assessment) over about 10 days. Unsubscribe any time.</span></label>
 <div class="cf-turnstile" data-sitekey="0x4AAAAAAFzbtNsBR--WYtOc" data-theme="light"></div><script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <button class="btn btn-primary" type="submit">Send me the gap report</button><p class="form-note" id="scNote" role="status" aria-live="polite"></p>
 </form>
+</details>
 </div>
 </div></section>
 <section class="section section-tight"><div class="container prose sc-wrap"><h2 class="section-title smaller">What to do with the result</h2>
@@ -89,7 +92,8 @@ document.getElementById('scGapTitle').hidden=gaps.length===0;
 if(!gaps.length){var li=document.createElement('li');li.textContent='No gaps from these 12 questions. This is a self-check; confirm it with evidence and an independent review.';ol.appendChild(li)}
 gaps.forEach(function(k){var li=document.createElement('li'),st=document.createElement('strong');st.textContent=G[k].short;li.appendChild(st);li.appendChild(document.createTextNode(': '+G[k].fix));var sm=document.createElement('small');sm.textContent='Basis: '+G[k].ref;li.appendChild(sm);ol.appendChild(li)});
 res.hidden=false;res.focus();res.scrollIntoView({behavior:'smooth',block:'start'});
-if(window.dsTrackEvent)try{dsTrackEvent('scorecard_complete',{score:s})}catch(x){}
+if(window.dsTrackEvent)try{dsTrackEvent('scorecard_complete',{score:s,form_name:'scorecard'})}catch(x){}
+var ro=document.getElementById('scReportOpt');if(ro&&!ro.dataset.dsToggle){ro.dataset.dsToggle='1';ro.addEventListener('toggle',function(){if(!ro.open)return;if(window.dsTrackEvent){try{dsTrackEvent('scorecard_report_open',{form_name:'scorecard_lead_form'})}catch(x){}try{dsTrackEvent('form_view',{form_name:'scorecard_lead_form'})}catch(x){}}});}
 });
 document.getElementById('scReset').addEventListener('click',function(){res.hidden=true;err.hidden=true});
 document.getElementById('scPrint').addEventListener('click',function(){window.print()});
@@ -99,7 +103,7 @@ function say(m){note.textContent=m;note.classList.add('show')}
 function vid(){var m=document.cookie.match(/(?:^|;\s*)ds_vid=([a-f0-9]{16})/i);return m?m[1]:''}
 lead.addEventListener('submit',function(e){e.preventDefault();var T=function(n,p){try{if(window.dsTrackEvent)dsTrackEvent(n,p);else if(window.gtag)gtag('event',n,p)}catch(x){}};
 var q=function(n){return lead.elements[n]?String(lead.elements[n].value||'').trim():''};
-if(!q('name')||!q('company')||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(q('email'))){T('form_validation_error',{form_name:'scorecard_lead_form',failure_reason:'missing_identity_or_email'});say('Please add your name, company and a valid business email.');return}
+if(!q('name')||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(q('email'))){T('form_validation_error',{form_name:'scorecard_lead_form',failure_reason:'missing_identity_or_email'});say('Please add your name and a valid business email.');return}
 if(!lead.elements.consent.checked){T('form_validation_error',{form_name:'scorecard_lead_form',failure_reason:'missing_consent'});say('Please tick the box so we may email you the report.');return}
 var answers=[];for(var i=1;i<=12;i++){var c=f.querySelector('input[name=q'+i+']:checked');answers.push(i+'. '+G[i-1].short+': '+(c?(c.value==='1'?'Yes':'No'):'not answered'))}
 var p=new URLSearchParams(location.search);

@@ -2392,6 +2392,7 @@ initExitIntentCapture();
 (() => {
   const forms = document.querySelectorAll('form[action="/api/lead"], form#contactForm');
   forms.forEach((form) => {
+    if (form.hasAttribute('data-ds-scorecard-lead')) return;
     const name = form.id || (form.hasAttribute('data-quick-form') ? 'quick_need' : 'lead_form');
     const once = (flag, fn) => { if (form.dataset[flag]) return; form.dataset[flag] = '1'; fn(); };
     if ('IntersectionObserver' in window) {
@@ -2405,6 +2406,8 @@ initExitIntentCapture();
   });
   const sc = document.getElementById('scForm');
   if (sc) sc.addEventListener('change', () => { if (!sc.dataset.dsStart) { sc.dataset.dsStart = '1'; trackEvent('scorecard_start'); } });
+  const scl = document.getElementById('scLead');
+  if (scl) scl.addEventListener('focusin', () => { if (!scl.dataset.dsStart) { scl.dataset.dsStart = '1'; trackEvent('form_start', { form_name: 'scorecard_lead_form' }); } });
   document.addEventListener('click', (ev) => {
     const a = ev.target && ev.target.closest ? ev.target.closest('a[href*="cal.com/digiscience"]') : null;
     if (a && !a.closest('.ds-sticky-cta, .ds-scroll-nudge, .ds-email-capture')) trackEvent('click_booking', { event_label: 'page_link' });

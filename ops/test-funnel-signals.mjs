@@ -116,6 +116,10 @@ for (const f of ['contact.html', 'pricing.html', 'solution-assessment.html', 'de
   check('F-003 DPDP sticky primary is sample assessment', dpdpBlock && /stickyPrimary:[\s\S]*track: 'sample'/.test(dpdpBlock.split("p === '/pricing'")[0]));
   check('F-003 pricing sticky primary is booking', priceBlock && /stickyPrimary:[\s\S]*track: 'booking'/.test(priceBlock.split('// RBI FREE-AI')[0]));
 }
+check('F-004 scorecard variant instant_result_f004', /data-ds-variant="instant_result_f004"/.test(sc));
+check('F-004 optional report in details', /id="scReportOpt"/.test(sc) && /<details[\s\S]*id="scLead"/.test(sc));
+check('F-004 in-result booking tracked', /id="scBook"/.test(sc) && /data-track="click_booking"/.test(sc));
+check('F-004 scorecard lead skips auto form_view', /data-ds-scorecard-lead/.test(sc) && /data-ds-scorecard-lead/.test(script));
 
 if (failed) { console.error(`${failed} funnel signal checks failed`); process.exit(1); }
 console.log('Funnel signal checks passed');
