@@ -352,6 +352,9 @@ const visitorAttribution = captureFirstTouchAttribution();
 
 const serviceQuery = new URLSearchParams(window.location.search).get('service');
 const serviceOptions = {
+  "cost-review": "Cloud and AI Cost Review",
+  "ai-readiness-report": "AI Readiness Report",
+  "ai-workflow-pilot": "AI Workflow Pilot",
   "solution-assessment": "DigiScience Solution Assessment",
   "manufacturing-enquiry-workflow": "DigiScience Solution Assessment",
   "ai-cloud-cost-control": "DigiScience Solution Assessment",
@@ -1889,7 +1892,7 @@ const initGeoCurrency = () => {
   };
 
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
-  if (['/pricing', '/solution-assessment', '/45-day-ai-pilot'].includes(path)) {
+  if (['/solution-assessment', '/45-day-ai-pilot'].includes(path)) {
     const targetHero = document.querySelector('.pricing-hero .container, .page-hero .container');
     if (targetHero && !targetHero.querySelector('.ds-currency-bar')) {
       const bar = document.createElement('div');
@@ -1913,6 +1916,13 @@ const initGeoCurrency = () => {
       targetHero.appendChild(bar);
     }
   }
+  document.querySelectorAll('.cur-toggle [data-ds-currency-btn]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = btn.getAttribute('data-ds-currency-btn');
+      applyCurrency(next);
+      trackEvent('currency_toggle', { currency: next, page_path: path });
+    });
+  });
   applyCurrency(activeCurrency);
 };
 initGeoCurrency();
