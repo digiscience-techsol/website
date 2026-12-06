@@ -115,7 +115,7 @@ test('page keeps static guidance and safe progressive enhancement without a lead
   assert.equal((section.match(/type="radio"/g) || []).length, 9);
   assert.doesNotMatch(section, /<form|type="(?:text|email)"/);
   assert.match(section, /role="status" aria-live="polite"/);
-  assert.match(section, /href="\/solution-assessment"/);
+  assert.match(section, /href="\/ai-readiness-report"/);
 });
 
 test('governance checklist hub has contextual crawlable links to three fixed-price service URLs', () => {
