@@ -215,6 +215,16 @@ check('F-018 variant service_chooser_f018', /service_chooser_f018/.test(pricingH
 check('F-018 ds-chooser styles', /ds-chooser-option/.test(fs.readFileSync(path.join(root, 'services.css'), 'utf8')));
 check('F-019 cost service alias in script.js', /cost:\s*'cost-review'/.test(script) && /serviceQueryKey/.test(script));
 check('F-019 cloud-ai-cost-review CTAs use cost-review', !/contact\?service=cost#/.test(read('cloud-ai-cost-review.html')));
+check('F-011 installTrueSocialProofF011 wired', /installTrueSocialProofF011/.test(script) && /\.ds-true-proof/.test(script));
+check('F-011 benchmark mean stat cited', /4\.2\/10/.test(script) && /DS_BENCHMARK_URL/.test(script));
+check('F-011 no fake social-proof patterns in proof HTML', (() => {
+  const chunk = script.split('proof.innerHTML = `')[1];
+  return chunk && !/testimonial|★|trusted by \d+/i.test(chunk.split('`')[0]);
+})());
+for (const f of ['contact.html', 'pricing.html', 'solution-assessment.html', 'design-partner.html', 'ai-governance-readiness-scorecard.html']) {
+  check(`${f} F-011 variant social_proof_f011`, /social_proof_f011/.test(read(f)));
+}
+check('F-011 true-proof styles', /\.ds-true-proof/.test(fs.readFileSync(path.join(root, 'style.css'), 'utf8')));
 
 if (failed) { console.error(`${failed} funnel signal checks failed`); process.exit(1); }
 console.log('Funnel signal checks passed');

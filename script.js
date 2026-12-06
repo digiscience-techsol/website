@@ -2838,6 +2838,48 @@ const installFormTrustMicrocopy = () => {
 };
 installFormTrustMicrocopy();
 
+// F-011: verifiable proof beside lead forms — benchmark dataset, sample assessment, dated sources.
+const DS_BENCHMARK_URL = '/research/ai-governance-disclosure-benchmark/';
+const DS_BENCHMARK_CSV = '/research/ai-governance-disclosure-benchmark/scores.csv';
+const dsWireProofBlockLinks = (root) => {
+  root.querySelectorAll('a[data-track]').forEach((el) => {
+    el.addEventListener('click', () =>
+      trackEvent(el.getAttribute('data-track'), { event_label: el.getAttribute('href') || el.textContent.trim() })
+    );
+  });
+};
+const installTrueSocialProofF011 = () => {
+  const dishonestForms = /^(assistant_|exit_)/;
+  document.querySelectorAll('form[action="/api/lead"]').forEach((form) => {
+    if (form.querySelector('.ds-true-proof')) return;
+    const fname = form.id || (form.hasAttribute('data-quick-form') ? 'quick_need' : 'lead_form');
+    if (dishonestForms.test(fname)) return;
+    const anchor =
+      form.querySelector(':scope > .form-selection-note:not([hidden])') ||
+      form.querySelector(':scope > .form-grid') ||
+      form.querySelector(':scope > label') ||
+      form.querySelector(':scope > h2, :scope > h3');
+    if (!anchor) return;
+    const proof = document.createElement('div');
+    proof.className = 'ds-true-proof';
+    proof.setAttribute('role', 'complementary');
+    proof.setAttribute('aria-label', 'Verifiable proof you can inspect before enquiring');
+    proof.innerHTML = `<p class="ds-true-proof-lead"><strong>Inspect before you enquire.</strong> No fabricated quotes — only dated, source-linked artefacts you can verify.</p>
+<ul>
+<li><a href="${DS_BENCHMARK_URL}" data-track="click_proof_asset">30-firm AI governance disclosure benchmark</a> (baseline 6&nbsp;Dec&nbsp;2026): scores from public filings only; mean <strong>4.2/10</strong> across 28 readable firms (<a href="${DS_BENCHMARK_CSV}" data-track="click_proof_asset">scores.csv</a>).</li>
+<li><a href="${DS_SAMPLE_URL}" data-track="click_proof_asset">Sample Solution Assessment</a>: synthetic invoice-approval scenario showing decision-pack structure — not a client engagement.</li>
+</ul>
+<p class="ds-true-proof-note">Figures come from our published research; they are not a compliance finding about your firm. Prefer live conversation? <a href="${DS_TRUST_CAL_URL}" data-track="click_booking">Book a 30-minute call</a> (self-serve).</p>`;
+    if (anchor.classList && anchor.classList.contains('form-selection-note')) {
+      anchor.insertAdjacentElement('afterend', proof);
+    } else {
+      form.insertBefore(proof, anchor);
+    }
+    dsWireProofBlockLinks(proof);
+  });
+};
+installTrueSocialProofF011();
+
 // F-007: mobile keyboards, tap targets, hide sticky/nudge while a lead form field is focused (no overlay on typing).
 const installMobileFormLayout = () => {
   try {
