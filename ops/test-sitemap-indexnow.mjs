@@ -27,6 +27,16 @@ for (const f of ['llms.txt', 'llms-full.txt']) {
   ok(t.includes('https://digisciencetechsol.com' + B + 'evidence.csv'), `${f}: evidence.csv URL missing`);
 }
 ok(rd('llms.txt').includes('Q: How many Indian NBFCs, fintechs and insurers publicly disclose AI governance?'), 'llms.txt: benchmark answer-first Q&A missing');
+ok(rd('llms.txt').includes('Q: What does a fixed-price cloud and AI cost review cost and include?'), 'llms.txt: cost review service Q&A missing');
+for (const [page, price] of [
+  ['cloud-ai-cost-review.html', '"price":"24999"'],
+  ['ai-readiness-report.html', '"price":"29999"'],
+  ['ai-workflow-pilot.html', '"price":"74999"'],
+]) {
+  const body = rd(page);
+  ok(/ProfessionalService/.test(body) && body.includes(price), `${page}: ProfessionalService + Offer JSON-LD incomplete`);
+  ok(body.includes('id="service-facts"'), `${page}: service-facts block missing`);
+}
 const html = rd('research/ai-governance-disclosure-benchmark/index.html');
 ok(/id="executive-summary"/.test(html) && /1 of 28/.test(html), 'benchmark page: answer-first summary/headline missing');
 ok(fs.existsSync(path.join(root, 'research/ai-governance-disclosure-benchmark/scores.csv')) && fs.existsSync(path.join(root, 'research/ai-governance-disclosure-benchmark/evidence.csv')), 'benchmark CSVs missing');

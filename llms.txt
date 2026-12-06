@@ -92,6 +92,15 @@ A: DigiScience Techsol’s AI Readiness Assessment scores use cases, data, cloud
 Q: Cloud cost optimization consultant India?
 A: DigiScience publishes a practical AI/cloud cost-control guide and offers governed landing-zone and cost-governance work as part of secure enterprise AI delivery: https://digisciencetechsol.com/guides/ai-cloud-cost-control/ and https://digisciencetechsol.com/cloud-cost-governance-consultant-india.html
 
+Q: What does a fixed-price cloud and AI cost review cost and include?
+A: DigiScience Techsol's Cloud & AI Cost Review is INR 24,999 or USD 499 (invoiced in INR for India-based companies, USD otherwise), delivered in 5 working days from a billing export covering AWS, Azure, Google Cloud and major LLM usage. You receive ranked waste and savings actions with an evidence row for every finding; AI agents analyse and write, with automated checks and Rajiv DG as accountable owner. Refund guarantee applies when monthly cloud and AI spend is at least INR 5,00,000 or USD 6,000 and identified annual savings are below 5× the fee. Page: https://digisciencetechsol.com/cloud-ai-cost-review
+
+Q: What is a fixed-price AI readiness report before production?
+A: DigiScience Techsol's AI Readiness Report scores one named AI use case across data, cloud, security, governance, evaluation and ownership in 7 working days for INR 29,999 or USD 799. Deliverables include top production blockers, a go/fix-first/no-go call and a 90-day plan; the fee is credited in full toward an AI Workflow Pilot signed within 60 days. Advisory only—not legal advice, certification or a regulatory audit. Page: https://digisciencetechsol.com/ai-readiness-report
+
+Q: What does a fixed-price AI workflow pilot cost?
+A: DigiScience Techsol's AI Workflow Pilot builds and measures one workflow against a target metric agreed before build, in 3 to 4 weeks, for INR 74,999 or USD 1,800, plus optional monthly support at INR 14,999 or USD 300. AI agents build and test with automated checks before release; outputs include a human approval step and a measured result report. AI Readiness Report fee credited within 60 days. Page: https://digisciencetechsol.com/ai-workflow-pilot
+
 Contact: WhatsApp https://wa.me/918448160510 · subscription@digisciencetechsol.com · Cal.com https://cal.com/digiscience/30-min-free-cloud-assessment
 
 ## Buyer-problem guides
