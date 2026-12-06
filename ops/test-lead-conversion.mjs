@@ -36,6 +36,14 @@ await t('score: fit and intent separate, tiers, scorecard and pages', () => {
   const low = kit.scoreLead({...lead, businessEmail: 'x@gmail.com', role: '', company: '', businessProblem: 'hello there', formType: 'scorecard'}, {scorecard: {score: 3, gaps: [0]}});
   assert.equal(low.tier, 'Nurture'); assert.ok(low.breakdown.intent.scorecard_low_readiness);
 });
+await t('contact form accepts name, email and need without company (progressive profiling)', async () => {
+  const kv = new KV;
+  const r = await post({formType: 'contact', sourcePage: '/contact', name: 'Priya Nair', email: 'priya@scalebank.in', company: '', businessProblem: 'Need a DPDP-ready AI vendor review before we pilot a claims assistant.', consent: true, clientProof: {interacted: true, dwellMs: 35000}}, {LEADS_KV: kv});
+  assert.equal(r.status, 200);
+  const rec = JSON.parse(kv.m.get([...kv.m.keys()].find((k) => k.startsWith('DST-'))));
+  assert.equal(rec.lead.company, '');
+  assert.equal(rec.quality, 'real');
+});
 await t('real lead is stored with quality/score/queue/unsub token, and notified', async () => {
   const kv = new KV; const r = await post({...real, nurtureOptIn: true, scorecard: {score: 5, gaps: [0, 1, 99, 'x']}, intentPages: ['pricing', 'bogus']}, {LEADS_KV: kv, LEAD_WEBHOOK_URL: 'https://mock.invalid'});
   assert.equal(r.status, 200);

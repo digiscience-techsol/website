@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-ds-variant="minimal_pp">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -51,8 +51,9 @@
         <form class="contact-form" id="contactForm" data-lead-form method="post" action="/api/lead">
           <input type="hidden" name="formType" value="contact" /><input type="hidden" name="sourcePage" value="/contact" /><input type="text" name="website" autocomplete="off" tabindex="-1" aria-hidden="true" class="hidden-field" />
           <p class="form-selection-note" id="formSelectionNote" hidden></p>
-          <div class="form-grid two"><label>Full Name<input type="text" name="name" placeholder="Your full name" required /></label><label>Business Email<input type="email" name="email" placeholder="you@company.com" required /></label><label>Company<input type="text" name="company" placeholder="Company / organization" required /></label><label>Preferred timeframe<select name="timeline"><option value="">Not sure yet</option><option>Immediate</option><option>30 days</option><option>60-90 days</option><option>Exploring</option></select></label></div>
-          <label>What business or technology problem do you want to solve?<textarea name="businessProblem" rows="6" placeholder="Describe the current problem or workflow, who it affects, and the result you want to improve." required></textarea></label>
+          <div class="form-grid two"><label>Full name<input type="text" name="name" placeholder="Your full name" required autocomplete="name" /></label><label>Work email<input type="email" name="email" placeholder="you@company.com" required autocomplete="email" /></label></div>
+          <label>In one line, what do you need help with?<textarea name="businessProblem" rows="2" maxlength="500" placeholder="e.g. RBI FREE-AI board policy and AI inventory before our audit." required></textarea></label>
+          <details class="optional-intake"><summary>Add company and timing (optional)</summary><p>Helps us route your enquiry. You can leave this blank and share more on a call.</p><div class="form-grid two"><label>Company<input type="text" name="company" placeholder="Company / organization" autocomplete="organization" /></label><label>Preferred timeframe<select name="timeline"><option value="">Not sure yet</option><option>Immediate</option><option>30 days</option><option>60-90 days</option><option>Exploring</option></select></label></div></details>
           <input type="hidden" id="service" name="service" value="AI Strategy Call" />
           <label class="checkbox-line"><input type="checkbox" name="consent" value="yes" required /> <span>I agree to be contacted by DigiScience Techsol regarding my enquiry. <a href="/privacy">How enquiry data is used</a>.</span></label>
           <label class="checkbox-line"><input type="checkbox" name="nurtureOptIn" value="yes" /> <span>Optional, separate from the above: also email me a short 3-part guide series (the 12-point checklist, the DPDP and AI guide, a sample assessment) over about 10 days. Unsubscribe any time.</span></label>

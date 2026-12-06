@@ -185,7 +185,6 @@ const validateLead = (lead, payload) => {
   if (!lead.fullName) return 'Full name is required.';
   const hasValidPhone = /^\+?[0-9][0-9\s()-]{7,18}$/.test(lead.phone || '');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.businessEmail) && !(hasValidPhone && ['assistant_email', 'email_capture', 'assistant'].includes(lead.formType))) return 'A valid business email or phone number is required.';
-  if (lead.formType === 'contact' && !lead.company) return 'Company name is required.';
   if (!lead.consent) return 'Consent is required.';
   if (!lead.businessProblem && !lead.workflowPain && !lead.businessContext) return 'Business problem or workflow context is required.';
   return '';
