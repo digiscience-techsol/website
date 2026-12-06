@@ -126,7 +126,7 @@ These advisory guides explain diagnostic methods and illustrative examples, not 
 
 - [AWS cost optimization (EC2, EKS, AI estates)](https://digisciencetechsol.com/aws-cost-optimization) — pillars + fixed-price Cloud & AI Cost Review (₹24,999 / $499, 5 days, billing export only).
 - [Azure Cost Optimization India](https://digisciencetechsol.com/azure-cost-optimization)
-- [GCP Cost Optimization India](https://digisciencetechsol.com/gcp-cost-optimization)
+- [GCP cost optimization (GKE, Compute, BigQuery)](https://digisciencetechsol.com/gcp-cost-optimization) — pillars + fixed-price Cloud & AI Cost Review (₹24,999 / $499, 5 days, billing export only).
 - [FinOps Services India](https://digisciencetechsol.com/finops-services-india)
 - [Kubernetes Cost Allocation](https://digisciencetechsol.com/kubernetes-cost-allocation)
 - [Cloud Cost Reduction Consulting](https://digisciencetechsol.com/cloud-cost-reduction-consulting)
