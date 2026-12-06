@@ -500,7 +500,8 @@
 .ds-email-capture-status { margin: 0; font-size: 0.88rem; color: var(--primary-2); min-height: 1.1em; }
 
 body.ds-form-field-focus .ds-sticky-cta,
-body.ds-form-field-focus .ds-scroll-nudge.is-open {
+body.ds-form-field-focus .ds-scroll-nudge.is-open,
+body.ds-form-field-focus .ds-email-capture.is-open {
   opacity: 0;
   pointer-events: none;
   visibility: hidden;

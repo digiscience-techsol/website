@@ -144,6 +144,14 @@ check('F-008 form_validation_error error_field param', /error_field/.test(script
 for (const f of ['contact.html', 'pricing.html', 'solution-assessment.html', 'design-partner.html', 'ai-governance-readiness-scorecard.html']) {
   check(`${f} F-008 variant validation_f008`, /validation_f008/.test(read(f)));
 }
+check('F-009 one prompt per session key', /dsGrowthPromptDoneSession/.test(script) && /dsMarkPromptDoneSession/.test(script));
+check('F-009 shared snooze on dismiss', /dsGrowthPromptSnoozeUntil/.test(script) && /dsSnoozeGrowthPrompts/.test(script));
+check('F-009 no exit modal over lead-form pages', /dsPageHasPrimaryLeadForm/.test(script) && /DS_LEAD_FORM_PATHS/.test(script));
+check('F-009 blocks prompts during lead form focus', /dsPromptBlockedByFormFocus/.test(script));
+check('F-009 exit modal does not replace open scroll nudge', !/exit-intent after the nudge/.test(script) && !/openNudge\.classList\.remove\('is-open'\)/.test(script));
+check('F-009 premium hides email capture while typing', /ds-form-field-focus[\s\S]*ds-email-capture\.is-open/.test(fs.readFileSync(path.join(root, 'premium.css'), 'utf8')));
+check('F-009 variant param on prompt events', /scroll_nudge_open[\s\S]*prompt_audit_f009/.test(script) && /email_capture_open[\s\S]*prompt_audit_f009/.test(script));
+check('cloudability-alternatives F-009 variant prompt_audit_f009', /prompt_audit_f009/.test(read('cloudability-alternatives.html')));
 
 if (failed) { console.error(`${failed} funnel signal checks failed`); process.exit(1); }
 console.log('Funnel signal checks passed');

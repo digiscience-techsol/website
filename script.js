@@ -412,6 +412,39 @@ const dsTrackingOptedOut = () => {
     return window.localStorage.getItem('dsConsent') === 'declined';
   } catch { return false; }
 };
+
+// F-009: at most one growth prompt (scroll nudge or exit modal) per browser session; shared snooze on dismiss.
+const DS_PROMPT_DONE_SESSION = 'dsGrowthPromptDoneSession';
+const DS_PROMPT_SNOOZE_UNTIL = 'dsGrowthPromptSnoozeUntil';
+const DS_LEAD_FORM_PATHS = new Set([
+  '/contact', '/pricing', '/solution-assessment', '/design-partner',
+  '/ai-governance-readiness-scorecard', '/ai-readiness-intake'
+]);
+const dsPromptDoneThisSession = () => {
+  try { return window.sessionStorage.getItem(DS_PROMPT_DONE_SESSION) === '1'; } catch { return false; }
+};
+const dsMarkPromptDoneSession = () => {
+  try { window.sessionStorage.setItem(DS_PROMPT_DONE_SESSION, '1'); } catch { /* ignore */ }
+};
+const dsPromptSnoozed = () => {
+  try {
+    const until = Number(window.localStorage.getItem(DS_PROMPT_SNOOZE_UNTIL) || '0');
+    return until && Date.now() < until;
+  } catch { return false; }
+};
+const dsSnoozeGrowthPrompts = (days = 7) => {
+  try {
+    window.localStorage.setItem(DS_PROMPT_SNOOZE_UNTIL, String(Date.now() + days * 86400000));
+    window.sessionStorage.setItem('dsEmailCaptureSessionDismissed', '1');
+    window.sessionStorage.setItem('dsScrollNudgeShown', '1');
+  } catch { /* ignore */ }
+};
+const dsPageHasPrimaryLeadForm = (rawPath) => {
+  const p = String(rawPath || window.location.pathname || '/').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  if (DS_LEAD_FORM_PATHS.has(p)) return true;
+  return !!document.querySelector('form[action="/api/lead"]:not(.ds-email-capture-form)');
+};
+const dsPromptBlockedByFormFocus = () => document.body.classList.contains('ds-form-field-focus');
 const dsSendSignal = (payload) => {
   if (dsTrackingOptedOut()) return;
   try {
@@ -2253,6 +2286,8 @@ const initFinopsScrollNudge = () => {
   const suppressed = () => {
     try {
       if (window.localStorage.getItem('dsEmailCaptureDone') === '1') return true;
+      if (dsPromptSnoozed()) return true;
+      if (dsPromptDoneThisSession()) return true;
       const until = Number(window.localStorage.getItem(KEY_UNTIL) || '0');
       if (until && Date.now() < until) return true;
       if (window.sessionStorage.getItem(KEY_SESSION) === '1') return true;
@@ -2284,8 +2319,10 @@ const initFinopsScrollNudge = () => {
   const hide = (via) => {
     el.classList.remove('is-open');
     el.hidden = true;
-    try { window.localStorage.setItem(KEY_UNTIL, String(Date.now() + 3 * 86400000)); } catch { /* ignore */ }
-    trackEvent('scroll_nudge_dismiss', { via, kind: ctx.kind, page_path: p });
+    dsMarkPromptDoneSession();
+    dsSnoozeGrowthPrompts(7);
+    try { window.localStorage.setItem(KEY_UNTIL, String(Date.now() + 7 * 86400000)); } catch { /* ignore */ }
+    trackEvent('scroll_nudge_dismiss', { via, kind: ctx.kind, page_path: p, variant: 'prompt_audit_f009' });
   };
   el.querySelector('.ds-scroll-nudge-close').addEventListener('click', () => hide('close'));
   el.querySelectorAll('a[data-target]').forEach((a) => {
@@ -2302,16 +2339,18 @@ const initFinopsScrollNudge = () => {
   const check = () => {
     if (shown || suppressed()) return;
     if (Date.now() - pageLoadedAt < NUDGE_MIN_MS) return;
+    if (dsPromptBlockedByFormFocus() || dsPageHasPrimaryLeadForm(p)) return;
     if (document.querySelector('.ds-email-capture.is-open, .ai-assistant-panel.open')) return;
     const doc = document.documentElement;
     const ratio = (window.scrollY || doc.scrollTop || 0) / Math.max(doc.scrollHeight - window.innerHeight, 1);
     if (ratio < NUDGE_SCROLL_RATIO) return;
     shown = true;
     window.__DS_NUDGE_SHOWN__ = true;
+    dsMarkPromptDoneSession();
     try { window.sessionStorage.setItem(KEY_SESSION, '1'); } catch { /* ignore */ }
     el.hidden = false;
     window.requestAnimationFrame(() => el.classList.add('is-open'));
-    trackEvent('scroll_nudge_open', { kind: ctx.kind, page_path: p, trigger: 'scroll_40' });
+    trackEvent('scroll_nudge_open', { kind: ctx.kind, page_path: p, trigger: 'scroll_40', variant: 'prompt_audit_f009' });
   };
   window.addEventListener('scroll', check, { passive: true });
   window.setTimeout(check, NUDGE_MIN_MS + 200);
@@ -2323,8 +2362,9 @@ const initExitIntentCapture = () => {
   if (window.__DS_EMAIL_CAPTURE__) return;
   window.__DS_EMAIL_CAPTURE__ = true;
 
-  const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  const path = window.location.pathname.replace(/\/+$/, '').replace(/\.html$/, '') || '/';
   if (['/contact', '/ai-readiness-intake', '/thank-you', '/success', '/privacy', '/terms', '/lead-dashboard'].includes(path)) return;
+  if (dsPageHasPrimaryLeadForm(path)) return;
 
   const STORAGE_DONE = 'dsEmailCaptureDone';
   const STORAGE_DISMISS_UNTIL = 'dsEmailCaptureDismissUntil';
@@ -2340,6 +2380,8 @@ const initExitIntentCapture = () => {
   const isSuppressed = () => {
     try {
       if (window.localStorage.getItem(STORAGE_DONE) === '1') return true;
+      if (dsPromptSnoozed()) return true;
+      if (dsPromptDoneThisSession()) return true;
       const until = Number(window.localStorage.getItem(STORAGE_DISMISS_UNTIL) || '0');
       if (until && Date.now() < until) return true;
       if (window.sessionStorage.getItem(SESSION_DISMISS) === '1') return true;
@@ -2349,7 +2391,7 @@ const initExitIntentCapture = () => {
   if (isSuppressed()) return;
 
   let isOpen = false;
-  let shownOnce = false;
+  let shownOnce = dsPromptDoneThisSession();
   let triggerReason = 'time';
   let timeTimer = null;
 
@@ -2421,18 +2463,16 @@ const initExitIntentCapture = () => {
     const force = reason === 'cost_worksheet' || reason === 'cloud_waste_triage';
     if (isOpen || isSuppressed()) return;
     if (!force && shownOnce) return;
+    if (!force && (dsPromptBlockedByFormFocus() || dsPageHasPrimaryLeadForm(path))) return;
     if (document.querySelector('.ai-assistant-panel.open')) return;
-    // Do not stack the modal on top of the scroll nudge for time/scroll triggers; exit-intent may still fire.
-    if (!force && reason !== 'exit_intent' && document.querySelector('.ds-scroll-nudge.is-open')) return;
-    // The modal takes precedence over the soft nudge (exit-intent after the nudge was shown).
-    const openNudge = document.querySelector('.ds-scroll-nudge.is-open');
-    if (openNudge) { openNudge.classList.remove('is-open'); openNudge.hidden = true; }
+    if (!force && document.querySelector('.ds-scroll-nudge.is-open')) return;
     triggerReason = reason || 'time';
     isOpen = true;
     shownOnce = true;
+    dsMarkPromptDoneSession();
     modal.hidden = false;
     modal.classList.add('is-open');
-    trackEvent('email_capture_open', { trigger: triggerReason, page_path: path });
+    trackEvent('email_capture_open', { trigger: triggerReason, page_path: path, variant: 'prompt_audit_f009' });
     window.setTimeout(() => {
       try { emailInput.focus({ preventScroll: true }); } catch { emailInput.focus(); }
     }, 50);
@@ -2448,11 +2488,13 @@ const initExitIntentCapture = () => {
     isOpen = false;
     modal.classList.remove('is-open');
     modal.hidden = true;
+    dsMarkPromptDoneSession();
+    dsSnoozeGrowthPrompts(DISMISS_DAYS);
     try {
       window.sessionStorage.setItem(SESSION_DISMISS, '1');
       window.localStorage.setItem(STORAGE_DISMISS_UNTIL, String(Date.now() + DISMISS_DAYS * 86400000));
     } catch { /* ignore */ }
-    trackEvent('email_capture_dismiss', { trigger: triggerReason, via, page_path: path });
+    trackEvent('email_capture_dismiss', { trigger: triggerReason, via, page_path: path, variant: 'prompt_audit_f009' });
   };
 
   modal.querySelectorAll('[data-ds-capture-dismiss]').forEach((el) => {
