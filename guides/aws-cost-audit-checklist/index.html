@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AWS Cost Audit Checklist: 14 Checks Before You Cut Spend | DigiScience</title>
+  <meta name="description" content="Source-backed AWS cost audit checklist: visibility, tags, waste, commitments, and AI line items—then when a fixed-price billing-export review fits." />
+  <link rel="canonical" href="https://digisciencetechsol.com/guides/aws-cost-audit-checklist/" />
+  <meta name="robots" content="index,follow,max-image-preview:large" />
+  <link rel="stylesheet" href="/premium.css?v=premium7" />
+  <meta property="og:locale" content="en_IN" />
+  <meta property="og:site_name" content="DigiScience Techsol" />
+  <meta property="og:title" content="AWS Cost Audit Checklist: 14 Checks Before You Cut Spend | DigiScience" />
+  <meta property="og:description" content="Source-backed AWS cost audit checklist: visibility, tags, waste, commitments, and AI line items—then when a fixed-price billing-export review fits." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://digisciencetechsol.com/guides/aws-cost-audit-checklist/" />
+  <meta property="og:image" content="https://digisciencetechsol.com/assets/social-share.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="AWS Cost Audit Checklist: 14 Checks Before You Cut Spend | DigiScience" />
+  <meta name="twitter:description" content="Source-backed AWS cost audit checklist: visibility, tags, waste, commitments, and AI line items—then when a fixed-price billing-export review fits." />
+  <meta name="twitter:image" content="https://digisciencetechsol.com/assets/social-share.svg" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"AWS cost audit checklist: 14 checks finance and engineering can run first","name":"AWS Cost Audit Checklist: 14 Checks Before You Cut Spend","description":"Source-backed AWS cost audit checklist: visibility, tags, waste, commitments, and AI line items—then when a fixed-price billing-export review fits.","url":"https://digisciencetechsol.com/guides/aws-cost-audit-checklist/","datePublished":"2026-12-07","dateModified":"2026-12-07","inLanguage":"en","author":{"@type":"Person","name":"Rajiv DG","url":"https://digisciencetechsol.com/founder"},"publisher":{"@type":"Organization","name":"DigiScience Techsol","url":"https://digisciencetechsol.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://digisciencetechsol.com/"},{"@type":"ListItem","position":2,"name":"AWS cost audit checklist","item":"https://digisciencetechsol.com/guides/aws-cost-audit-checklist/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is an AWS cost audit checklist?","acceptedAnswer":{"@type":"Answer","text":"A repeatable list of visibility, tagging, waste, commitment, and AI-line checks before production changes—grounded in AWS Cost Optimization pillar practices."}},{"@type":"Question","name":"Do I need CUR or Cost Explorer CSV for this checklist?","acceptedAnswer":{"@type":"Answer","text":"The checklist can be run in-console. A ranked external review needs a billing export; see the export guide and Cloud & AI Cost Review."}}]}]}</script>
+</head>
+<body>
+  <header class="topbar"><div class="container nav">
+    <a class="brand" href="/"><span class="brand-text">DigiScience Techsol</span></a>
+    <nav class="nav-links"><a href="/services">Solutions</a><a href="/pricing">Pricing</a><a href="/cloud-waste-triage">FinOps Tools</a><a href="/contact">Contact</a></nav>
+  </div></header>
+  <main class="container" style="padding:2.5rem 1rem 4rem;max-width:760px">
+    <p class="eyebrow">Buyer guide · V-018 cost cluster</p>
+    <h1>AWS cost audit checklist: 14 checks finance and engineering can run first</h1>
+    <p class="lead">An <strong>AWS cost audit</strong> starts with repeatable visibility and ownership checks—not a one-time cleanup. This checklist groups practices documented in the <a href="https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/wellarchitected-cost-optimization-pillar.html" rel="noopener">AWS Cost Optimization pillar</a> and common monthly audit routines so you know what is verified before you change production.</p>
+    <p>When the checklist is done but nobody can classify lines as act, investigate, or hold, the fixed-price <a href="/cloud-ai-cost-review">Cloud &amp; AI Cost Review</a> (INR 24,999 / USD 499, 5 working days, billing export only) ranks savings from your export.</p>
+    <h2>Week-one AWS cost audit checks</h2>
+<ol>
+<li><strong>Named bill owner.</strong> One accountable owner per account or business unit reviews costs monthly (<a href="https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/wellarchitected-cost-optimization-pillar.html" rel="noopener">Cost Optimization pillar — practice</a>).</li>
+<li><strong>Cost Explorer enabled.</strong> Confirm Cost Explorer and at least one monthly budget with email or SNS alerts.</li>
+<li><strong>Month-over-month service deltas.</strong> Compare last full month to the prior month by service; note any service that moved materially—not only total bill size.</li>
+<li><strong>Cost anomaly detection.</strong> At least one monitor on high-spend services with notification before the monthly review.</li>
+<li><strong>Tag coverage.</strong> Measure share of spend with required allocation tags; untagged spend above your threshold is a finding.</li>
+<li><strong>Unattached EBS volumes.</strong> List volumes in <code>available</code> state and attach owners or delete after backup policy check.</li>
+<li><strong>Idle network assets.</strong> Flag load balancers and NAT gateways with no healthy targets or no recent traffic where safe to change.</li>
+<li><strong>Elastic IP hygiene.</strong> Release unassociated Elastic IPs that bill while unused.</li>
+<li><strong>Snapshot and AMI retention.</strong> Align snapshot retention with backup policy; remove orphans of deleted volumes where policy allows.</li>
+<li><strong>Rightsizing signal.</strong> Pull Compute Optimizer or CPU/memory utilization for top EC2 and RDS spend—not guesswork resizing.</li>
+<li><strong>Commitment coverage vs utilization.</strong> Separate Savings Plan/RI coverage (steady base) from utilization (avoid paying for unused commitment).</li>
+<li><strong>Non-production schedules.</strong> Document stop/start or scale-down windows for dev and test estates.</li>
+<li><strong>Data transfer and observability.</strong> Review CloudWatch log retention and cross-AZ/region transfer on top services—often surprise growth.</li>
+<li><strong>AI and GPU line items.</strong> SageMaker, Bedrock, and GPU EC2 treated with the same ownership model as core compute (<a href="/guides/finops-for-ai-explained/">FinOps for AI</a>).</li>
+</ol>
+<p>Export steps: <a href="/guides/export-cloud-billing-data-aws-azure-gcp/">how to export AWS, Azure, and GCP billing data</a>. Broader AWS hygiene: <a href="/aws-cost-optimization">AWS cost optimization</a>.</p>
+<h2>FAQ</h2>
+<h3>Is this an official AWS audit?</h3>
+<p>No. We are not affiliated with AWS. This is a planning checklist from public AWS FinOps documentation and common practitioner routines.</p>
+<h3>When is a fixed-price export review worth it?</h3>
+<p>When dashboards exist but decisions stall—see the <a href="/cloud-ai-cost-review">Cloud &amp; AI Cost Review</a> scope.</p>
+    <section id="cost-ai-guide-cluster" aria-labelledby="cluster-title"><h2 id="cluster-title">Cost and AI readiness guide cluster</h2><ul>
+      <li><strong>AWS cost audit checklist</strong> (this page)</li>
+      <li><a href="/guides/export-cloud-billing-data-aws-azure-gcp/">Export billing data (AWS, Azure, GCP)</a></li>
+      <li><a href="/guides/llm-token-cost-reduction/">LLM token cost reduction</a></li>
+      <li><a href="/guides/finops-for-ai-explained/">FinOps for AI explained</a></li>
+      <li><a href="/guides/why-ai-pilots-stall/">Why AI pilots stall</a></li>
+    </ul></section>
+    <section data-sources style="margin-top:2rem"><p class="fine">Author: <a href="/founder">Rajiv DG</a>. Planning aid only; not financial, tax, or legal advice. <a href="/editorial-policy">Editorial policy</a>. Updated 7 Dec 2026.</p></section>
+  </main>
+  <footer class="footer"><div class="container footer-inner"><div>DigiScience Techsol · AI-first cloud transformation partner</div>
+    <div class="footer-links"><a href="/cloud-ai-cost-review">Cloud &amp; AI Cost Review</a><a href="/ai-readiness-report">AI Readiness Report</a><a href="/ai-workflow-pilot">AI Workflow Pilot</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a></div></div></footer>
+  <script src="/config.js?v=lead2"></script>
+  <script src="/script.js?v=leadgen3" defer></script>
+</body>
+</html>
