@@ -419,6 +419,7 @@ const DS_FUNNEL_MAP = {
   'click_chooser_nav_cost-review': 'click_chooser_nav_cost-review',
   'click_chooser_nav_ai-readiness-report': 'click_chooser_nav_ai-readiness-report',
   'click_chooser_nav_ai-workflow-pilot': 'click_chooser_nav_ai-workflow-pilot',
+  click_pricing_enquiry: 'click_pricing_enquiry',
   scroll_nudge_open: 'prompt_shown', email_capture_open: 'prompt_shown',
   scroll_nudge_dismiss: 'prompt_dismiss', email_capture_dismiss: 'prompt_dismiss',
   scroll_nudge_click: 'prompt_accept', email_capture_tool_click: 'prompt_accept',
@@ -837,6 +838,33 @@ const DS_TRIAGE_URL = '/cloud-waste-triage';
 const DS_PDF_URL = '/get-finops-comparison-onepager';
 const DS_SCORECARD_URL = '/ai-governance-readiness-scorecard';
 const DS_SAMPLE_URL = '/proof-assets/sample-solution-assessment';
+// F-018/F-027/F-038: pricing chooser keys → contact service query params (in-session only; no storage).
+const DS_CHOOSER_TO_SERVICE_F027 = { cost: 'cost-review', readiness: 'ai-readiness-report', pilot: 'ai-workflow-pilot' };
+const DS_PRICING_STICKY_F038 = {
+  cost: { label: 'Get cost review', short: 'Cloud & AI Cost Review', href: '/contact?service=cost-review#lead-form', clickEvent: 'click_service_cost-review' },
+  readiness: { label: 'Get readiness report', short: 'AI Readiness Report', href: '/contact?service=ai-readiness-report#lead-form', clickEvent: 'click_service_ai-readiness-report' },
+  pilot: { label: 'Scope workflow pilot', short: 'AI Workflow Pilot', href: '/contact?service=ai-workflow-pilot#lead-form', clickEvent: 'click_service_ai-workflow-pilot' },
+};
+let dsPricingStickyBarF038 = null;
+let dsPricingStickyChooserKeyF038 = null;
+const dsApplyPricingStickyF038 = (bar, chooserKey) => {
+  const cfg = DS_PRICING_STICKY_F038[chooserKey] || DS_PRICING_STICKY_F038.cost;
+  const primary = bar.querySelector('[data-ds-sticky-primary]');
+  const labelEl = bar.querySelector('.ds-sticky-label');
+  if (primary) {
+    primary.href = cfg.href;
+    primary.textContent = cfg.label;
+    primary.dataset.dsPricingClickEvent = cfg.clickEvent;
+  }
+  if (labelEl) labelEl.textContent = `Fixed-price enquiry (${cfg.short}):`;
+  bar.dataset.dsPricingChooserKey = chooserKey || 'cost';
+};
+window.dsSetPricingStickyChooserF038 = (chooserKey) => {
+  if (!chooserKey || !DS_PRICING_STICKY_F038[chooserKey]) return;
+  dsPricingStickyChooserKeyF038 = chooserKey;
+  if (dsPricingStickyBarF038) dsApplyPricingStickyF038(dsPricingStickyBarF038, chooserKey);
+};
+
 const dsFinopsContext = (rawPath) => {
   const p = String(rawPath || window.location.pathname || '/').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
   const compare = [
@@ -1050,12 +1078,20 @@ const dsFinopsContext = (rawPath) => {
   }
   if (p === '/pricing') {
     const where = 'pricing page';
-    const waText = `Hi DigiScience, I read your ${where} and want to discuss which engagement model fits. (ref: ${p})`;
+    const waText = `Hi DigiScience, I read your ${where} and want to get started with a fixed-price service. (ref: ${p})`;
+    const def = DS_PRICING_STICKY_F038.cost;
     return {
-      kind: 'governance', path: p, waText,
-      stickyLabel: 'Picked an engagement model?',
-      stickyPrimary: { label: 'Book a free 30-minute call', href: DS_BOOK_URL, track: 'booking' },
-      stickyExtra: { label: 'Sample assessment', href: DS_SAMPLE_URL, track: 'sample' },
+      kind: 'pricing', path: p, waText,
+      stickyScrollRatio: 0.18,
+      stickyLabel: `Fixed-price enquiry (${def.short}):`,
+      stickyPrimary: {
+        label: def.label,
+        href: def.href,
+        track: 'service',
+        clickEvent: def.clickEvent,
+        pricingEnquiry: true,
+      },
+      stickyExtra: { label: 'Book a call', href: DS_BOOK_URL, track: 'booking' },
       nudge: {
         eyebrow: 'No obligation · calendar pick',
         title: 'Not sure which model fits?',
@@ -2462,8 +2498,8 @@ const initStickyConversionBar = () => {
 
   const ctx = dsFinopsContext(p);
   const bar = document.createElement('aside');
-  bar.className = `ds-sticky-cta${ctx && (ctx.kind === 'service' || ctx.kind === 'home') ? ' ds-service-sticky' : ''}`;
-  bar.setAttribute('aria-label', ctx && (ctx.kind === 'service' || ctx.kind === 'home') ? 'Get started or book a call' : 'Quick booking and WhatsApp contact');
+  bar.className = `ds-sticky-cta${ctx && (ctx.kind === 'service' || ctx.kind === 'home' || ctx.kind === 'pricing') ? ' ds-service-sticky' : ''}`;
+  bar.setAttribute('aria-label', ctx && (ctx.kind === 'service' || ctx.kind === 'home' || ctx.kind === 'pricing') ? 'Get started or book a call' : 'Quick booking and WhatsApp contact');
   bar.hidden = true;
   const waIntent = (ctx && ctx.waText) || 'Hi DigiScience, I want to discuss one AI or cloud problem';
   const stickyPrimary = (ctx && ctx.stickyPrimary) || { label: 'Book a 30-minute call', href: DS_BOOK_URL, track: 'booking' };
@@ -2477,6 +2513,12 @@ const initStickyConversionBar = () => {
     ${extraBtn}
   `;
   document.body.appendChild(bar);
+  if (p === '/pricing') {
+    dsPricingStickyBarF038 = bar;
+    bar.setAttribute('data-ds-pricing-sticky-f038', '1');
+    dsApplyPricingStickyF038(bar, dsPricingStickyChooserKeyF038 || 'cost');
+  }
+  const primaryLink = bar.querySelector('[data-ds-sticky-primary]');
   const emitStickyTrack = (track, label) => {
     if (track === 'booking') {
       trackEvent('sticky_cta_click', { event_label: label || 'sticky_bar_calcom', target: 'booking', page_path: p });
@@ -2484,7 +2526,18 @@ const initStickyConversionBar = () => {
       trackEvent('click_booking', { event_label: label || 'sticky_bar_calcom' });
     } else if (track === 'service' && stickyPrimary.clickEvent) {
       trackEvent('sticky_cta_click', { event_label: label || 'sticky_bar_get_started', target: 'form', page_path: p });
-      trackEvent(stickyPrimary.clickEvent, { event_label: 'sticky_bar_get_started', source: 'sticky_bar', page_path: p });
+      const clickEv = (p === '/pricing' && primaryLink && primaryLink.dataset.dsPricingClickEvent)
+        ? primaryLink.dataset.dsPricingClickEvent
+        : stickyPrimary.clickEvent;
+      trackEvent(clickEv, { event_label: 'sticky_bar_get_started', source: 'sticky_bar', page_path: p });
+      if (p === '/pricing' || stickyPrimary.pricingEnquiry) {
+        const ck = (bar.dataset.dsPricingChooserKey || 'cost');
+        trackEvent('click_pricing_enquiry', {
+          event_label: 'sticky_bar',
+          service: DS_CHOOSER_TO_SERVICE_F027[ck] || 'cost-review',
+          page_path: p,
+        });
+      }
     } else {
       trackEvent('sticky_cta_click', { event_label: label || `sticky_bar_${track}`, target: track, page_path: p });
     }
@@ -2500,7 +2553,6 @@ const initStickyConversionBar = () => {
     });
   }
 
-  const primaryLink = bar.querySelector('[data-ds-sticky-primary]');
   const primaryTrack = stickyPrimary.track || 'booking';
   primaryLink.addEventListener('click', () => emitStickyTrack(
     primaryTrack,
@@ -3576,7 +3628,6 @@ installProgressiveProfilingLightF026();
 })();
 
 // F-027: After chooser completes on /pricing, message-match the on-page quick_need (placeholder + service key) and scroll/focus (variant chooser_quick_f027).
-const DS_CHOOSER_TO_SERVICE_F027 = { cost: 'cost-review', readiness: 'ai-readiness-report', pilot: 'ai-workflow-pilot' };
 const dsAppendVariantTokenF027 = (token) => {
   try {
     const v = document.documentElement.getAttribute('data-ds-variant') || '';
@@ -3595,6 +3646,7 @@ const dsApplyChooserQuickNeedF027 = (chooserKey) => {
   const cfg = DS_SERVICE_PROMPT_F025[serviceKey];
   if (!cfg) return;
   dsAppendVariantTokenF027('chooser_quick_f027');
+  if (typeof window.dsSetPricingStickyChooserF038 === 'function') window.dsSetPricingStickyChooserF038(chooserKey);
   form.dataset.dsServiceKey = serviceKey;
   const field = form.querySelector('input[name="need"]');
   if (!field) return;
@@ -3759,6 +3811,7 @@ const installServiceChooserF018 = () => {
     if (!completeSent) {
       completeSent = true;
       trackEvent('service_chooser_complete', { form_name: 'pricing_service_chooser', service: winner.key, chooser_quick: 'f027' });
+      if (typeof window.dsSetPricingStickyChooserF038 === 'function') window.dsSetPricingStickyChooserF038(winner.key);
     }
     const result = el(`<div class="ds-chooser-card ds-chooser-result">
       <p class="ds-chooser-progress">Your match</p>
