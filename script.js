@@ -353,7 +353,8 @@ const visitorAttribution = captureFirstTouchAttribution();
 const serviceQuery = new URLSearchParams(window.location.search).get('service');
 // F-019: legacy short params (e.g. ?service=cost from early CTAs) map to canonical keys for prefill + lead payload.
 const SERVICE_QUERY_ALIASES = {
-  cost: 'cost-review'
+  cost: 'cost-review',
+  readiness: 'ai-readiness-report'
 };
 const resolveServiceQueryKey = (raw) => {
   if (!raw) return '';
@@ -3125,6 +3126,53 @@ const installInlineFormAbF030 = () => {
   }
 };
 installInlineFormAbF030();
+
+// F-031: Honest one-line contact CTA after governance checklist planner CSV/JSON download (variant post_download_cta_f031_*).
+const DS_POST_DOWNLOAD_CTA_F031_SESSION = 'dsPostDownloadCtaArmF031';
+const dsPostDownloadCtaArmF031 = () => {
+  if (dsTrackingOptedOut()) return 'hide';
+  try {
+    const cached = window.sessionStorage.getItem(DS_POST_DOWNLOAD_CTA_F031_SESSION);
+    if (cached === 'show' || cached === 'hide') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(6, 8), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'show' : 'hide';
+  try { window.sessionStorage.setItem(DS_POST_DOWNLOAD_CTA_F031_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+const installPostDownloadCtaF031 = () => {
+  const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  if (path !== '/proof-assets/responsible-ai-governance-checklist') return;
+  const arm = dsPostDownloadCtaArmF031();
+  const token = `post_download_cta_f031_${arm}`;
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\bpost_download_cta_f031_(show|hide)\b/.test(v)) {
+      const stripped = v.replace(/\bpost_download_cta_f031\b/g, '').replace(/\s+/g, ' ').trim();
+      document.documentElement.setAttribute('data-ds-variant', stripped ? `${stripped} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+  const cta = document.querySelector('[data-ds-f031-cta]');
+  if (!cta || arm !== 'show') return;
+  const contact = cta.querySelector('[data-ds-f031-contact]');
+  if (contact && !contact.dataset.dsF031Wired) {
+    contact.dataset.dsF031Wired = '1';
+    contact.addEventListener('click', () => trackEvent('click_contact_form', {
+      event_label: 'governance_checklist_post_download',
+      link_url: contact.getAttribute('href') || ''
+    }));
+  }
+  window.dsOnGovernancePlanDownload = (format) => {
+    if (!cta || cta.hidden === false) return;
+    cta.hidden = false;
+    trackEvent('checklist_plan_download', {
+      event_label: String(format || 'file'),
+      source_path: path
+    });
+  };
+};
+installPostDownloadCtaF031();
 
 // F-023: A/B contact submit label — "Send my enquiry" vs "Submit enquiry" (variant submit_copy_f023_*).
 const DS_SUBMIT_COPY_F023_SESSION = 'dsSubmitCopyArmF023';

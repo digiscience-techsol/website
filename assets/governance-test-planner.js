@@ -184,6 +184,9 @@
       document.body.append(link); link.click(); link.remove();
       root.setTimeout(() => URL.revokeObjectURL(url), 1000);
       announcement.textContent = `${format.toUpperCase()} download requested. The file contains an unrun plan, assumptions and limitations.`;
+      if (typeof root.dsOnGovernancePlanDownload === 'function') {
+        try { root.dsOnGovernancePlanDownload(format); } catch { /* optional hook */ }
+      }
     }
     planner.querySelector('[data-planner-csv]').addEventListener('click', () => download('csv'));
     planner.querySelector('[data-planner-json]').addEventListener('click', () => download('json'));
