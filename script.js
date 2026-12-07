@@ -731,15 +731,18 @@ const dsValidateLeadForm = (form, formName = 'lead_form') => {
       first = { error_field: 'consent', failure_reason: 'missing_consent', message: consentMsg };
     }
   }
-  if (formName.includes('contact') || form.id === 'contactForm') {
+  const validateAsContact = formName.includes('contact') || form.id === 'contactForm' || form.dataset.dsValidateAs === 'contact';
+  if (validateAsContact) {
     const get = (n) => (form.elements[n] ? String(form.elements[n].value || '').trim() : '');
-    if (!get('name') || !get('email') || !get('businessProblem')) {
-      if (!first) first = { error_field: !get('name') ? 'name' : !get('email') ? 'email' : 'businessProblem', failure_reason: 'missing_identity_or_problem', message: 'Enter your name, work email, and need in one line before submitting.' };
+    const problem = get('businessProblem') || get('need');
+    if (!get('name') || !get('email') || !problem) {
+      const miss = !get('name') ? 'name' : !get('email') ? 'email' : (get('businessProblem') ? 'businessProblem' : 'need');
+      if (!first) first = { error_field: miss, failure_reason: 'missing_identity_or_problem', message: 'Enter your name, work email, and need in one line before submitting.' };
     } else if (!DS_EMAIL_PATTERN.test(get('email'))) {
       if (!first) first = { error_field: 'email', failure_reason: 'invalid_email', message: DS_INVALID_EMAIL_MSG };
     }
   }
-  if ((formName.includes('contact') || form.id === 'contactForm') && first && ['name', 'email', 'businessProblem'].includes(first.error_field)) {
+  if (validateAsContact && first && ['name', 'email', 'businessProblem', 'need'].includes(first.error_field)) {
     first.failure_reason = 'missing_identity_or_problem';
   }
   if (!first) return { ok: true, form_name: formName };
@@ -2046,6 +2049,8 @@ if (contactForm && formNote) {
 
 // One-line "tell us what you need" box: a lighter way to raise a hand than the full enquiry form.
 document.querySelectorAll('[data-quick-form]').forEach((quickForm) => {
+  const dsQuickFormName = (form) => form.dataset.dsFormName || 'quick_need';
+  const dsQuickServiceKey = (form) => String(form.dataset.dsServiceKey || '').trim();
   const note = quickForm.querySelector('.form-note');
   const button = quickForm.querySelector('button[type="submit"]');
   const say = (message, kind = 'info') => {
@@ -2056,12 +2061,16 @@ document.querySelectorAll('[data-quick-form]').forEach((quickForm) => {
   quickForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     const field = (name) => quickForm.elements[name] ? String(quickForm.elements[name].value || '').trim() : '';
-    const need = field('need');
+    const formName = dsQuickFormName(quickForm);
+    const serviceKey = dsQuickServiceKey(quickForm);
+    const serviceLabel = (serviceKey && serviceOptions[serviceKey]) ? serviceOptions[serviceKey] : 'One-line question';
+    const need = field('need') || field('businessProblem');
     const email = field('email');
-    const quickFail = dsValidateLeadForm(quickForm, 'quick_need');
+    const validateName = quickForm.dataset.dsValidateAs === 'contact' ? formName : 'quick_need';
+    const quickFail = dsValidateLeadForm(quickForm, validateName);
     if (!quickFail.ok) {
       trackEvent('form_validation_error', {
-        form_name: 'quick_need',
+        form_name: formName,
         failure_reason: quickFail.failure_reason,
         error_field: quickFail.error_field || ''
       });
@@ -2069,15 +2078,17 @@ document.querySelectorAll('[data-quick-form]').forEach((quickForm) => {
       return;
     }
     const payload = {
-      formType: 'quick_need',
+      formType: serviceKey ? 'contact' : 'quick_need',
       sourcePage: window.location.pathname,
       fullName: field('name') || 'Website visitor',
       businessEmail: email,
       phone: field('phone'),
       visitorId: dsVisitorId,
-      aiInterestArea: 'One-line question',
+      serviceId: serviceKey || '',
+      service: serviceLabel,
+      aiInterestArea: serviceLabel,
       businessProblem: need,
-      consent: true,
+      consent: quickForm.elements.consent ? Boolean(quickForm.elements.consent.checked) : true,
       website: field('website'),
       'cf-turnstile-response': field('cf-turnstile-response'),
       landingPage: visitorAttribution.landingPage,
@@ -2096,7 +2107,7 @@ document.querySelectorAll('[data-quick-form]').forEach((quickForm) => {
     try {
       button.disabled = true;
       say('Sending...');
-      trackEvent('lead_submit_attempt', { form_name: 'quick_need', service: 'One-line question' });
+      trackEvent('lead_submit_attempt', { form_name: formName, service: serviceLabel });
       const response = await fetch(appConfig.leadEndpointUrl || '/api/lead', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
@@ -2104,7 +2115,7 @@ document.querySelectorAll('[data-quick-form]').forEach((quickForm) => {
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok || !result.ok || result.delivery?.accepted !== true) {
-        trackEvent('lead_submit_error', { form_name: 'quick_need', failure_stage: 'request', http_status: response.status });
+        trackEvent('lead_submit_error', { form_name: formName, failure_stage: 'request', http_status: response.status });
         note.textContent = `${result.error || 'We could not send this right now.'} Your text is still here; retry or `;
         const fallbackMail = document.createElement('a');
         fallbackMail.href = `mailto:subscription@digisciencetechsol.com?subject=${encodeURIComponent('DigiScience Question')}&body=${encodeURIComponent(need)}`;
@@ -2116,14 +2127,14 @@ document.querySelectorAll('[data-quick-form]').forEach((quickForm) => {
         if (window.turnstile && typeof window.turnstile.reset === 'function') { try { window.turnstile.reset(); } catch (error) { /* no widget */ } }
         return;
       }
-      trackEvent('lead_submit_success', { form_name: 'quick_need', service: 'One-line question' });
+      trackEvent('lead_submit_success', { form_name: formName, service: serviceLabel });
       stitchVisitorIdentity({ name: field('name'), email, phone: field('phone') });
-      trackEvent('generate_lead', { form_name: 'quick_need', service: 'One-line question' });
+      trackEvent('generate_lead', { form_name: formName, service: serviceLabel });
       quickForm.reset();
       say(`Thank you — stored securely. ${DS_TRUST_TIMING} Or book on Cal.com anytime.`, 'success');
     } catch (error) {
       console.error(error);
-      trackEvent('lead_submit_error', { form_name: 'quick_need', failure_stage: 'network' });
+      trackEvent('lead_submit_error', { form_name: formName, failure_stage: 'network' });
       say('We could not send this right now. Your text is still here; please try again.');
     } finally {
       button.disabled = false;
@@ -2974,6 +2985,51 @@ const installFieldRequirementMarksF022 = () => {
 };
 installFieldRequirementMarksF022();
 
+// F-024: Inline 3-field enquiry on /cloud-ai-cost-review vs redirect-only control (variant inline_form_f024_*).
+const DS_INLINE_FORM_F024_SESSION = 'dsInlineFormArmF024';
+const dsInlineFormArmF024 = () => {
+  if (dsTrackingOptedOut()) return 'redirect';
+  try {
+    const cached = window.sessionStorage.getItem(DS_INLINE_FORM_F024_SESSION);
+    if (cached === 'inline' || cached === 'redirect') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(2, 4), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'inline' : 'redirect';
+  try { window.sessionStorage.setItem(DS_INLINE_FORM_F024_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+const installInlineFormAbF024 = () => {
+  const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  if (path !== '/cloud-ai-cost-review') return;
+  const arm = dsInlineFormArmF024();
+  const token = `inline_form_f024_${arm}`;
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\binline_form_f024_(inline|redirect)\b/.test(v)) {
+      const stripped = v.replace(/\binline_form_f024\b/g, '').replace(/\s+/g, ' ').trim();
+      document.documentElement.setAttribute('data-ds-variant', stripped ? `${stripped} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+  if (arm !== 'inline') return;
+  const panel = document.querySelector('[data-ds-f024-panel]');
+  const form = document.getElementById('costReviewInlineForm');
+  if (panel) panel.hidden = false;
+  if (form && !form.dataset.dsFieldMarksF022) installFieldRequirementMarksF022();
+  document.querySelectorAll('a[href="/contact?service=cost-review#lead-form"][data-track="click_service_cost-review"]').forEach((link) => {
+    link.setAttribute('href', '#cost-review-enquiry-f024');
+    link.setAttribute('data-ds-f024-scroll', '1');
+  });
+  const nextBlock = document.getElementById('what-happens-next');
+  if (nextBlock) {
+    const firstStep = nextBlock.querySelector('ol li');
+    if (firstStep) {
+      firstStep.innerHTML = 'You complete the short enquiry on this page (three fields, consent unticked; see <a href="/privacy">how enquiry data is used</a>).';
+    }
+  }
+};
+installInlineFormAbF024();
+
 // F-023: A/B contact submit label — "Send my enquiry" vs "Submit enquiry" (variant submit_copy_f023_*).
 const DS_SUBMIT_COPY_F023_SESSION = 'dsSubmitCopyArmF023';
 const dsSubmitCopyArmF023 = () => {
@@ -3012,7 +3068,7 @@ installSubmitCopyAbF023();
   const forms = document.querySelectorAll('form[action="/api/lead"], form#contactForm');
   forms.forEach((form) => {
     if (form.hasAttribute('data-ds-scorecard-lead')) return;
-    const name = form.id || (form.hasAttribute('data-quick-form') ? 'quick_need' : 'lead_form');
+    const name = form.id || form.dataset.dsFormName || (form.hasAttribute('data-quick-form') ? 'quick_need' : 'lead_form');
     const once = (flag, fn) => { if (form.dataset[flag]) return; form.dataset[flag] = '1'; fn(); };
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver((entries) => {
