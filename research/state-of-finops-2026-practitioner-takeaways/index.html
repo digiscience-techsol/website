@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>State of FinOps 2026: Practitioner Scope Shifts (Secondary Analysis) | DigiScience</title>
+  <meta name="description" content="Secondary analysis of public State of FinOps statistics: technology scope expansion (SaaS, licensing, AI spend), CSV dataset, charts and limits. Not official FinOps Foundation research." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://digisciencetechsol.com/research/state-of-finops-2026-practitioner-takeaways/" />
+  <meta property="og:site_name" content="DigiScience Techsol" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="State of FinOps 2026: Practitioner Scope Shifts (Secondary Analysis) | DigiScience" />
+  <meta property="og:description" content="Cited derivative tables and charts from public FinOps Foundation survey releases, with CSV and Dataset JSON-LD. Not official Foundation research." />
+  <meta property="og:url" content="https://digisciencetechsol.com/research/state-of-finops-2026-practitioner-takeaways/" />
+  <meta property="og:image" content="https://digisciencetechsol.com/assets/social-share.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="State of FinOps 2026: Practitioner Scope Shifts (Secondary Analysis)" />
+  <meta name="twitter:description" content="Open CSV + charts transcribed from public State of FinOps releases. Limits stated. Not official FinOps Foundation research." />
+  <meta name="twitter:image" content="https://digisciencetechsol.com/assets/social-share.svg" />
+  <link rel="icon" href="/assets/favicon.svg?v=premium4" type="image/svg+xml" />
+  <link rel="stylesheet" href="/style.css?v=growth1" />
+  <link rel="stylesheet" href="/premium.css?v=premium7" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Dataset","@id":"https://digisciencetechsol.com/research/state-of-finops-2026-practitioner-takeaways/#dataset","name":"State of FinOps public statistics — technology scope metrics (DigiScience transcription, December 2026)","description":"Secondary-analysis dataset transcribing publicly released State of FinOps survey statistics on FinOps practitioners managing AI, SaaS, licensing, private cloud and data center spend, plus 2024 AI-cost impact figures. Each row cites a primary FinOps Foundation or Linux Foundation URL. Self-selected practitioner survey; not weighted to global cloud spend.","url":"https://digisciencetechsol.com/research/state-of-finops-2026-practitioner-takeaways/","datePublished":"2026-12-07","dateModified":"2026-12-07","inLanguage":"en","isAccessibleForFree":true,"keywords":["State of FinOps 2026","FinOps AI spend","FinOps SaaS management","cloud cost practitioner survey"],"creator":{"@type":"Organization","@id":"https://digisciencetechsol.com/#organization","name":"DigiScience Techsol","url":"https://digisciencetechsol.com/","contactPoint":{"@type":"ContactPoint","contactType":"editorial corrections","email":"subscription@digisciencetechsol.com","url":"https://digisciencetechsol.com/editorial-policy"}},"isBasedOn":[{"@type":"CreativeWork","name":"State of FinOps Survey press release (February 2026)","url":"https://www.linuxfoundation.org/press/state-of-finops-survey-ai-value-and-skills-top-priorities-as-finops-matures-across-technology-value-98-manage-ai-90-saas-64-licensing-48-data-center-1"},{"@type":"CreativeWork","name":"State of FinOps 2024 insights: key priorities shift","url":"https://www.finops.org/insights/key-priorities-shift-in-2024/"}],"distribution":[{"@type":"DataDownload","name":"finops-scope-metrics.csv","encodingFormat":"text/csv","contentUrl":"https://digisciencetechsol.com/research/state-of-finops-2026-practitioner-takeaways/finops-scope-metrics.csv"}]},{"@type":"Article","@id":"https://digisciencetechsol.com/research/state-of-finops-2026-practitioner-takeaways/#article","headline":"State of FinOps 2026: what public survey stats imply for billing-export cost reviews","description":"Secondary analysis of cited FinOps Foundation survey statistics with derivative charts, explicit limits, and open CSV. Not official Foundation research.","url":"https://digisciencetechsol.com/research/state-of-finops-2026-practitioner-takeaways/","datePublished":"2026-12-07","dateModified":"2026-12-07","author":{"@type":"Person","name":"Rajiv DG","url":"https://digisciencetechsol.com/founder"},"publisher":{"@id":"https://digisciencetechsol.com/#organization"},"mainEntity":{"@id":"https://digisciencetechsol.com/research/state-of-finops-2026-practitioner-takeaways/#dataset"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is this the official FinOps Foundation State of FinOps report?","acceptedAnswer":{"@type":"Answer","text":"No. DigiScience Techsol transcribed selected statistics from public FinOps Foundation and Linux Foundation releases and added comparison charts and notes. For authoritative charts and full methodology, use data.finops.org and FinOps Foundation publications."}},{"@type":"Question","name":"Can I cite the CSV in a slide or article?","acceptedAnswer":{"@type":"Answer","text":"Yes, with attribution to DigiScience Techsol as the transcriber and a link to the cited source_url in each CSV row. Do not attribute fabricated survey fieldwork to DigiScience."}},{"@type":"Question","name":"How does this relate to a fixed-price cloud cost review?","acceptedAnswer":{"@type":"Answer","text":"Survey data describes what practitioners manage at industry level. A Cloud and AI Cost Review is a fixed-scope billing-export diagnostic for one company: ranked savings with evidence, not a platform licence. See /cloud-ai-cost-review for scope and prices."}}]}]}</script>
+  <style>
+    .chart-row{display:grid;gap:10px;margin:18px 0}
+    .chart-item{display:grid;grid-template-columns:minmax(140px,34%) 1fr auto;gap:10px;align-items:center;font-size:.92rem}
+    .chart-bar{height:22px;background:rgba(132,240,218,.22);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+    .chart-bar span{display:block;height:100%;background:linear-gradient(90deg,#3b82f6,#84f0da)}
+    .chart-bar.prior span{background:rgba(148,163,184,.55)}
+    .chart-pct{color:#84f0da;font-weight:600;min-width:3.5rem;text-align:right}
+    .scope-callout{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--panel);margin:18px 0;font-size:.94rem}
+    .prose p,.prose li{max-width:78ch}
+  </style>
+</head>
+<body>
+  <header class="topbar"><div class="container nav"><a class="brand" href="/"><span class="brand-text">DigiScience Techsol</span></a><nav class="nav-links"><a href="/cloudability-alternatives">FinOps alternatives</a><a href="/cloud-ai-cost-review">Cost Review</a><a href="/pricing">Pricing</a><a href="/contact">Contact</a></nav></div></header>
+
+  <main id="main-content">
+    <section class="page-hero bg-grid">
+      <div class="container">
+        <div class="eyebrow">Research · Secondary analysis · Retrieved 7 December 2026</div>
+        <h1>State of FinOps 2026: practitioner scope shifts (public stats, our charts)</h1>
+        <p class="lead">FinOps teams are managing more than public cloud alone. This page transcribes <strong>selected figures</strong> from public FinOps Foundation releases into one CSV and three charts. It is <strong>not</strong> official Foundation research, not a forecast, and not client data.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="finops-scope-metrics.csv" download="finops-scope-metrics-2026-12-07.csv">Download finops-scope-metrics.csv</a>
+          <a class="btn btn-secondary" href="https://data.finops.org/" rel="noopener">Official data.finops.org</a>
+          <a class="btn btn-secondary" href="/cloud-ai-cost-review">Cloud &amp; AI Cost Review (fixed price)</a>
+        </div>
+        <p class="pf-note" style="font-size:.9rem;opacity:.85;margin-top:12px">By <a href="/founder">Rajiv DG</a> · AI agents drafted tables; humans verified cited URLs · <a href="/editorial-policy">Corrections policy</a></p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container prose">
+        <div class="scope-callout">
+          <strong>Limits (read first):</strong> The State of FinOps is a continuous, <em>self-selected</em> practitioner survey (1,192 respondents cited in the February 2026 press summary; 1,245 in the January 2024 snapshot article). Figures describe willing FinOps practitioners, not all cloud spenders. Year-on-year pairs below come only where the 2026 press release stated a prior-year percentage. The 31% (2024) and 98% (2026) AI lines use <em>different questions</em> — we plot them side by side for context, not as a trend line.
+        </div>
+
+        <h2 class="section-title" id="chart-scope">Chart 1 — Technology areas in the FinOps remit (year-on-year pairs from 2026 press)</h2>
+        <p>Source: Linux Foundation / FinOps Foundation press release, 19 February 2026 (transcribed 7 December 2026).</p>
+        <a href="#scope-data-saas" class="visually-hidden">Data table for SaaS scope chart</a>
+        <div class="chart-row" role="img" aria-label="Bar chart: share of FinOps practitioners managing SaaS rose from 65 to 90 percent; licensing 49 to 64; private cloud 39 to 57; data center 48 percent in 2026 only">
+          <div class="chart-item"><span>Managing SaaS</span><div class="chart-bar prior" title="Prior year 65%"><span style="width:65%"></span></div><span class="chart-pct">65%</span></div>
+          <div class="chart-item"><span></span><div class="chart-bar" title="2026 90%"><span style="width:90%"></span></div><span class="chart-pct">90%</span></div>
+          <div class="chart-item"><span>Managing licensing</span><div class="chart-bar prior"><span style="width:49%"></span></div><span class="chart-pct">49%</span></div>
+          <div class="chart-item"><span></span><div class="chart-bar"><span style="width:64%"></span></div><span class="chart-pct">64%</span></div>
+          <div class="chart-item"><span>Managing private cloud</span><div class="chart-bar prior"><span style="width:39%"></span></div><span class="chart-pct">39%</span></div>
+          <div class="chart-item"><span></span><div class="chart-bar"><span style="width:57%"></span></div><span class="chart-pct">57%</span></div>
+          <div class="chart-item"><span>Managing data center (2026 only)</span><div class="chart-bar"><span style="width:48%"></span></div><span class="chart-pct">48%</span></div>
+        </div>
+        <p id="scope-data-saas"><strong>Takeaway for buyers:</strong> FinOps scope is widening faster than many “cloud cost tool” RFPs assume. A billing-export review still helps when <em>your</em> exports span AI APIs, SaaS lines and unattributed shared cost — but it does not replace ITAM or licence audits.</p>
+
+        <h2 class="section-title" id="chart-ai">Chart 2 — AI cost attention: two snapshots, two questions</h2>
+        <p>Do not subtract these bars. Left: 2024 snapshot asking whether AI/ML costs are <em>impacting</em> FinOps practice today (FinOps.org insights, 22 February 2024). Right: 2026 press line on <em>managing</em> AI spend (19 February 2026).</p>
+        <div class="chart-row" role="img" aria-label="2024: 31 percent report AI ML costs impacting FinOps; 45 percent among 100M plus spenders. 2026: 98 percent managing AI spend — different survey questions">
+          <div class="chart-item"><span>2024: AI/ML costs impacting practice (all respondents)</span><div class="chart-bar"><span style="width:31%"></span></div><span class="chart-pct">31%</span></div>
+          <div class="chart-item"><span>2024: same, $100M+ spenders only</span><div class="chart-bar"><span style="width:45%"></span></div><span class="chart-pct">45%</span></div>
+          <div class="chart-item"><span>2026: managing AI spend in FinOps practice</span><div class="chart-bar"><span style="width:98%"></span></div><span class="chart-pct">98%</span></div>
+        </div>
+
+        <h2 class="section-title" id="chart-executive">Chart 3 — Executive alignment (approximate prior)</h2>
+        <p>2026 press: 78% of teams report to the CTO or CIO, “up 18” percentage points. Prior year not stated; 60% is implied arithmetic (78 − 18) and marked approximate in the CSV.</p>
+        <div class="chart-row" role="img" aria-label="FinOps teams reporting to CTO or CIO: approximately 60 percent prior year and 78 percent in 2026">
+          <div class="chart-item"><span>Reporting to CTO/CIO (approx. prior)</span><div class="chart-bar prior"><span style="width:60%"></span></div><span class="chart-pct">~60%</span></div>
+          <div class="chart-item"><span>Reporting to CTO/CIO (2026)</span><div class="chart-bar"><span style="width:78%"></span></div><span class="chart-pct">78%</span></div>
+        </div>
+
+        <h2 class="section-title" id="method">Method</h2>
+        <ol>
+          <li>Read the FinOps Foundation / Linux Foundation press release (19 Feb 2026) and the State of FinOps 2024 insights article (22 Feb 2024).</li>
+          <li>Transcribe quoted percentages into <a href="finops-scope-metrics.csv">finops-scope-metrics.csv</a> with source URLs and notes on comparability.</li>
+          <li>Build charts only from CSV rows — no new survey fieldwork, no client billing data, no invented “State of…” proprietary sample.</li>
+        </ol>
+
+        <h2 class="section-title" id="for-your-org">What this means for one company (not industry averages)</h2>
+        <p>Industry surveys justify budget and tooling conversations; they do not rank waste in <em>your</em> accounts. When dashboards exist but nobody owns top spend lines — common on <a href="/cloudability-alternatives">Cloudability alternatives</a> and <a href="/aws-cost-explorer-alternatives">AWS Cost Explorer alternatives</a> journeys — a fixed-price <a href="/cloud-ai-cost-review">Cloud &amp; AI Cost Review</a> (₹24,999 / $499 display, 5 working days, billing export only) returns evidence-backed findings your team implements. Delivery checks and refund rules are documented in our delivery pipeline; we do not log into production accounts for the standard review.</p>
+
+        <h2 class="section-title" id="corrections">Corrections</h2>
+        <p>Email <!--email_off--><a href="mailto:subscription@digisciencetechsol.com">subscription@digisciencetechsol.com</a><!--/email_off--> with the metric_id, correct primary source URL, and quote. Verified fixes update the CSV and this page with a dated note. DigiScience is a commercial vendor offering the Cost Review service; we are not affiliated with the FinOps Foundation.</p>
+
+        <h2 class="section-title" id="faq">FAQ</h2>
+        <h3>Is this the official State of FinOps report?</h3>
+        <p>No. Use <a href="https://data.finops.org/" rel="noopener">data.finops.org</a> for authoritative Foundation charts.</p>
+        <h3>Can consultants cite this page?</h3>
+        <p>Yes, with attribution and a link to each row’s <code>source_url</code> in the CSV.</p>
+      </div>
+    </section>
+
+    <section class="section section-tight" data-sources>
+      <div class="container">
+        <h2 class="section-title smaller">Primary sources read this run</h2>
+        <ul>
+          <li><a href="https://www.linuxfoundation.org/press/state-of-finops-survey-ai-value-and-skills-top-priorities-as-finops-matures-across-technology-value-98-manage-ai-90-saas-64-licensing-48-data-center-1" rel="noopener">Linux Foundation press: State of FinOps Survey (19 February 2026)</a></li>
+          <li><a href="https://www.finops.org/insights/key-priorities-shift-in-2024/" rel="noopener">FinOps Foundation insights: State of FinOps 2024 key priorities (22 February 2024)</a></li>
+          <li><a href="https://data.finops.org/" rel="noopener">FinOps Foundation public data site (official charts)</a></li>
+          <li><a href="https://developers.google.com/search/docs/appearance/structured-data/dataset" rel="noopener">Google Search Central: Dataset structured data</a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer"><div class="container footer-inner"><div>DigiScience Techsol</div>
+    <div class="footer-links"><a href="/cloud-ai-cost-review">Cloud &amp; AI Cost Review</a><a href="/cloudability-alternatives">Cloudability alternatives</a><a href="/aws-cost-explorer-alternatives">Cost Explorer alternatives</a><a href="/research/ai-governance-disclosure-benchmark/">Governance benchmark</a><a href="/editorial-policy">Editorial policy</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a></div></div></footer>
+  <script src="/config.js?v=lead2"></script>
+  <script src="/script.js?v=leadgen3" defer></script>
+</body>
+</html>
