@@ -2875,6 +2875,105 @@ installMobileFormLayout();
 installDeferredTurnstileF010();
 installFormInlineValidation();
 
+// F-022: Mark required (*) and optional (optional) on /contact and quick_need forms (Baymard guideline #686).
+const DS_FIELD_MARK_REQUIRED = 'ds-field-mark-required';
+const DS_FIELD_MARK_OPTIONAL = 'ds-field-mark-optional';
+const dsEnsureFieldMarksVariantF022 = () => {
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\bfield_marks_f022\b/.test(v)) {
+      document.documentElement.setAttribute('data-ds-variant', v ? `${v} field_marks_f022` : 'field_marks_f022');
+    }
+  } catch { /* DOM unavailable */ }
+};
+const dsInsertFieldLegendF022 = (form) => {
+  if (form.querySelector('.ds-field-legend')) return;
+  const legend = document.createElement('p');
+  legend.className = 'ds-field-legend';
+  legend.innerHTML = 'Fields marked <span class="ds-field-mark-required" aria-hidden="true">*</span> are required. Optional fields are marked <span class="ds-field-mark-optional">(optional)</span>.';
+  const note = form.querySelector('.form-selection-note');
+  if (note && !note.hidden) note.insertAdjacentElement('afterend', legend);
+  else {
+    const honeypot = form.querySelector('input.hidden-field, input[name="website"].hidden-field');
+    if (honeypot) honeypot.insertAdjacentElement('afterend', legend);
+    else form.insertAdjacentElement('afterbegin', legend);
+  }
+};
+const dsStripInlineOptionalText = (label) => {
+  label.childNodes.forEach((node) => {
+    if (node.nodeType !== Node.TEXT_NODE || !/\(optional\)/i.test(node.textContent)) return;
+    node.textContent = node.textContent.replace(/\s*\(optional\)\s*/gi, ' ').replace(/\s+/g, ' ').trim();
+    if (node.textContent) node.textContent += ' ';
+    else label.removeChild(node);
+  });
+};
+const dsMarkFieldLabelF022 = (label, field) => {
+  if (!label || !field || field.type === 'hidden' || field.classList.contains('hidden-field')) return;
+  const required = field.required || field.hasAttribute('required');
+  if (required) {
+    field.setAttribute('aria-required', 'true');
+    if (!label.querySelector(`.${DS_FIELD_MARK_REQUIRED}`)) {
+      const mark = document.createElement('span');
+      mark.className = DS_FIELD_MARK_REQUIRED;
+      mark.setAttribute('aria-hidden', 'true');
+      mark.textContent = '*';
+      label.insertBefore(mark, field);
+      label.insertBefore(document.createTextNode(' '), field);
+    }
+    return;
+  }
+  dsStripInlineOptionalText(label);
+  if (!label.querySelector(`.${DS_FIELD_MARK_OPTIONAL}`)) {
+    const mark = document.createElement('span');
+    mark.className = DS_FIELD_MARK_OPTIONAL;
+    mark.textContent = '(optional)';
+    label.insertBefore(document.createTextNode(' '), field);
+    label.insertBefore(mark, field);
+  }
+};
+const dsMarkCheckboxLabelF022 = (label, checkbox) => {
+  if (!label || !checkbox) return;
+  const textSpan = label.querySelector(':scope > span');
+  if (!textSpan) return;
+  const required = checkbox.required || checkbox.hasAttribute('required');
+  if (required) {
+    checkbox.setAttribute('aria-required', 'true');
+    if (!textSpan.querySelector(`.${DS_FIELD_MARK_REQUIRED}`)) {
+      const mark = document.createElement('span');
+      mark.className = DS_FIELD_MARK_REQUIRED;
+      mark.setAttribute('aria-hidden', 'true');
+      mark.textContent = ' *';
+      textSpan.appendChild(mark);
+    }
+    return;
+  }
+  if (textSpan.querySelector(`.${DS_FIELD_MARK_OPTIONAL}`)) return;
+  const mark = document.createElement('span');
+  mark.className = DS_FIELD_MARK_OPTIONAL;
+  mark.textContent = ' (optional)';
+  textSpan.appendChild(mark);
+};
+const installFieldRequirementMarksF022 = () => {
+  const forms = document.querySelectorAll('#contactForm, form[data-quick-form]');
+  if (!forms.length) return;
+  dsEnsureFieldMarksVariantF022();
+  forms.forEach((form) => {
+    if (form.dataset.dsFieldMarksF022) return;
+    form.dataset.dsFieldMarksF022 = '1';
+    dsInsertFieldLegendF022(form);
+    form.querySelectorAll('label').forEach((label) => {
+      const field = label.querySelector('input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not(.hidden-field), textarea, select');
+      if (field) {
+        dsMarkFieldLabelF022(label, field);
+        return;
+      }
+      const cb = label.querySelector('input[type="checkbox"]');
+      if (cb) dsMarkCheckboxLabelF022(label, cb);
+    });
+  });
+};
+installFieldRequirementMarksF022();
+
 // --- Funnel: form view / start / submit, scorecard start, booking links outside our own prompts ---
 (() => {
   const forms = document.querySelectorAll('form[action="/api/lead"], form#contactForm');

@@ -1958,6 +1958,12 @@ select:focus-visible {
 /* Growth audit: reduce browsing effort without hiding catalogue content. */
 .optional-intake { margin: 1rem 0; border: 1px solid var(--border); padding: 1rem; border-radius: 8px; }
 .optional-intake summary { cursor: pointer; font-weight: 700; padding: .5rem 0; }
+/* F-022: Baymard-style required (*) vs optional (optional) field marking */
+.ds-field-legend { font-size: 0.875rem; color: var(--muted); line-height: 1.5; margin: 0 0 1rem; }
+.ds-field-mark-required { color: #c53030; font-weight: 700; }
+.ds-field-mark-optional { font-size: 0.9em; color: var(--muted); font-weight: 400; }
+label .ds-field-mark-required,
+label .ds-field-mark-optional { white-space: nowrap; }
 @media (max-width: 768px) {
   .contact-form input,
   .contact-form textarea,
