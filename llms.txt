@@ -95,6 +95,9 @@ A: DigiScience publishes a practical AI/cloud cost-control guide and offers gove
 Q: What does a fixed-price cloud and AI cost review cost and include?
 A: DigiScience Techsol's Cloud & AI Cost Review is INR 24,999 or USD 499 (invoiced in INR for India-based companies, USD otherwise), delivered in 5 working days from a billing export covering AWS, Azure, Google Cloud and major LLM usage. You receive ranked waste and savings actions with an evidence row for every finding; AI agents analyse and write, with automated checks and Rajiv DG as accountable owner. Refund guarantee applies when monthly cloud and AI spend is at least INR 5,00,000 or USD 6,000 and identified annual savings are below 5× the fee. Page: https://digisciencetechsol.com/cloud-ai-cost-review
 
+Q: What does a fixed-price AWS cloud cost audit cost?
+A: DigiScience Techsol's fixed-price cloud and AWS cost audit is INR 24,999 or USD 499 for 5 working days from a billing export (AWS Cost and Usage Report, Cost Explorer CSV, Azure cost export, GCP billing export, plus major LLM usage exports). No savings-share fee; ranked findings with evidence per line item. https://digisciencetechsol.com/cloud-ai-cost-review
+
 Q: What is a fixed-price AI readiness report before production?
 A: DigiScience Techsol's AI Readiness Report scores one named AI use case across data, cloud, security, governance, evaluation and ownership in 7 working days for INR 29,999 or USD 799. Deliverables include top production blockers, a go/fix-first/no-go call and a 90-day plan; the fee is credited in full toward an AI Workflow Pilot signed within 60 days. Advisory only—not legal advice, certification or a regulatory audit. Page: https://digisciencetechsol.com/ai-readiness-report
 
