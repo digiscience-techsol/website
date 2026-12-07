@@ -940,6 +940,37 @@ const dsFinopsContext = (rawPath) => {
       }
     };
   }
+  // F-016: fixed-price service pages — form-first sticky, page-specific WhatsApp draft.
+  const serviceOfferPages = {
+    '/cloud-ai-cost-review': {
+      contactHref: '/contact?service=cost#lead-form',
+      clickTrack: 'click_service_cost-review',
+      stickyLabel: 'Start the cost review:',
+      waText: 'Hi DigiScience, I read the Cloud & AI Cost Review page and want to get started. (ref: /cloud-ai-cost-review)'
+    },
+    '/ai-readiness-report': {
+      contactHref: '/contact?service=ai-readiness-report#lead-form',
+      clickTrack: 'click_service_ai-readiness-report',
+      stickyLabel: 'Start the readiness report:',
+      waText: 'Hi DigiScience, I read the AI Readiness Report page and want to get started. (ref: /ai-readiness-report)'
+    },
+    '/ai-workflow-pilot': {
+      contactHref: '/contact?service=ai-workflow-pilot#lead-form',
+      clickTrack: 'click_service_ai-workflow-pilot',
+      stickyLabel: 'Scope the workflow pilot:',
+      waText: 'Hi DigiScience, I read the AI Workflow Pilot page and want to get started. (ref: /ai-workflow-pilot)'
+    }
+  };
+  if (serviceOfferPages[p]) {
+    const sp = serviceOfferPages[p];
+    return {
+      kind: 'service', path: p, waText: sp.waText,
+      stickyScrollRatio: 0.18,
+      stickyLabel: sp.stickyLabel,
+      stickyPrimary: { label: 'Get started', href: sp.contactHref, track: 'service', clickEvent: sp.clickTrack },
+      stickyExtra: { label: 'Book a call', href: DS_BOOK_URL, track: 'booking' }
+    };
+  }
   if (p === '/pricing') {
     const where = 'pricing page';
     const waText = `Hi DigiScience, I read your ${where} and want to discuss which engagement model fits. (ref: ${p})`;
@@ -2306,8 +2337,8 @@ const initStickyConversionBar = () => {
 
   const ctx = dsFinopsContext(p);
   const bar = document.createElement('aside');
-  bar.className = 'ds-sticky-cta';
-  bar.setAttribute('aria-label', 'Quick booking and WhatsApp contact');
+  bar.className = `ds-sticky-cta${ctx && ctx.kind === 'service' ? ' ds-service-sticky' : ''}`;
+  bar.setAttribute('aria-label', ctx && ctx.kind === 'service' ? 'Get started or book a call' : 'Quick booking and WhatsApp contact');
   bar.hidden = true;
   const waIntent = (ctx && ctx.waText) || 'Hi DigiScience, I want to discuss one AI or cloud problem';
   const stickyPrimary = (ctx && ctx.stickyPrimary) || { label: 'Book a 30-minute call', href: DS_BOOK_URL, track: 'booking' };
@@ -2326,6 +2357,9 @@ const initStickyConversionBar = () => {
       trackEvent('sticky_cta_click', { event_label: label || 'sticky_bar_calcom', target: 'booking', page_path: p });
       trackEvent('click_book_call', { event_label: label || 'sticky_bar_calcom' });
       trackEvent('click_booking', { event_label: label || 'sticky_bar_calcom' });
+    } else if (track === 'service' && stickyPrimary.clickEvent) {
+      trackEvent('sticky_cta_click', { event_label: label || 'sticky_bar_get_started', target: 'form', page_path: p });
+      trackEvent(stickyPrimary.clickEvent, { event_label: 'sticky_bar_get_started', source: 'sticky_bar', page_path: p });
     } else {
       trackEvent('sticky_cta_click', { event_label: label || `sticky_bar_${track}`, target: track, page_path: p });
     }
@@ -2343,7 +2377,10 @@ const initStickyConversionBar = () => {
 
   const primaryLink = bar.querySelector('[data-ds-sticky-primary]');
   const primaryTrack = stickyPrimary.track || 'booking';
-  primaryLink.addEventListener('click', () => emitStickyTrack(primaryTrack, primaryTrack === 'booking' ? 'sticky_bar_calcom' : `sticky_bar_${primaryTrack}`));
+  primaryLink.addEventListener('click', () => emitStickyTrack(
+    primaryTrack,
+    primaryTrack === 'booking' ? 'sticky_bar_calcom' : primaryTrack === 'service' ? 'sticky_bar_get_started' : `sticky_bar_${primaryTrack}`
+  ));
   bar.querySelector('a[href*="wa.me"]').addEventListener('click', () => {
     trackEvent('sticky_cta_click', { event_label: 'sticky_bar_whatsapp', target: 'whatsapp', page_path: p });
     trackEvent('click_whatsapp', { event_label: 'sticky_bar_whatsapp' });
@@ -2353,8 +2390,9 @@ const initStickyConversionBar = () => {
     const doc = document.documentElement;
     const maxScroll = Math.max(doc.scrollHeight - window.innerHeight, 1);
     const ratio = (window.scrollY || doc.scrollTop || 0) / maxScroll;
+    const scrollCutoff = (ctx && ctx.stickyScrollRatio != null) ? ctx.stickyScrollRatio : (ctx ? 0.2 : 0.35);
     const shouldShow =
-      ratio >= (ctx ? 0.2 : 0.35) && maxScroll > 320 && !document.body.classList.contains('ds-form-field-focus');
+      ratio >= scrollCutoff && maxScroll > 320 && !document.body.classList.contains('ds-form-field-focus');
     bar.hidden = !shouldShow;
     bar.classList.toggle('is-visible', shouldShow);
   };

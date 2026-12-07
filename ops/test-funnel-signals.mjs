@@ -192,6 +192,14 @@ for (const f of ['index.html', 'cloud-ai-cost-review.html', 'ai-readiness-report
   check(`${f} F-015 variant sample_cost_f015`, /sample_cost_f015/.test(h));
 }
 check('F-015 synthetic disclosure on landing', /not customer work/i.test(read('proof-assets/sample-cloud-ai-cost-review.html')));
+check('F-016 service page contexts form-first sticky', /const serviceOfferPages = \{/.test(script) && /track: 'service', clickEvent/.test(script));
+for (const f of ['cloud-ai-cost-review.html', 'ai-readiness-report.html', 'ai-workflow-pilot.html']) {
+  const h = read(f);
+  check(`${f} F-016 variant service_conv_f016`, /service_conv_f016/.test(h));
+  check(`${f} F-016 what-happens-next block`, /id="what-happens-next"/.test(h) && /one business day/.test(h) && /href="\/privacy"/.test(h));
+  check(`${f} F-016 single hero primary CTA`, (h.match(/hero-actions[\s\S]*?btn-primary/g) || []).length >= 1 && !/hero-actions[\s\S]*btn-primary[\s\S]*btn-secondary/.test(h.split('hero-badges')[0]));
+}
+check('F-016 ds-service-sticky class', /ds-service-sticky/.test(script) && /ds-service-sticky/.test(fs.readFileSync(path.join(root, 'services.css'), 'utf8')));
 
 if (failed) { console.error(`${failed} funnel signal checks failed`); process.exit(1); }
 console.log('Funnel signal checks passed');
