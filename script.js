@@ -3127,6 +3127,51 @@ const installInlineFormAbF030 = () => {
 };
 installInlineFormAbF030();
 
+// F-032: Inline 3-field enquiry on /ai-workflow-pilot vs redirect-only control (variant inline_form_f032_*).
+const DS_INLINE_FORM_F032_SESSION = 'dsInlineFormArmF032';
+const dsInlineFormArmF032 = () => {
+  if (dsTrackingOptedOut()) return 'redirect';
+  try {
+    const cached = window.sessionStorage.getItem(DS_INLINE_FORM_F032_SESSION);
+    if (cached === 'inline' || cached === 'redirect') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(8, 10), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'inline' : 'redirect';
+  try { window.sessionStorage.setItem(DS_INLINE_FORM_F032_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+const installInlineFormAbF032 = () => {
+  const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  if (path !== '/ai-workflow-pilot') return;
+  const arm = dsInlineFormArmF032();
+  const token = `inline_form_f032_${arm}`;
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\binline_form_f032_(inline|redirect)\b/.test(v)) {
+      const stripped = v.replace(/\binline_form_f032\b/g, '').replace(/\s+/g, ' ').trim();
+      document.documentElement.setAttribute('data-ds-variant', stripped ? `${stripped} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+  if (arm !== 'inline') return;
+  const panel = document.querySelector('[data-ds-f032-panel]');
+  const form = document.getElementById('workflowPilotInlineForm');
+  if (panel) panel.hidden = false;
+  if (form && !form.dataset.dsFieldMarksF022) installFieldRequirementMarksF022();
+  document.querySelectorAll('a[href="/contact?service=ai-workflow-pilot#lead-form"][data-track="click_service_ai-workflow-pilot"]').forEach((link) => {
+    link.setAttribute('href', '#workflow-pilot-enquiry-f032');
+    link.setAttribute('data-ds-f032-scroll', '1');
+  });
+  const nextBlock = document.getElementById('what-happens-next');
+  if (nextBlock) {
+    const firstStep = nextBlock.querySelector('ol li');
+    if (firstStep) {
+      firstStep.innerHTML = 'You complete the short enquiry on this page (three fields, consent unticked; see <a href="/privacy">how enquiry data is used</a>).';
+    }
+  }
+};
+installInlineFormAbF032();
+
 // F-031: Honest one-line contact CTA after governance checklist planner CSV/JSON download (variant post_download_cta_f031_*).
 const DS_POST_DOWNLOAD_CTA_F031_SESSION = 'dsPostDownloadCtaArmF031';
 const dsPostDownloadCtaArmF031 = () => {
