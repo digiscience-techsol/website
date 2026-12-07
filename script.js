@@ -351,6 +351,16 @@ const captureFirstTouchAttribution = () => {
 const visitorAttribution = captureFirstTouchAttribution();
 
 const serviceQuery = new URLSearchParams(window.location.search).get('service');
+// F-019: legacy short params (e.g. ?service=cost from early CTAs) map to canonical keys for prefill + lead payload.
+const SERVICE_QUERY_ALIASES = {
+  cost: 'cost-review'
+};
+const resolveServiceQueryKey = (raw) => {
+  if (!raw) return '';
+  const key = String(raw).trim().toLowerCase();
+  return SERVICE_QUERY_ALIASES[key] || key;
+};
+const serviceQueryKey = resolveServiceQueryKey(serviceQuery);
 const serviceOptions = {
   "cost-review": "Cloud and AI Cost Review",
   "ai-readiness-report": "AI Readiness Report",
@@ -374,12 +384,18 @@ const serviceOptions = {
   "retail-ai": "Retail Ai"
 };
 
-if (serviceSelect && serviceOptions[serviceQuery]) {
-  serviceSelect.value = serviceOptions[serviceQuery];
+if (serviceSelect && serviceOptions[serviceQueryKey]) {
+  serviceSelect.value = serviceOptions[serviceQueryKey];
   if (formSelectionNote) {
     formSelectionNote.hidden = false;
-    formSelectionNote.textContent = `You are enquiring about the ${serviceOptions[serviceQuery]}.`;
+    formSelectionNote.textContent = `You are enquiring about the ${serviceOptions[serviceQueryKey]}.`;
   }
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\bservice_query_f019\b/.test(v)) {
+      document.documentElement.setAttribute('data-ds-variant', v ? `${v} service_query_f019` : 'service_query_f019');
+    }
+  } catch { /* DOM unavailable */ }
 }
 
 // --- Inbound funnel measurement: aggregate-only counters (/api/signal), no identifiers, no cookies, GPC/DNT honoured. ---
@@ -948,7 +964,7 @@ const dsFinopsContext = (rawPath) => {
   // F-016: fixed-price service pages — form-first sticky, page-specific WhatsApp draft.
   const serviceOfferPages = {
     '/cloud-ai-cost-review': {
-      contactHref: '/contact?service=cost#lead-form',
+      contactHref: '/contact?service=cost-review#lead-form',
       clickTrack: 'click_service_cost-review',
       stickyLabel: 'Start the cost review:',
       waText: 'Hi DigiScience, I read the Cloud & AI Cost Review page and want to get started. (ref: /cloud-ai-cost-review)'
@@ -1064,7 +1080,7 @@ const funnelViewEvents = {
 const currentPath = window.location.pathname.replace(/\/$/, '') || '/';
 if (funnelViewEvents[currentPath]) {
   trackEvent(funnelViewEvents[currentPath], {
-    service: serviceOptions[serviceQuery] || '',
+    service: serviceOptions[serviceQueryKey] || '',
     page_title: document.title
   });
 }
@@ -1869,7 +1885,7 @@ if (contactForm && formNote) {
 
     const payload = {
       sourcePage: window.location.pathname,
-      serviceId: Object.hasOwn(serviceOptions, serviceQuery) ? serviceQuery : '',
+      serviceId: Object.hasOwn(serviceOptions, serviceQueryKey) ? serviceQueryKey : '',
       formType,
       fullName: getField('name'),
       businessEmail: getField('email'),

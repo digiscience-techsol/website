@@ -213,6 +213,8 @@ const pricingH = read('pricing.html');
 check('F-018 pricing chooser mount + anchor', /data-ds-service-chooser/.test(pricingH) && /id="service-chooser"/.test(pricingH) && /id="pricing-cards"/.test(pricingH));
 check('F-018 variant service_chooser_f018', /service_chooser_f018/.test(pricingH));
 check('F-018 ds-chooser styles', /ds-chooser-option/.test(fs.readFileSync(path.join(root, 'services.css'), 'utf8')));
+check('F-019 cost service alias in script.js', /cost:\s*'cost-review'/.test(script) && /serviceQueryKey/.test(script));
+check('F-019 cloud-ai-cost-review CTAs use cost-review', !/contact\?service=cost#/.test(read('cloud-ai-cost-review.html')));
 
 if (failed) { console.error(`${failed} funnel signal checks failed`); process.exit(1); }
 console.log('Funnel signal checks passed');
