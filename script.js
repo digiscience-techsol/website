@@ -2985,6 +2985,57 @@ const installFieldRequirementMarksF022 = () => {
 };
 installFieldRequirementMarksF022();
 
+// F-025: Service-specific need label + placeholder on /contact when ?service= matches a paid deliverable (variant service_prompt_f025_*).
+const DS_SERVICE_PROMPT_F025 = {
+  'cost-review': {
+    label: 'In one line, what cloud or LLM spend should we review?',
+    placeholder: 'e.g. ~$12k/mo AWS + OpenAI; want ranked waste before renewal.',
+    emptyMsg: 'Enter your cloud or LLM spend context in one line.'
+  },
+  'ai-readiness-report': {
+    label: 'In one line, which AI use case should we assess?',
+    placeholder: 'e.g. Support copilot on Zendesk; need go/no-go before Q2 build.',
+    emptyMsg: 'Enter the AI use case you want assessed in one line.'
+  },
+  'ai-workflow-pilot': {
+    label: 'In one line, which workflow should we pilot?',
+    placeholder: 'e.g. Invoice triage; target 40% faster with human approval on outputs.',
+    emptyMsg: 'Enter the workflow you want piloted in one line.'
+  }
+};
+const dsSetLabelTextBeforeFieldF025 = (label, beforeNode, text) => {
+  if (!label || !beforeNode) return;
+  let n = label.firstChild;
+  while (n && n !== beforeNode) {
+    const next = n.nextSibling;
+    if (n.nodeType === Node.TEXT_NODE) label.removeChild(n);
+    n = next;
+  }
+  label.insertBefore(document.createTextNode(`${text} `), beforeNode);
+};
+const installServicePromptF025 = () => {
+  const form = document.getElementById('contactForm');
+  if (!form) return;
+  const cfg = DS_SERVICE_PROMPT_F025[serviceQueryKey];
+  const token = cfg ? `service_prompt_f025_${serviceQueryKey}` : 'service_prompt_f025_generic';
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!new RegExp(`\\b${token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(v)) {
+      document.documentElement.setAttribute('data-ds-variant', v ? `${v} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+  if (!cfg) return;
+  const field = form.querySelector('input[name="businessProblem"]');
+  if (!field) return;
+  field.placeholder = cfg.placeholder;
+  DS_FIELD_EMPTY_MSG.businessProblem = cfg.emptyMsg;
+  const label = field.closest('label');
+  if (!label) return;
+  const anchor = label.querySelector(`.${DS_FIELD_MARK_REQUIRED}`) || field;
+  dsSetLabelTextBeforeFieldF025(label, anchor, cfg.label);
+};
+installServicePromptF025();
+
 // F-024: Inline 3-field enquiry on /cloud-ai-cost-review vs redirect-only control (variant inline_form_f024_*).
 const DS_INLINE_FORM_F024_SESSION = 'dsInlineFormArmF024';
 const dsInlineFormArmF024 = () => {
