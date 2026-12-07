@@ -30,6 +30,7 @@ ok(rd('llms.txt').includes('Q: How many Indian NBFCs, fintechs and insurers publ
 ok(rd('llms.txt').includes('Q: What does a fixed-price cloud and AI cost review cost and include?'), 'llms.txt: cost review service Q&A missing');
 const home = rd('index.html');
 ok(/"@type":"ItemList"/.test(home) && home.includes('"price":"24999"') && home.includes('https://digisciencetechsol.com/cloud-ai-cost-review'), 'index.html: ItemList + Offer JSON-LD incomplete');
+ok(/"@type":"Organization"/.test(home) && home.includes('founder#person') && home.includes('"@type":"Person"') && home.includes('#website'), 'index.html: Organization + Person + WebSite JSON-LD incomplete');
 ok(home.includes('id="home-priced-services"'), 'index.html: home-priced-services section missing');
 ok((home.match(/href="\/cloud-ai-cost-review"/g) || []).length >= 2, 'index.html: need multiple crawlable links to cost review');
 for (const [page, price] of [
