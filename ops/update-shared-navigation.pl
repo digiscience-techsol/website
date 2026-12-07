@@ -25,18 +25,6 @@ find(
   '.'
 );
 
-my $nav_dropdown_fix = '<a href="/pricing">Fixed-price services<span>Cloud Cost Review, Readiness Report, Workflow Pilot</span></a>';
-my $old_nav_dropdown =
-  '<a href="/solution-assessment">Choose the right path<span>Assess one defined problem before implementation</span></a>';
-
-sub purge_retired_chrome {
-  my ($blob) = @_;
-  my $n = 0;
-  $n += ($blob =~ s/\Q$old_nav_dropdown\E/$nav_dropdown_fix/g);
-  $n += ($blob =~ s{<a href="/solution-assessment">Solution Assessment</a>}{}g);
-  return ($blob, $n);
-}
-
 for my $file (@files) {
   open my $in, '<', $file or die "Cannot read $file: $!";
   local $/;
@@ -45,22 +33,7 @@ for my $file (@files) {
 
   my $changed = 0;
   $changed += ($content =~ s{<nav class="nav-links" id="navLinks">.*?</nav>}{$nav}sg);
-  if ($ENV{DS_RESET_FOOTER_LINKS}) {
-    $changed += ($content =~ s{<div class="footer-links">.*?</div>}{$footer}sg);
-  }
-
-  # F-035 / V-020: purge retired offer from header/footer without touching body CTAs elsewhere.
-  $content =~ s{(<header class="topbar">.*?</header>)}{
-    my ($h, $n) = purge_retired_chrome($1);
-    $changed += $n;
-    $h;
-  }gse;
-  $content =~ s{(<footer class="footer">.*?</footer>)}{
-    my ($f, $n) = purge_retired_chrome($1);
-    $changed += $n;
-    $f;
-  }gse;
-
+  $changed += ($content =~ s{<div class="footer-links">.*?</div>}{$footer}sg);
   next unless $changed;
 
   open my $out, '>', $file or die "Cannot write $file: $!";
