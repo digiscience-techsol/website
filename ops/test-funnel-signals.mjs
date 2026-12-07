@@ -120,8 +120,13 @@ for (const f of ['contact.html', 'pricing.html', 'solution-assessment.html', 'de
   const priceBlock = script.split("p === '/pricing'")[1];
   check('F-003 RBI sticky primary is scorecard', rbiBlock && /stickyPrimary:[\s\S]*track: 'scorecard'/.test(rbiBlock.split("p === '/dpdp-rules-ai-compliance-nbfc'")[0]));
   check('F-003 DPDP sticky primary is sample assessment', dpdpBlock && /stickyPrimary:[\s\S]*track: 'sample'/.test(dpdpBlock.split("p === '/pricing'")[0]));
-  check('F-003 pricing sticky primary is booking', priceBlock && /stickyPrimary:[\s\S]*track: 'booking'/.test(priceBlock.split('// RBI FREE-AI')[0]));
+  check('F-003 pricing sticky primary is booking', priceBlock && /stickyPrimary:[\s\S]*track: 'booking'/.test(priceBlock.split('// F-037')[0]));
 }
+{
+  const homeCtx = script.split('// F-037: homepage')[1].split('// RBI FREE-AI')[0];
+  check('F-037 home sticky cost-review contact', homeCtx && /contact\?service=cost-review#lead-form/.test(homeCtx) && /click_service_cost-review/.test(homeCtx) && /home_sticky_f037/.test(read('index.html')));
+}
+check('F-037 home uses ds-service-sticky class', /ctx\.kind === 'home'/.test(script));
 check('F-004 scorecard variant instant_result_f004', /data-ds-variant="instant_result_f004/.test(sc));
 check('F-004 optional report in details', /id="scReportOpt"/.test(sc) && /<details[\s\S]*id="scLead"/.test(sc));
 check('F-004 in-result booking tracked', /id="scBook"/.test(sc) && /data-track="click_booking"/.test(sc));

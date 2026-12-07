@@ -1077,9 +1077,44 @@ const dsFinopsContext = (rawPath) => {
       }
     };
   }
+  // F-037: homepage direct traffic — priced cost-review sticky matches hero (variant home_sticky_f037 on index.html).
+  if (p === '/') {
+    const waText = 'Hi DigiScience, I read your home page and want to get started with the Cloud & AI Cost Review. (ref: /)';
+    return {
+      kind: 'home', path: p, waText,
+      stickyScrollRatio: 0.18,
+      stickyLabel: 'Fixed-price cost review (5 days):',
+      stickyPrimary: {
+        label: 'Get my cost review',
+        href: '/contact?service=cost-review#lead-form',
+        track: 'service',
+        clickEvent: 'click_service_cost-review'
+      },
+      stickyExtra: { label: 'Book a call', href: DS_BOOK_URL, track: 'booking' },
+      nudge: {
+        eyebrow: 'Fixed price · billing export only',
+        title: 'Ready for a ranked waste report?',
+        body: 'Cloud & AI Cost Review in 5 working days from ₹24,999 / $499. You send a billing export; we do not log into your account.',
+        primary: { label: 'Get my cost review', href: '/contact?service=cost-review#lead-form' },
+        secondary: { label: 'Sample report (synthetic)', href: '/proof-assets/sample-cloud-ai-cost-review' },
+        waLabel: 'Ask on WhatsApp',
+        waText
+      },
+      exit: {
+        eyebrow: 'Before you go',
+        title: 'Start the fixed-price cost review',
+        lead: 'Leave a work email for scope and billing-export instructions, or open the <a href="/contact?service=cost-review#lead-form">contact form</a> with the cost review pre-selected. Opt-in only.',
+        waLabel: 'Ask on WhatsApp',
+        waText,
+        submitLabel: 'Send cost review next steps',
+        extra: { label: 'See sample report', href: '/proof-assets/sample-cloud-ai-cost-review' },
+        interest: 'Cloud & AI Cost Review (home exit capture)'
+      }
+    };
+  }
   // RBI FREE-AI + DPDP wedge pages (generic): scorecard-first prompts, WhatsApp with a page-specific prefilled draft.
   const govLabels = {
-    '/': 'home page', '/solution-assessment': 'solution assessment page',
+    '/solution-assessment': 'solution assessment page',
     '/design-partner': 'design-partner page', '/portfolio': 'portfolio page', '/ai-governance-consulting-india': 'AI governance consulting page',
     '/ai-readiness-assessment': 'AI readiness assessment page', '/guides/ai-governance-assessment-india': 'AI governance assessment guide',
     '/guides/ai-audit-checklist-india': 'AI audit checklist guide', '/guides/dpdp-ai-compliance-india': 'DPDP AI compliance guide',
@@ -2427,8 +2462,8 @@ const initStickyConversionBar = () => {
 
   const ctx = dsFinopsContext(p);
   const bar = document.createElement('aside');
-  bar.className = `ds-sticky-cta${ctx && ctx.kind === 'service' ? ' ds-service-sticky' : ''}`;
-  bar.setAttribute('aria-label', ctx && ctx.kind === 'service' ? 'Get started or book a call' : 'Quick booking and WhatsApp contact');
+  bar.className = `ds-sticky-cta${ctx && (ctx.kind === 'service' || ctx.kind === 'home') ? ' ds-service-sticky' : ''}`;
+  bar.setAttribute('aria-label', ctx && (ctx.kind === 'service' || ctx.kind === 'home') ? 'Get started or book a call' : 'Quick booking and WhatsApp contact');
   bar.hidden = true;
   const waIntent = (ctx && ctx.waText) || 'Hi DigiScience, I want to discuss one AI or cloud problem';
   const stickyPrimary = (ctx && ctx.stickyPrimary) || { label: 'Book a 30-minute call', href: DS_BOOK_URL, track: 'booking' };
