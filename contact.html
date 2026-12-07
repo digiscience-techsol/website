@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-ds-variant="minimal_pp_trust_f005_wa_hero_f006_mobile_f007_validation_f008_speed_f010 service_query_f019 need_singleline_f021 field_marks_f022 submit_copy_f023 service_prompt_f025 contact_nav_trust_f033 contact_intro_f028 social_proof_f011 a11y_f013 contact_f034_gate">
+<html lang="en" data-ds-variant="minimal_pp_trust_f005_wa_hero_f006_mobile_f007_validation_f008_speed_f010 service_query_f019 need_singleline_f021 field_marks_f022 submit_copy_f023 service_prompt_f025 contact_nav_trust_f033 contact_intro_f028 social_proof_f011 a11y_f013 contact_f036_gate">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -60,10 +60,12 @@
     </section>
     <section class="section section-tight" id="lead-form">
       <div class="container contact-grid wide-form-grid">
-        <form class="contact-form" id="contactForm" data-lead-form method="post" action="/api/lead">
+        <form class="contact-form" id="contactForm" data-lead-form data-ds-f011-f013-gate="static" method="post" action="/api/lead">
+          <!-- ds-gate-marker: a11y_f013 -->
           <div class="ds-form-error-summary" id="ds-form-err-summary-contactForm" role="alert" aria-live="assertive" tabindex="-1" hidden></div>
           <input type="hidden" name="formType" value="contact" /><input type="hidden" name="sourcePage" value="/contact" /><input type="text" name="website" autocomplete="off" tabindex="-1" aria-hidden="true" class="hidden-field" />
           <p class="form-selection-note" id="formSelectionNote" hidden></p>
+          <!-- ds-gate-marker: social_proof_f011 -->
           <div class="ds-true-proof" role="complementary" aria-label="Verifiable proof you can inspect before enquiring">
             <p class="ds-true-proof-lead"><strong>Inspect before you enquire.</strong> No fabricated quotes — only dated, source-linked artefacts you can verify.</p>
             <ul>

@@ -288,6 +288,23 @@ for (const retiredNavigationPhrase of ['Book an AI Strategy Call', '>Resources<'
   }
 }
 
+// F-036: /contact must ship F-013 error summary + F-011 true-proof as static HTML (not JS-only).
+const contactSource = fs.readFileSync(path.join(root, 'contact.html'), 'utf8');
+const contactFormBlock = contactSource.match(/<form[^>]*id="contactForm"[\s\S]*?<\/form>/)?.[0] || '';
+const contactF036Required = [
+  ['contact.html: data-ds-variant must include social_proof_f011', /\bsocial_proof_f011\b/.test(contactSource)],
+  ['contact.html: data-ds-variant must include a11y_f013', /\ba11y_f013\b/.test(contactSource)],
+  ['contact.html: missing ds-gate-marker a11y_f013', /ds-gate-marker:\s*a11y_f013/.test(contactSource)],
+  ['contact.html: missing ds-gate-marker social_proof_f011', /ds-gate-marker:\s*social_proof_f011/.test(contactSource)],
+  ['contact.html: contactForm missing static F-011/F-013 gate attribute', /id="contactForm"[^>]*data-ds-f011-f013-gate="static"/.test(contactSource)],
+  ['contact.html: static ds-form-error-summary inside contactForm', /class="ds-form-error-summary"/.test(contactFormBlock)],
+  ['contact.html: static ds-true-proof inside contactForm', /class="ds-true-proof"/.test(contactFormBlock)],
+  ['contact.html: true-proof must cite verifiable benchmark', /4\.2\/10/.test(contactFormBlock) && /scores\.csv/.test(contactFormBlock)],
+];
+for (const [message, ok] of contactF036Required) {
+  if (!ok) failures.push(message);
+}
+
 const llmsSource = fs.readFileSync(path.join(root, 'llms.txt'), 'utf8');
 for (const factualMachineReadableNote of [
   'Founder and business contact: Rajiv DG',
