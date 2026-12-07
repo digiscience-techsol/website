@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const hubs = [
+  { file: 'aws-cost-optimization.html', sectionId: 'aws-cost-optimization-priced-services' },
   { file: 'azure-cost-optimization.html', sectionId: 'azure-cost-optimization-priced-services' },
   { file: 'gcp-cost-optimization.html', sectionId: 'gcp-cost-optimization-priced-services' },
 ];
