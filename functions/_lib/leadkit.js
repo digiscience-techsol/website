@@ -144,6 +144,8 @@ export const SIGNAL_EVENTS = new Set([
   'scorecard_complete', 'booking_click', 'whatsapp_click', 'sticky_cta_click', 'prompt_shown', 'prompt_accept', 'prompt_dismiss',
   'currency_toggle', 'click_service_cost-review', 'click_service_ai-readiness-report', 'click_service_ai-workflow-pilot',
   'click_sample_cost_review',
+  'service_chooser_start', 'service_chooser_complete',
+  'click_chooser_nav_cost-review', 'click_chooser_nav_ai-readiness-report', 'click_chooser_nav_ai-workflow-pilot',
   'intent_combo'
 ]);
 export const INTENT_PAGES = new Set(['pricing', 'design_partner', 'scorecard', 'assessment']);

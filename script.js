@@ -397,6 +397,11 @@ const DS_FUNNEL_MAP = {
   'click_service_ai-readiness-report': 'click_service_ai-readiness-report',
   'click_service_ai-workflow-pilot': 'click_service_ai-workflow-pilot',
   click_sample_cost_review: 'click_sample_cost_review',
+  service_chooser_start: 'service_chooser_start',
+  service_chooser_complete: 'service_chooser_complete',
+  'click_chooser_nav_cost-review': 'click_chooser_nav_cost-review',
+  'click_chooser_nav_ai-readiness-report': 'click_chooser_nav_ai-readiness-report',
+  'click_chooser_nav_ai-workflow-pilot': 'click_chooser_nav_ai-workflow-pilot',
   scroll_nudge_open: 'prompt_shown', email_capture_open: 'prompt_shown',
   scroll_nudge_dismiss: 'prompt_dismiss', email_capture_dismiss: 'prompt_dismiss',
   scroll_nudge_click: 'prompt_accept', email_capture_tool_click: 'prompt_accept',
@@ -2882,3 +2887,168 @@ installFormInlineValidation();
     if (a && !a.closest('.ds-sticky-cta, .ds-scroll-nudge, .ds-email-capture')) trackEvent('click_booking', { event_label: 'page_link' });
   });
 })();
+
+// F-018: 3-question service chooser on /pricing — client-only scoring, ends on matching service page (variant service_chooser_f018).
+const installServiceChooserF018 = () => {
+  const mount = document.querySelector('[data-ds-service-chooser]');
+  if (!mount || mount.dataset.dsChooserInit) return;
+  mount.dataset.dsChooserInit = '1';
+
+  const services = {
+    cost: {
+      key: 'cost',
+      title: 'Cloud & AI Cost Review',
+      path: '/cloud-ai-cost-review',
+      contact: '/contact?service=cost-review#lead-form',
+      trackNav: 'click_chooser_nav_cost-review',
+      reason: 'Your answers point to finding ranked waste in cloud or AI/API spend first — the smallest fixed step (about 5 working days).',
+    },
+    readiness: {
+      key: 'readiness',
+      title: 'AI Readiness Report',
+      path: '/ai-readiness-report',
+      contact: '/contact?service=ai-readiness-report#lead-form',
+      trackNav: 'click_chooser_nav_ai-readiness-report',
+      reason: 'Your answers point to checking production readiness and risks for an AI use case before you scale spend or access.',
+    },
+    pilot: {
+      key: 'pilot',
+      title: 'AI Workflow Pilot',
+      path: '/ai-workflow-pilot',
+      contact: '/contact?service=ai-workflow-pilot#lead-form',
+      trackNav: 'click_chooser_nav_ai-workflow-pilot',
+      reason: 'Your answers point to building and measuring one real workflow — the pilot is the right fixed engagement.',
+    },
+  };
+
+  const questions = [
+    {
+      id: 'goal',
+      q: 'What do you need most right now?',
+      options: [
+        { label: 'Find waste in cloud or AI/API spend', score: { cost: 2 } },
+        { label: 'Check if an AI use case can reach production safely', score: { readiness: 2 } },
+        { label: 'Automate one real workflow with measured results', score: { pilot: 2 } },
+      ],
+    },
+    {
+      id: 'situation',
+      q: 'What best describes your situation?',
+      options: [
+        { label: 'Meaningful bills, but unclear what to cut', score: { cost: 2 } },
+        { label: 'Building or evaluating AI before production', score: { readiness: 2 } },
+        { label: 'We know the workflow — need it built and measured', score: { pilot: 2 } },
+      ],
+    },
+    {
+      id: 'timeline',
+      q: 'Which timeline fits?',
+      options: [
+        { label: 'About one week for a focused report', score: { cost: 1, readiness: 1 } },
+        { label: 'Two to four weeks to build and measure one workflow', score: { pilot: 2 } },
+        { label: 'Not sure — prefer the smallest step first', score: { cost: 2 } },
+      ],
+    },
+  ];
+
+  const scoreKeys = ['cost', 'readiness', 'pilot'];
+  const scores = { cost: 0, readiness: 0, pilot: 0 };
+  let step = -1;
+  let completeSent = false;
+
+  const pickWinner = () => {
+    let best = 'cost';
+    let bestVal = -1;
+    scoreKeys.forEach((k) => {
+      if (scores[k] > bestVal) { bestVal = scores[k]; best = k; }
+    });
+    return services[best];
+  };
+
+  const el = (html) => {
+    const d = document.createElement('div');
+    d.innerHTML = html.trim();
+    return d.firstElementChild;
+  };
+
+  const wireTrackLinks = (root) => {
+    root.querySelectorAll('[data-track]').forEach((node) => {
+      node.addEventListener('click', () => trackEvent(node.getAttribute('data-track'), {
+        event_label: node.getAttribute('href') || '',
+        source: 'service_chooser',
+      }));
+    });
+  };
+
+  const render = () => {
+    mount.innerHTML = '';
+    if (step < 0) {
+      const intro = el(`<div class="ds-chooser-card">
+        <p class="ds-chooser-progress">3 questions · nothing saved</p>
+        <h3>Pick the fixed service that matches your goal</h3>
+        <p class="ds-chooser-reason">We recommend one of our three priced services with a plain reason. You can still compare every price in the table below.</p>
+        <div class="ds-chooser-actions">
+          <button type="button" class="btn btn-primary ds-chooser-start">Start chooser</button>
+          <a class="btn btn-secondary" href="#pricing-cards">Skip to price table</a>
+        </div>
+        <p class="ds-chooser-foot">No cookies or answers are stored for this chooser.</p>
+      </div>`);
+      intro.querySelector('.ds-chooser-start').addEventListener('click', () => {
+        trackEvent('service_chooser_start', { form_name: 'pricing_service_chooser' });
+        step = 0;
+        render();
+      });
+      mount.appendChild(intro);
+      return;
+    }
+    if (step < questions.length) {
+      const item = questions[step];
+      const card = el(`<div class="ds-chooser-card" role="group" aria-labelledby="ds-chooser-q">
+        <p class="ds-chooser-progress">Question ${step + 1} of ${questions.length}</p>
+        <h3 id="ds-chooser-q">${item.q}</h3>
+        <div class="ds-chooser-options"></div>
+        <p class="ds-chooser-foot"><a href="#pricing-cards">Skip to price table</a></p>
+      </div>`);
+      const opts = card.querySelector('.ds-chooser-options');
+      item.options.forEach((o) => {
+        const b = el(`<button type="button" class="ds-chooser-option">${o.label}</button>`);
+        b.addEventListener('click', () => {
+          Object.entries(o.score || {}).forEach(([k, v]) => { if (scores[k] !== undefined) scores[k] += v; });
+          step += 1;
+          render();
+        });
+        opts.appendChild(b);
+      });
+      mount.appendChild(card);
+      return;
+    }
+
+    const winner = pickWinner();
+    if (!completeSent) {
+      completeSent = true;
+      trackEvent('service_chooser_complete', { form_name: 'pricing_service_chooser', service: winner.key });
+    }
+    const result = el(`<div class="ds-chooser-card ds-chooser-result">
+      <p class="ds-chooser-progress">Your match</p>
+      <h3>${winner.title}</h3>
+      <p class="ds-chooser-reason">${winner.reason}</p>
+      <div class="ds-chooser-actions">
+        <a class="btn btn-primary" href="${winner.path}" data-track="${winner.trackNav}">View full service page</a>
+        <a class="btn btn-secondary" href="${winner.contact}" data-track="${winner.trackNav.replace('click_chooser_nav', 'click_service')}">Get started</a>
+        <button type="button" class="btn btn-secondary ds-chooser-retry">Start again</button>
+      </div>
+      <p class="ds-chooser-foot">Compare all prices in the <a href="#pricing-cards">table below</a>.</p>
+    </div>`);
+    result.querySelector('.ds-chooser-retry').addEventListener('click', () => {
+      scoreKeys.forEach((k) => { scores[k] = 0; });
+      completeSent = false;
+      step = 0;
+      render();
+    });
+    wireTrackLinks(result);
+    mount.appendChild(result);
+  };
+
+  render();
+};
+installServiceChooserF018();
