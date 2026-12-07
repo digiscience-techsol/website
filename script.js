@@ -2029,6 +2029,11 @@ if (contactForm && formNote) {
         form_name: formName,
         service: payload.aiInterestArea || 'Website enquiry'
       });
+      try {
+        if (typeof window.__dsPpLightF026Save === 'function') {
+          window.__dsPpLightF026Save(getField('name'), getField('email'));
+        }
+      } catch { /* ignore */ }
 
       contactForm.reset();
       showFormNote('Your enquiry has been submitted successfully. Redirecting...', 'success');
@@ -3251,6 +3256,114 @@ const installSubmitCopyAbF023 = () => {
   btn.dataset.defaultText = label;
 };
 installSubmitCopyAbF023();
+
+// F-026: Progressive profiling light on /contact — prefill name/email after prior submit; expand optional company on 2nd form_start in 7d (variant pp_light_f026_*).
+const DS_PP_LIGHT_F026_KEY = 'dsPpLightF026';
+const DS_PP_LIGHT_F026_WINDOW_MS = 7 * 86400000;
+const DS_PP_LIGHT_F026_SESSION = 'dsPpLightArmF026';
+
+const dsPpLightF026Arm = () => {
+  if (dsTrackingOptedOut()) return 'off';
+  try {
+    const cached = window.sessionStorage.getItem(DS_PP_LIGHT_F026_SESSION);
+    if (cached === 'on' || cached === 'off') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(4, 6), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'on' : 'off';
+  try { window.sessionStorage.setItem(DS_PP_LIGHT_F026_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+
+const dsPpLightF026Read = () => {
+  try {
+    const raw = window.localStorage.getItem(DS_PP_LIGHT_F026_KEY);
+    if (!raw) return { starts: [], profile: {} };
+    const data = JSON.parse(raw);
+    const starts = Array.isArray(data.starts) ? data.starts.map(Number).filter((t) => t > 0) : [];
+    const cutoff = Date.now() - DS_PP_LIGHT_F026_WINDOW_MS;
+    return {
+      starts: starts.filter((t) => t >= cutoff),
+      profile: data.profile && typeof data.profile === 'object' ? data.profile : {}
+    };
+  } catch {
+    return { starts: [], profile: {} };
+  }
+};
+
+const dsPpLightF026Write = (data) => {
+  if (dsTrackingOptedOut()) return;
+  try {
+    window.localStorage.setItem(
+      DS_PP_LIGHT_F026_KEY,
+      JSON.stringify({
+        starts: data.starts.slice(-20),
+        profile: {
+          name: String(data.profile.name || '').slice(0, 80),
+          email: String(data.profile.email || '').slice(0, 120)
+        }
+      })
+    );
+  } catch { /* ignore */ }
+};
+
+const dsPpLightF026EnsureVariant = (arm) => {
+  const token = `pp_light_f026_${arm}`;
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!new RegExp(`\\bpp_light_f026_(on|off)\\b`).test(v)) {
+      document.documentElement.setAttribute('data-ds-variant', v ? `${v} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+};
+
+const dsPpLightF026ApplyPrefill = (form) => {
+  const { profile } = dsPpLightF026Read();
+  const nameEl = form.elements.name;
+  const emailEl = form.elements.email;
+  if (nameEl && profile.name && !String(nameEl.value || '').trim()) nameEl.value = profile.name;
+  if (emailEl && profile.email && !String(emailEl.value || '').trim()) emailEl.value = profile.email;
+};
+
+const dsPpLightF026OnFormStart = (form) => {
+  const data = dsPpLightF026Read();
+  data.starts.push(Date.now());
+  dsPpLightF026Write(data);
+  if (data.starts.length >= 2) {
+    const details = form.querySelector('details.optional-intake');
+    if (details && !details.open) details.open = true;
+  }
+};
+
+window.__dsPpLightF026Save = (name, email) => {
+  if (dsPpLightF026Arm() !== 'on' || dsTrackingOptedOut()) return;
+  const n = String(name || '').trim();
+  const e = String(email || '').trim();
+  if (!n && !e) return;
+  const data = dsPpLightF026Read();
+  data.profile = { name: n || data.profile.name || '', email: e || data.profile.email || '' };
+  dsPpLightF026Write(data);
+  if (n || e) stitchVisitorIdentity({ name: n, email: e });
+};
+
+const installProgressiveProfilingLightF026 = () => {
+  const form = document.getElementById('contactForm');
+  if (!form) return;
+  const arm = dsPpLightF026Arm();
+  dsPpLightF026EnsureVariant(arm);
+  if (arm !== 'on') return;
+  dsPpLightF026ApplyPrefill(form);
+  form.addEventListener(
+    'focusin',
+    () => {
+      if (form.dataset.dsPpF026Started) return;
+      form.dataset.dsPpF026Started = '1';
+      dsPpLightF026OnFormStart(form);
+    },
+    { capture: true }
+  );
+};
+installProgressiveProfilingLightF026();
 
 // --- Funnel: form view / start / submit, scorecard start, booking links outside our own prompts ---
 (() => {
