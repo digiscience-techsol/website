@@ -49,6 +49,12 @@ const makeEnv = (opts = {}) => {
     ['scorecard_complete', { score: 5 }, 'scorecard_complete'], ['click_whatsapp', {}, 'whatsapp_click'],
     ['click_booking', {}, 'booking_click'], ['sticky_cta_click', {}, 'sticky_cta_click'],
     ['scroll_nudge_open', {}, 'prompt_shown'], ['scroll_nudge_click', {}, 'prompt_accept'], ['scroll_nudge_dismiss', {}, 'prompt_dismiss'],
+    ['currency_toggle', {}, 'currency_toggle'],
+    ['click_service_cost-review', {}, 'click_service_cost-review'],
+    ['click_service_ai-readiness-report', {}, 'click_service_ai-readiness-report'],
+    ['click_service_cost', {}, 'click_service_cost-review'],
+    ['service_cost_review_view', {}, 'page_service_cost_review'],
+    ['lead_submit_attempt', { form_name: 'quick_need' }, 'form_submit'],
   ];
   for (const [ev, params, expected] of cases) {
     const before = env.sent.length;
@@ -160,6 +166,24 @@ for (const f of ['contact.html', 'design-partner.html', 'ai-governance-readiness
   check(`${f} F-010 no eager turnstile script tag`, !/turnstile\/v0\/api\.js/.test(h));
   check(`${f} F-010 cf-turnstile mount kept`, /cf-turnstile/.test(h));
 }
+check('F-014 every DS_FUNNEL_MAP target whitelisted in SIGNAL_EVENTS', (() => {
+  const mapSlice = script.split('const DS_FUNNEL_MAP = {')[1]?.split('};')[0] || '';
+  const targets = [...mapSlice.matchAll(/:\s*'([^']+)'/g)].map((m) => m[1]);
+  return targets.every((t) => SIGNAL_EVENTS.has(t));
+})());
+for (const [f, evs] of [
+  ['pricing.html', ['click_service_cost-review', 'click_service_ai-readiness-report', 'click_service_ai-workflow-pilot', 'click_booking', 'click_whatsapp', 'data-quick-form']],
+  ['cloud-ai-cost-review.html', ['click_service_cost-review', 'click_booking', 'data-ds-currency-btn']],
+  ['ai-readiness-report.html', ['click_service_ai-readiness-report', 'click_booking', 'data-ds-currency-btn']],
+  ['ai-workflow-pilot.html', ['click_service_ai-workflow-pilot', 'click_booking', 'data-ds-currency-btn']],
+]) {
+  const h = read(f);
+  for (const ev of evs) check(`${f} F-014 wires ${ev}`, h.includes(ev));
+  check(`${f} F-014 variant services_funnel_f014`, /services_funnel_f014/.test(h));
+}
+check('F-014 service page view events in funnelViewEvents', /'\/cloud-ai-cost-review': 'service_cost_review_view'/.test(script)
+  && /'\/ai-readiness-report': 'service_ai_readiness_view'/.test(script)
+  && /'\/ai-workflow-pilot': 'service_workflow_pilot_view'/.test(script));
 
 if (failed) { console.error(`${failed} funnel signal checks failed`); process.exit(1); }
 console.log('Funnel signal checks passed');

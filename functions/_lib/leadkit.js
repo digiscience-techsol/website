@@ -139,8 +139,10 @@ export const parseScorecard = (raw) => {
 
 // ---------- 4. Anonymous signals (aggregate only) ----------
 export const SIGNAL_EVENTS = new Set([
-  'page_pricing', 'page_design_partner', 'page_scorecard', 'form_view', 'form_start', 'form_submit', 'scorecard_start',
+  'page_pricing', 'page_design_partner', 'page_scorecard', 'page_service_cost_review', 'page_service_ai_readiness',
+  'page_service_workflow_pilot', 'form_view', 'form_start', 'form_submit', 'scorecard_start',
   'scorecard_complete', 'booking_click', 'whatsapp_click', 'sticky_cta_click', 'prompt_shown', 'prompt_accept', 'prompt_dismiss',
+  'currency_toggle', 'click_service_cost-review', 'click_service_ai-readiness-report', 'click_service_ai-workflow-pilot',
   'intent_combo'
 ]);
 export const INTENT_PAGES = new Set(['pricing', 'design_partner', 'scorecard', 'assessment']);

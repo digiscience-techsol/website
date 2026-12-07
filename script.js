@@ -386,9 +386,16 @@ if (serviceSelect && serviceOptions[serviceQuery]) {
 // Research brief: ceo/research/standards/lead-conversion.md. Flow doc: ceo/LEAD-CONVERSION.md.
 const DS_FUNNEL_MAP = {
   pricing_view: 'page_pricing', design_partner_view: 'page_design_partner', scorecard_page_view: 'page_scorecard',
+  service_cost_review_view: 'page_service_cost_review', service_ai_readiness_view: 'page_service_ai_readiness',
+  service_workflow_pilot_view: 'page_service_workflow_pilot',
   form_view: 'form_view', form_start: 'form_start', form_submit: 'form_submit',
   scorecard_start: 'scorecard_start', scorecard_complete: 'scorecard_complete',
   click_booking: 'booking_click', click_whatsapp: 'whatsapp_click', sticky_cta_click: 'sticky_cta_click',
+  currency_toggle: 'currency_toggle',
+  'click_service_cost-review': 'click_service_cost-review',
+  click_service_cost: 'click_service_cost-review',
+  'click_service_ai-readiness-report': 'click_service_ai-readiness-report',
+  'click_service_ai-workflow-pilot': 'click_service_ai-workflow-pilot',
   scroll_nudge_open: 'prompt_shown', email_capture_open: 'prompt_shown',
   scroll_nudge_dismiss: 'prompt_dismiss', email_capture_dismiss: 'prompt_dismiss',
   scroll_nudge_click: 'prompt_accept', email_capture_tool_click: 'prompt_accept',
@@ -575,7 +582,7 @@ dsNoteIntentPage();
 
 const trackEvent = (eventName, params = {}) => {
   if (!eventName) return;
-  if (eventName === 'click_whatsapp' || eventName === 'click_booking') {
+  if (eventName === 'click_whatsapp' || eventName === 'click_booking' || eventName.startsWith('click_service_')) {
     const now = Date.now();
     if (dsSigSeen[eventName] && now - dsSigSeen[eventName] < DS_CLICK_DEDUPE_MS) return;
     dsSigSeen[eventName] = now;
@@ -1007,6 +1014,9 @@ window.dsFinopsContext = dsFinopsContext;
 const funnelViewEvents = {
   '/solution-assessment': 'solution_assessment_view',
   '/pricing': 'pricing_view',
+  '/cloud-ai-cost-review': 'service_cost_review_view',
+  '/ai-readiness-report': 'service_ai_readiness_view',
+  '/ai-workflow-pilot': 'service_workflow_pilot_view',
   '/design-partner': 'design_partner_view',
   '/ai-governance-readiness-scorecard': 'scorecard_page_view',
   '/contact': 'contact_view',
