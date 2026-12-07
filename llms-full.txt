@@ -111,7 +111,7 @@
 ## Additional pages (kept in sync with sitemap.xml)
 - **Enterprise AI Transformation Services:** https://digisciencetechsol.com/services — Seven DigiScience enterprise AI services: strategy and readiness, industry solutions, 45-day pilots, secure AI cloud, governance and AI-ready DevOps.
 - **How We Deliver Enterprise AI:** https://digisciencetechsol.com/how-we-deliver — Discover, assess, prove and scale enterprise AI through DigiScience delivery: measurable outcomes, secure architecture, governance and operating readiness.
-- **Enterprise AI Engagement Models:** https://digisciencetechsol.com/pricing — Flexible DigiScience engagement models for Solution Assessment, focused 45-day pilots, department accelerators and managed AI governance operations.
+- **Fixed-price services and pricing:** https://digisciencetechsol.com/pricing — Compare Cloud & AI Cost Review (INR 24,999 / USD 499, 5 days), AI Readiness Report (INR 29,999 / USD 799, 7 days), and AI Workflow Pilot (INR 74,999 / USD 1,800 plus optional support). INR or USD invoicing by billing country.
 - **About DigiScience Techsol:** https://digisciencetechsol.com/about — DigiScience Techsol helps enterprises assess AI opportunities, run governed pilots and build secure platforms on Azure, AWS and Google Cloud.
 - **AI Readiness Assessment India:** https://digisciencetechsol.com/ai-readiness-assessment — AI readiness assessment for mid-size Indian enterprises. Score value, data, cloud, security and governance before committing to a pilot.
 - **Business Problems & AI Starting Paths:** https://digisciencetechsol.com/business-problems/ — Find a practical DigiScience starting point for enquiry handoffs, document workflows, AI governance, production readiness or rising cloud and AI costs.

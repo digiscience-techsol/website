@@ -119,3 +119,9 @@
 .ds-chooser-result .ds-chooser-reason{margin:0 0 14px;color:var(--muted);font-size:.94rem;line-height:1.5}
 .ds-chooser-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 @media(prefers-reduced-motion:reduce){.svc-card{transition:none}.svc-card:hover{transform:none}}
+/* V-116: crawlable priced-service links on /pricing */
+.svc-hub-nav{margin:18px 0 0;max-width:42rem}
+.svc-hub-list{margin:0;padding-left:1.2rem;color:var(--muted);font-size:.95rem;line-height:1.55}
+.svc-hub-list li{margin:8px 0}
+.svc-hub-list a{color:var(--primary-2);font-weight:650;text-decoration:none;border-bottom:1px solid rgba(132,240,218,.35)}
+.svc-hub-list a:hover{border-bottom-color:var(--primary-2)}
