@@ -26,12 +26,12 @@ const packs = [
   {
     file: 'ai-workflow-pilot.html',
     faqId: 'workflow-pilot-faq',
-    titleRe: /ai workflow pilot.*fixed price/i,
-    priceInTitle: /74,999|fixed price/i,
-    h1Re: /workflow pilot/i,
+    titleRe: /fixed-price ai workflow pilot/i,
+    priceInTitle: /74,999/,
+    h1Re: /ai workflow pilot/i,
     keywordRe: /reduce llm api cost/i,
-    minFaqs: 5,
-    pricedFaqRe: /reduce llm api cost/i,
+    minFaqs: 8,
+    pricedFaqRe: /fixed-price ai workflow pilot cost/i,
   },
   {
     file: 'pricing.html',
