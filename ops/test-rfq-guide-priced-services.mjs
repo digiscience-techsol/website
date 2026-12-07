@@ -6,6 +6,8 @@ const guide = 'guides/enquiry-process-flowchart-and-rfq-triage/index.html';
 
 test('RFQ triage guide has priced-services module and crawlable links to three service URLs', () => {
   const html = readFileSync(new URL(`../${guide}`, import.meta.url), 'utf8');
+  assert.match(html, /class="serp-lead"/);
+  assert.match(html, /meta name="description" content="[^"]*6-stage B2B RFQ triage[^"]*fixed-price Pilot/);
   assert.match(html, /id="rfq-guide-priced-services"/);
   for (const svc of ['/cloud-ai-cost-review', '/ai-readiness-report', '/ai-workflow-pilot']) {
     assert.ok(
