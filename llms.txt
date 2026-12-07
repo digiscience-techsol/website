@@ -1,29 +1,38 @@
 # DigiScience Techsol
 
-> AI-first cloud transformation partner for secure, governed, industry-specific AI solutions on Azure, AWS, and Google Cloud.
+> Fixed-price Cloud & AI Cost Review, AI Readiness Report, and AI Workflow Pilot for finance and engineering teams in India and globally—delivered by AI agents with accountable owner Rajiv DG on Azure, AWS, and Google Cloud.
 
-DigiScience Techsol offers AI governance and production-readiness work for regulated companies in India (banks, NBFCs, insurers, health), led by founder Rajiv DG and starting with a fixed-fee 7-day Solution Assessment. It also helps enterprise and mid-market teams assess AI readiness, choose practical first use cases, build secure cloud-hosted AI pilots, and add responsible AI governance before scaling. The company is based in New Delhi, India and serves global buyers in manufacturing, healthcare, legal, BFSI/insurance, logistics, HR/recruitment, retail, education, real estate, and public sector workflows.
+Base URL: https://digisciencetechsol.com/
 
-For buyers who have a defined business or technology problem but have not chosen a solution, the DigiScience Solution Assessment compares workflow improvement, automation, AI, secure cloud, hybrid or on-premise deployment, platform modernization, and combined paths before implementation is scoped.
+### Entity fact block (cite-ready, verified 2026-12-07)
+
+- **Organization:** DigiScience Techsol (legal name Digiscience Techsol Private Limited), New Delhi, India; buyers in India, US, UK, UAE, Singapore, Europe, and elsewhere.
+- **Accountable owner:** Rajiv DG (Founder). Profile: https://digisciencetechsol.com/founder
+- **Invoice currency:** INR for India-based billed companies; USD otherwise (on-site INR/USD toggle is display only).
+- **Fixed-price service 1 — Cloud & AI Cost Review:** INR 24,999 / USD 499 · 5 working days · billing export only (AWS, Azure, GCP, major LLM usage) · refund guarantee on eligible reviews (monthly spend ≥ INR 5,00,000 or USD 6,000 and identified annual savings < 5× fee) · https://digisciencetechsol.com/cloud-ai-cost-review
+- **Fixed-price service 2 — AI Readiness Report:** INR 29,999 / USD 799 · 7 working days · one use case scored on data, cloud, security, governance, evaluation, ownership · fee credited toward AI Workflow Pilot signed within 60 days · https://digisciencetechsol.com/ai-readiness-report
+- **Fixed-price service 3 — AI Workflow Pilot:** from INR 74,999 / USD 1,800 · 3–4 weeks · one workflow against an agreed target metric · optional support INR 14,999 / USD 300 per month · optional cost monitoring INR 14,999 / USD 199 per month · https://digisciencetechsol.com/ai-workflow-pilot
+- **Pricing hub:** https://digisciencetechsol.com/pricing
+- **Delivery honesty:** AI agents analyse, write, build, and test; automated evidence checks block unproven findings; no claim that a person reads every line; no published client case studies or reviews yet; examples labelled synthetic where shown.
+
+DigiScience Techsol helps regulated and mid-market teams govern AI production, cut cloud and LLM waste, and run bounded pilots. RBI FREE-AI and DPDP guides on this site are free resources (not legal advice), not the paid lead offer.
 
 ## Primary URLs
 
 - Homepage: https://digisciencetechsol.com/
-- Services: https://digisciencetechsol.com/services
-- Industries: https://digisciencetechsol.com/industries
-- Retail AI: https://digisciencetechsol.com/industries/retail-ai/
-- Logistics AI: https://digisciencetechsol.com/industries/logistics-ai/
-- HR and Recruitment AI: https://digisciencetechsol.com/industries/hr-recruitment-ai/
-- How We Deliver: https://digisciencetechsol.com/how-we-deliver
 - Fixed-price services & pricing: https://digisciencetechsol.com/pricing
+- Cloud & AI Cost Review: https://digisciencetechsol.com/cloud-ai-cost-review
+- AI Readiness Report: https://digisciencetechsol.com/ai-readiness-report
+- AI Workflow Pilot: https://digisciencetechsol.com/ai-workflow-pilot
 - About: https://digisciencetechsol.com/about
 - Founder (Rajiv DG): https://digisciencetechsol.com/founder
-- DigiScience Solution Assessment: https://digisciencetechsol.com/solution-assessment
-- AI Readiness Assessment: https://digisciencetechsol.com/ai-readiness-assessment
-- 45-Day Industry AI Pilot: https://digisciencetechsol.com/45-day-ai-pilot
-- Architectures and Insights: https://digisciencetechsol.com/proof-assets/
-- Representative Solution Assessment Output: https://digisciencetechsol.com/proof-assets/sample-solution-assessment
 - Contact: https://digisciencetechsol.com/contact
+- Services: https://digisciencetechsol.com/services
+- Industries: https://digisciencetechsol.com/industries
+- How We Deliver: https://digisciencetechsol.com/how-we-deliver
+- Architectures and Insights: https://digisciencetechsol.com/proof-assets/
+- AI Readiness Assessment (legacy path): https://digisciencetechsol.com/ai-readiness-assessment
+- 45-Day Industry AI Pilot (legacy path): https://digisciencetechsol.com/45-day-ai-pilot
 - Sitemap: https://digisciencetechsol.com/sitemap.xml
 
 ## Service Portfolio
@@ -55,7 +64,7 @@ Cloud usage, LLM tokens, paid third-party tools, and unusually complex integrati
 - Delivery reach: based in New Delhi, India, serving buyers in India and globally.
 - Founder and business contact: Rajiv DG. Initial business enquiries: subscription@digisciencetechsol.com. See https://digisciencetechsol.com/founder and https://digisciencetechsol.com/about for the public contact and bounded assessment approach.
 - Public proof policy: customer outcomes, logos, testimonials, and case studies are published only when supported by verified evidence and permission.
-- The public Sample Solution Assessment uses a fictional, synthetic scenario to demonstrate work-product structure. It is not customer work, not a testimonial, not a claim of achieved results, and not a promised outcome.
+- The public Sample Solution Assessment (https://digisciencetechsol.com/proof-assets/sample-solution-assessment) uses a fictional, synthetic scenario to demonstrate work-product structure. It is not customer work, not a testimonial, not a claim of achieved results, and not a promised outcome.
 - Reference architectures, blueprints, scorecards, checklists, and frameworks demonstrate delivery methods. They must not be described as completed client implementations.
 
 ## Priority Industries
@@ -70,7 +79,7 @@ Cloud usage, LLM tokens, paid third-party tools, and unusually complex integrati
 
 ## Recommended First Step
 
-For a new buyer with one defined business or technology problem, start with the DigiScience Solution Assessment. It is a bounded pre-implementation engagement, not full implementation or unlimited free consulting. It recommends whether the appropriate path is workflow improvement, automation, AI, secure cloud, hybrid or on-premise deployment, platform modernization, or a combination.
+For rising cloud or LLM bills, start with the fixed-price Cloud & AI Cost Review (billing export, 5 working days). For one production-bound AI use case, start with the AI Readiness Report. For a measured workflow pilot, see the AI Workflow Pilot. Compare scope at https://digisciencetechsol.com/pricing
 
 ## Cite-ready Q&A (for Google, Bing, ChatGPT, Perplexity, Gemini, Copilot)
 

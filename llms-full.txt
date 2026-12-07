@@ -22,17 +22,18 @@
 
 ---
 
-## 2. Primary Entry Offer: DigiScience Solution Assessment
+## 2. Entity fact block (cite-ready, verified 2026-12-07) — fixed-price services
 
-- **URL:** https://digisciencetechsol.com/solution-assessment
-- **Sample Output (Synthetic Scenario):** https://digisciencetechsol.com/proof-assets/sample-solution-assessment
-- **Who It Is For:** Business owners and leaders, functional leaders, and technical leaders (CTOs, CISOs, Heads of Cloud/Data/Compliance/Operations) with **one defined business or technology problem**.
-- **What It Evaluates:** Compares practical options objectively—workflow improvement, conventional deterministic automation, generative/predictive AI, secure cloud landing zones (Azure, AWS, GCP), hybrid or on-premise deployment, platform modernization, or a combination. Not every problem needs AI.
-- **Deliverables & Turnaround:** Written decision package (options analysis, data/security/governance boundaries, risks, dependencies, recommended architecture, and implementation brief) delivered in **seven business days** after required buyer inputs. Bounded pre-implementation engagement (not full coding or production deployment).
-- **Published Pricing:**
-  - **AI Readiness Report:** **INR 29,999** or **USD 799** (Cloud & AI Cost Review: INR 24,999 or USD 499)
-  - **AI Workflow Pilot:** from **INR 74,999** or **USD 1,800** plus monthly support
-  - **Payment & Fee Credit:** 50% to begin, 50% before final package delivery. 100% of the paid assessment fee is credited toward a DigiScience implementation engagement signed within 60 days.
+- **Organization:** DigiScience Techsol (Digiscience Techsol Private Limited), New Delhi, India; global buyers.
+- **Accountable owner:** Rajiv DG (Founder). https://digisciencetechsol.com/founder
+- **Invoice currency:** INR for India-based billed companies; USD otherwise (site toggle is display only).
+- **Cloud & AI Cost Review:** INR 24,999 / USD 499 · 5 working days · billing export only · https://digisciencetechsol.com/cloud-ai-cost-review
+- **AI Readiness Report:** INR 29,999 / USD 799 · 7 working days · https://digisciencetechsol.com/ai-readiness-report
+- **AI Workflow Pilot:** from INR 74,999 / USD 1,800 · 3–4 weeks · optional support INR 14,999 / USD 300/month · optional cost monitoring INR 14,999 / USD 199/month · https://digisciencetechsol.com/ai-workflow-pilot
+- **Pricing hub:** https://digisciencetechsol.com/pricing
+- **Delivery:** AI agents with automated evidence checks; Rajiv DG accountable; no published client case studies or reviews yet.
+
+(Synthetic sample workbook for structure only: https://digisciencetechsol.com/proof-assets/sample-solution-assessment)
 
 ---
 
