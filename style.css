@@ -1982,3 +1982,6 @@ select:focus-visible {
 /* Grid children must be allowed to shrink below long headline words. */
 .hero-grid > *, .split > *, .hero > .container > * { min-width: 0; }
 h1, h2, .hero-actions .btn { overflow-wrap: anywhere; }
+.ds-synth-dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem 1rem; margin: 0.75rem 0 0; font-size: 0.95rem; }
+.ds-synth-dl dt { font-weight: 600; margin: 0; }
+.ds-synth-dl dd { margin: 0; color: var(--muted, #9ab); }

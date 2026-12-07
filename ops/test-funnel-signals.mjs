@@ -184,6 +184,14 @@ for (const [f, evs] of [
 check('F-014 service page view events in funnelViewEvents', /'\/cloud-ai-cost-review': 'service_cost_review_view'/.test(script)
   && /'\/ai-readiness-report': 'service_ai_readiness_view'/.test(script)
   && /'\/ai-workflow-pilot': 'service_workflow_pilot_view'/.test(script));
+check('F-015 click_sample_cost_review whitelisted', SIGNAL_EVENTS.has('click_sample_cost_review'));
+check('F-015 sample page exists', fs.existsSync(path.join(root, 'proof-assets/sample-cloud-ai-cost-review.html')));
+for (const f of ['index.html', 'cloud-ai-cost-review.html', 'ai-readiness-report.html', 'ai-workflow-pilot.html']) {
+  const h = read(f);
+  check(`${f} F-015 sample link`, /sample-cloud-ai-cost-review/.test(h) && /click_sample_cost_review/.test(h));
+  check(`${f} F-015 variant sample_cost_f015`, /sample_cost_f015/.test(h));
+}
+check('F-015 synthetic disclosure on landing', /not customer work/i.test(read('proof-assets/sample-cloud-ai-cost-review.html')));
 
 if (failed) { console.error(`${failed} funnel signal checks failed`); process.exit(1); }
 console.log('Funnel signal checks passed');

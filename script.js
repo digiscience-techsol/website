@@ -396,6 +396,7 @@ const DS_FUNNEL_MAP = {
   click_service_cost: 'click_service_cost-review',
   'click_service_ai-readiness-report': 'click_service_ai-readiness-report',
   'click_service_ai-workflow-pilot': 'click_service_ai-workflow-pilot',
+  click_sample_cost_review: 'click_sample_cost_review',
   scroll_nudge_open: 'prompt_shown', email_capture_open: 'prompt_shown',
   scroll_nudge_dismiss: 'prompt_dismiss', email_capture_dismiss: 'prompt_dismiss',
   scroll_nudge_click: 'prompt_accept', email_capture_tool_click: 'prompt_accept',

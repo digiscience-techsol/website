@@ -143,6 +143,7 @@ export const SIGNAL_EVENTS = new Set([
   'page_service_workflow_pilot', 'form_view', 'form_start', 'form_submit', 'scorecard_start',
   'scorecard_complete', 'booking_click', 'whatsapp_click', 'sticky_cta_click', 'prompt_shown', 'prompt_accept', 'prompt_dismiss',
   'currency_toggle', 'click_service_cost-review', 'click_service_ai-readiness-report', 'click_service_ai-workflow-pilot',
+  'click_sample_cost_review',
   'intent_combo'
 ]);
 export const INTENT_PAGES = new Set(['pricing', 'design_partner', 'scorecard', 'assessment']);

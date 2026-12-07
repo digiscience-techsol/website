@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="robots" content="noindex, follow" />
+<title>Cloud &amp; AI Cost Review - SYNTH-INR-0001 (synthetic full document)</title>
+<style>
+body{font:14px/1.5 Georgia,'Times New Roman',serif;color:#111;background:#fff;margin:0}
+main{max-width:820px;margin:0 auto;padding:24px}
+section.page{padding:8px 0 24px;border-bottom:1px solid #bbb}
+h1{font-size:28px;margin:8px 0}h2{font-size:20px;margin:22px 0 8px}h3{font-size:15px;margin:16px 0 6px}
+table{border-collapse:collapse;width:100%;font-size:12.5px;margin:8px 0}
+th,td{border:1px solid #999;padding:4px 6px;text-align:left;vertical-align:top;word-break:break-word}
+th{background:#eee}
+dl{display:grid;grid-template-columns:240px 1fr;gap:4px 12px;margin:8px 0}dt{font-weight:bold}dd{margin:0}
+.banner{border:2px solid #111;padding:8px;font-weight:bold;margin:8px 0}
+.sig{border-top:2px solid #111;margin-top:16px;padding-top:8px;font-weight:bold}
+@media print{section.page{page-break-after:always;border:0}main{padding:0}}
+</style></head><body><main>
+<section class="page">
+<div class="banner">SYNTHETIC SAMPLE: generated from fake data for demonstration. Not a real customer. <a href="/proof-assets/sample-cloud-ai-cost-review">Back to sample overview</a></div>
+<h1>Cloud &amp; AI Cost Review</h1>
+<dl><dt>Customer</dt><dd>SYNTHETIC Demo Customer (fake data)</dd><dt>Engagement</dt><dd>SYNTH-INR-0001</dd><dt>Data received</dt><dd>2026-04-02</dd><dt>Delivered</dt><dd>set on delivery</dd><dt>Report generated</dt><dd>2026-12-06</dd><dt>Data analysed</dt><dd>Billing export only (AWS Cost and Usage Report format), 5490 rows, 2026-01-01 to 2026-03-31</dd><dt>Billing months in export</dt><dd>3.00</dd><dt>Average monthly spend</dt><dd>INR 12,89,670.60</dd><dt>Fee</dt><dd>INR 24,999.00</dd></dl>
+<h2>Summary</h2>
+<dl><dt>Identified monthly savings</dt><dd>INR 2,93,546.10</dd><dt>Identified annualised savings</dt><dd>INR 35,22,553.20</dd><dt>Verified findings</dt><dd>6</dd></dl>
+<p>These are identified savings, not guaranteed realised. Each one is backed by cited billing rows and passed an independent recomputation.</p>
+<h2>Ranked actions</h2>
+<table><tr><th>#</th><th>Finding</th><th>Action</th><th>Monthly saving</th><th>Annualised</th><th>Checker</th></tr><tr><td>1</td><td>F-003</td><td>Downsize 4 instance(s) running under 20% average CPU</td><td>INR 92,960.00</td><td>INR 11,15,520.00</td><td>PASS</td></tr><tr><td>2</td><td>F-002</td><td>Review 10 storage volume(s) with no matching compute activity (owner: decomm)</td><td>INR 66,400.00</td><td>INR 7,96,800.00</td><td>PASS</td></tr><tr><td>3</td><td>F-006</td><td>Non-production environment &#x27;staging&#x27; for &#x27;checkout&#x27; costs 67% of production</td><td>INR 66,400.00</td><td>INR 7,96,800.00</td><td>PASS</td></tr><tr><td>4</td><td>F-005</td><td>NAT gateway and data-transfer charges are 12% of total spend</td><td>INR 37,350.00</td><td>INR 4,48,200.00</td><td>PASS</td></tr><tr><td>5</td><td>F-004</td><td>AI / LLM spend: top model &#x27;claude-3-sonnet&#x27; is 93% of AI cost; apply caching, batching and smaller-model routing</td><td>INR 28,012.50</td><td>INR 3,36,150.00</td><td>PASS</td></tr><tr><td>6</td><td>F-001</td><td>Release 8 idle public IP address(es) that are billed but not attached</td><td>INR 2,423.60</td><td>INR 29,083.20</td><td>PASS</td></tr></table>
+<h2>How this report was produced</h2>
+<p>AI agents analysed your billing data to produce this report. Automated evidence checks blocked findings that could not be proven: every finding below cites the exact rows of your billing export, and a second, independent checker recomputed each number from the raw file. Findings that failed that check were removed and are not in this report. Savings are identified, not guaranteed realised.</p>
+<div class="sig">Accountable owner: Rajiv DG, Founder &amp; CEO, DigiScience Techsol Private Limited</div>
+</section>
+<section class="page" data-finding-id="F-003">
+<h2>F-003: Downsize 4 instance(s) running under 20% average CPU</h2>
+<dl><dt>Category</dt><dd>Oversized instance candidates</dd><dt>Rule</dt><dd>oversized_instance</dd><dt>Monthly saving</dt><dd>INR 92,960.00</dd><dt>Annualised saving</dt><dd>INR 11,15,520.00</dd><dt>Evidence rows</dt><dd>360 rows: 2971-3330</dd><dt>Evidence total, all months in export</dt><dd>INR 5,57,760.00</dd></dl>
+<p>Row numbers count data records in your export file, header excluded (spreadsheet row = number + 1).</p>
+<h3>First evidence rows (cost in INR)</h3>
+<table><tr><th>Row</th><th>Date</th><th>Service</th><th>Resource</th><th>Usage type</th><th>Cost</th></tr><tr><td>2971</td><td>2026-01-01</td><td>AmazonEC2</td><td>i-0d9e0000</td><td>USE1-BoxUsage:m5.4xlarge</td><td>1499.35</td></tr><tr><td>2972</td><td>2026-01-02</td><td>AmazonEC2</td><td>i-0d9e0000</td><td>USE1-BoxUsage:m5.4xlarge</td><td>1499.35</td></tr><tr><td>2973</td><td>2026-01-03</td><td>AmazonEC2</td><td>i-0d9e0000</td><td>USE1-BoxUsage:m5.4xlarge</td><td>1499.35</td></tr><tr><td>2974</td><td>2026-01-04</td><td>AmazonEC2</td><td>i-0d9e0000</td><td>USE1-BoxUsage:m5.4xlarge</td><td>1499.35</td></tr><tr><td>2975</td><td>2026-01-05</td><td>AmazonEC2</td><td>i-0d9e0000</td><td>USE1-BoxUsage:m5.4xlarge</td><td>1499.35</td></tr><tr><td>2976</td><td>2026-01-06</td><td>AmazonEC2</td><td>i-0d9e0000</td><td>USE1-BoxUsage:m5.4xlarge</td><td>1499.35</td></tr></table>
+<h3>How the number is derived</h3>
+<p>monthly saving = evidence total / billing months (3.00) x assumed saving (50%)</p>
+<h3>Assumptions</h3>
+<ul><li>Utilisation comes from the customer&#x27;s own tag, not from monitoring data we can see.</li><li>ASSUMPTION: moving one size down roughly halves the instance price (saving_pct = 50%).</li><li>Memory, network and burst needs are not visible in a billing export. Validate before resizing.</li></ul>
+<h3>Independent checker</h3>
+<p>PASS. The checker re-read your export, re-summed these rows, confirmed each matches the rule and recomputed the monthly saving shown above.</p>
+</section>
+<section class="page" data-finding-id="F-002">
+<h2>F-002: Review 10 storage volume(s) with no matching compute activity (owner: decomm)</h2>
+<dl><dt>Category</dt><dd>Idle / orphaned storage volumes</dd><dt>Rule</dt><dd>orphan_volume</dd><dt>Monthly saving</dt><dd>INR 66,400.00</dd><dt>Annualised saving</dt><dd>INR 7,96,800.00</dd><dt>Evidence rows</dt><dd>900 rows: 2071-2970</dd><dt>Evidence total, all months in export</dt><dd>INR 1,99,200.00</dd></dl>
+<p>Row numbers count data records in your export file, header excluded (spreadsheet row = number + 1).</p>
+<h3>First evidence rows (cost in INR)</h3>
+<table><tr><th>Row</th><th>Date</th><th>Service</th><th>Resource</th><th>Usage type</th><th>Cost</th></tr><tr><td>2071</td><td>2026-01-01</td><td>AmazonEC2</td><td>vol-0e00000</td><td>USE1-EBS:VolumeUsage.gp3</td><td>214.19</td></tr><tr><td>2072</td><td>2026-01-02</td><td>AmazonEC2</td><td>vol-0e00000</td><td>USE1-EBS:VolumeUsage.gp3</td><td>214.19</td></tr><tr><td>2073</td><td>2026-01-03</td><td>AmazonEC2</td><td>vol-0e00000</td><td>USE1-EBS:VolumeUsage.gp3</td><td>214.19</td></tr><tr><td>2074</td><td>2026-01-04</td><td>AmazonEC2</td><td>vol-0e00000</td><td>USE1-EBS:VolumeUsage.gp3</td><td>214.19</td></tr><tr><td>2075</td><td>2026-01-05</td><td>AmazonEC2</td><td>vol-0e00000</td><td>USE1-EBS:VolumeUsage.gp3</td><td>214.19</td></tr><tr><td>2076</td><td>2026-01-06</td><td>AmazonEC2</td><td>vol-0e00000</td><td>USE1-EBS:VolumeUsage.gp3</td><td>214.19</td></tr></table>
+<h3>How the number is derived</h3>
+<p>monthly saving = evidence total / billing months (3.00) x assumed saving (100%)</p>
+<h3>Assumptions</h3>
+<ul><li>A billing export has no attachment data. &#x27;No matching compute&#x27; means no compute line item (BoxUsage, Fargate, Lambda, RDS instance) exists in the export with the same owner and environment tags.</li><li>Saving assumes the volumes are deleted (100% of storage charge). Take a snapshot first if data may matter; snapshot cost is not netted off.</li></ul>
+<h3>Independent checker</h3>
+<p>PASS. The checker re-read your export, re-summed these rows, confirmed each matches the rule and recomputed the monthly saving shown above.</p>
+</section>
+<section class="page" data-finding-id="F-006">
+<h2>F-006: Non-production environment &#x27;staging&#x27; for &#x27;checkout&#x27; costs 67% of production</h2>
+<dl><dt>Category</dt><dd>Duplicated environments</dd><dt>Rule</dt><dd>duplicate_env</dd><dt>Monthly saving</dt><dd>INR 66,400.00</dd><dt>Annualised saving</dt><dd>INR 7,96,800.00</dd><dt>Evidence rows</dt><dd>450 rows: 4771-5220</dd><dt>Evidence total, all months in export</dt><dd>INR 4,98,000.00</dd></dl>
+<p>Row numbers count data records in your export file, header excluded (spreadsheet row = number + 1).</p>
+<h3>First evidence rows (cost in INR)</h3>
+<table><tr><th>Row</th><th>Date</th><th>Service</th><th>Resource</th><th>Usage type</th><th>Cost</th></tr><tr><td>4771</td><td>2026-01-01</td><td>AmazonEC2</td><td>i-0f2b0000</td><td>USE1-BoxUsage:m5.xlarge</td><td>937.10</td></tr><tr><td>4772</td><td>2026-01-02</td><td>AmazonEC2</td><td>i-0f2b0000</td><td>USE1-BoxUsage:m5.xlarge</td><td>937.10</td></tr><tr><td>4773</td><td>2026-01-03</td><td>AmazonEC2</td><td>i-0f2b0000</td><td>USE1-BoxUsage:m5.xlarge</td><td>937.10</td></tr><tr><td>4774</td><td>2026-01-04</td><td>AmazonEC2</td><td>i-0f2b0000</td><td>USE1-BoxUsage:m5.xlarge</td><td>937.10</td></tr><tr><td>4775</td><td>2026-01-05</td><td>AmazonEC2</td><td>i-0f2b0000</td><td>USE1-BoxUsage:m5.xlarge</td><td>937.10</td></tr><tr><td>4776</td><td>2026-01-06</td><td>AmazonEC2</td><td>i-0f2b0000</td><td>USE1-BoxUsage:m5.xlarge</td><td>937.10</td></tr></table>
+<h3>How the number is derived</h3>
+<p>monthly saving = evidence total / billing months (3.00) x assumed saving (40%)</p>
+<h3>Assumptions</h3>
+<ul><li>Flagged because the &#x27;staging&#x27; environment costs at least 50% of &#x27;checkout&#x27; production for the same owner tag.</li><li>ASSUMPTION: 40% reduction from scheduling the environment off outside working hours and running it smaller than production. We cannot see whether it is actually idle.</li></ul>
+<h3>Independent checker</h3>
+<p>PASS. The checker re-read your export, re-summed these rows, confirmed each matches the rule and recomputed the monthly saving shown above.</p>
+</section>
+<section class="page" data-finding-id="F-005">
+<h2>F-005: NAT gateway and data-transfer charges are 12% of total spend</h2>
+<dl><dt>Category</dt><dd>Data-transfer / NAT-heavy services</dd><dt>Rule</dt><dd>nat_transfer</dd><dt>Monthly saving</dt><dd>INR 37,350.00</dd><dt>Annualised saving</dt><dd>INR 4,48,200.00</dd><dt>Evidence rows</dt><dd>450 rows: 3331-3420, 3511-3600, 3691-3780, 3871-4050</dd><dt>Evidence total, all months in export</dt><dd>INR 4,48,200.00</dd></dl>
+<p>Row numbers count data records in your export file, header excluded (spreadsheet row = number + 1).</p>
+<h3>First evidence rows (cost in INR)</h3>
+<table><tr><th>Row</th><th>Date</th><th>Service</th><th>Resource</th><th>Usage type</th><th>Cost</th></tr><tr><td>3331</td><td>2026-01-01</td><td>AmazonEC2</td><td>nat-0b000</td><td>USE1-NatGateway-Bytes</td><td>1338.71</td></tr><tr><td>3332</td><td>2026-01-02</td><td>AmazonEC2</td><td>nat-0b000</td><td>USE1-NatGateway-Bytes</td><td>1338.71</td></tr><tr><td>3333</td><td>2026-01-03</td><td>AmazonEC2</td><td>nat-0b000</td><td>USE1-NatGateway-Bytes</td><td>1338.71</td></tr><tr><td>3334</td><td>2026-01-04</td><td>AmazonEC2</td><td>nat-0b000</td><td>USE1-NatGateway-Bytes</td><td>1338.71</td></tr><tr><td>3335</td><td>2026-01-05</td><td>AmazonEC2</td><td>nat-0b000</td><td>USE1-NatGateway-Bytes</td><td>1338.71</td></tr><tr><td>3336</td><td>2026-01-06</td><td>AmazonEC2</td><td>nat-0b000</td><td>USE1-NatGateway-Bytes</td><td>1338.71</td></tr></table>
+<h3>How the number is derived</h3>
+<p>monthly saving = evidence total / billing months (3.00) x assumed saving (25%)</p>
+<h3>Assumptions</h3>
+<ul><li>Flagged only because these charges are at least 5% of the whole export.</li><li>ASSUMPTION: 25% reduction from VPC endpoints for S3/DynamoDB, keeping traffic in-region/in-AZ and caching at the edge.</li><li>Hourly NAT gateway charges are excluded from the evidence.</li></ul>
+<h3>Independent checker</h3>
+<p>PASS. The checker re-read your export, re-summed these rows, confirmed each matches the rule and recomputed the monthly saving shown above.</p>
+</section>
+<section class="page" data-finding-id="F-004">
+<h2>F-004: AI / LLM spend: top model &#x27;claude-3-sonnet&#x27; is 93% of AI cost; apply caching, batching and smaller-model routing</h2>
+<dl><dt>Category</dt><dd>AI / LLM spend</dd><dt>Rule</dt><dd>ai_spend</dd><dt>Monthly saving</dt><dd>INR 28,012.50</dd><dt>Annualised saving</dt><dd>INR 3,36,150.00</dd><dt>Evidence rows</dt><dd>270 rows: 5221-5490</dd><dt>Evidence total, all months in export</dt><dd>INR 5,60,250.00</dd></dl>
+<p>Row numbers count data records in your export file, header excluded (spreadsheet row = number + 1).</p>
+<h3>First evidence rows (cost in INR)</h3>
+<table><tr><th>Row</th><th>Date</th><th>Service</th><th>Resource</th><th>Usage type</th><th>Cost</th></tr><tr><td>5221</td><td>2026-01-01</td><td>AmazonBedrock</td><td>arn:aws:bedrock:us-east-1::foundation-model/model-a</td><td>USE1-Claude-3-Sonnet-InputTokens</td><td>3212.90</td></tr><tr><td>5222</td><td>2026-01-02</td><td>AmazonBedrock</td><td>arn:aws:bedrock:us-east-1::foundation-model/model-a</td><td>USE1-Claude-3-Sonnet-InputTokens</td><td>3212.90</td></tr><tr><td>5223</td><td>2026-01-03</td><td>AmazonBedrock</td><td>arn:aws:bedrock:us-east-1::foundation-model/model-a</td><td>USE1-Claude-3-Sonnet-InputTokens</td><td>3212.90</td></tr><tr><td>5224</td><td>2026-01-04</td><td>AmazonBedrock</td><td>arn:aws:bedrock:us-east-1::foundation-model/model-a</td><td>USE1-Claude-3-Sonnet-InputTokens</td><td>3212.90</td></tr><tr><td>5225</td><td>2026-01-05</td><td>AmazonBedrock</td><td>arn:aws:bedrock:us-east-1::foundation-model/model-a</td><td>USE1-Claude-3-Sonnet-InputTokens</td><td>3212.90</td></tr><tr><td>5226</td><td>2026-01-06</td><td>AmazonBedrock</td><td>arn:aws:bedrock:us-east-1::foundation-model/model-a</td><td>USE1-Claude-3-Sonnet-InputTokens</td><td>3212.90</td></tr></table>
+<h3>How the number is derived</h3>
+<p>monthly saving = evidence total / billing months (3.00) x assumed saving (15%)</p>
+<h3>Assumptions</h3>
+<ul><li>ASSUMPTION (not a measurement): 15% of AI cost can be avoided through prompt caching, batching non-urgent calls and routing simple requests to a smaller model. This is deliberately conservative; actual results depend on your workload.</li><li>Top model is the usage-type group with the highest cost after stripping region prefix and input/output suffix.</li></ul>
+<h3>Independent checker</h3>
+<p>PASS. The checker re-read your export, re-summed these rows, confirmed each matches the rule and recomputed the monthly saving shown above.</p>
+</section>
+<section class="page" data-finding-id="F-001">
+<h2>F-001: Release 8 idle public IP address(es) that are billed but not attached</h2>
+<dl><dt>Category</dt><dd>Unattached / idle IP charges</dd><dt>Rule</dt><dd>idle_ip</dd><dt>Monthly saving</dt><dd>INR 2,423.60</dd><dt>Annualised saving</dt><dd>INR 29,083.20</dd><dt>Evidence rows</dt><dd>720 rows: 1351-2070</dd><dt>Evidence total, all months in export</dt><dd>INR 7,270.80</dd></dl>
+<p>Row numbers count data records in your export file, header excluded (spreadsheet row = number + 1).</p>
+<h3>First evidence rows (cost in INR)</h3>
+<table><tr><th>Row</th><th>Date</th><th>Service</th><th>Resource</th><th>Usage type</th><th>Cost</th></tr><tr><td>1351</td><td>2026-01-01</td><td>AmazonEC2</td><td>eipalloc-0f000</td><td>USE1-ElasticIP:IdleAddress</td><td>9.77</td></tr><tr><td>1352</td><td>2026-01-02</td><td>AmazonEC2</td><td>eipalloc-0f000</td><td>USE1-ElasticIP:IdleAddress</td><td>9.77</td></tr><tr><td>1353</td><td>2026-01-03</td><td>AmazonEC2</td><td>eipalloc-0f000</td><td>USE1-ElasticIP:IdleAddress</td><td>9.77</td></tr><tr><td>1354</td><td>2026-01-04</td><td>AmazonEC2</td><td>eipalloc-0f000</td><td>USE1-ElasticIP:IdleAddress</td><td>9.77</td></tr><tr><td>1355</td><td>2026-01-05</td><td>AmazonEC2</td><td>eipalloc-0f000</td><td>USE1-ElasticIP:IdleAddress</td><td>9.77</td></tr><tr><td>1356</td><td>2026-01-06</td><td>AmazonEC2</td><td>eipalloc-0f000</td><td>USE1-ElasticIP:IdleAddress</td><td>9.77</td></tr></table>
+<h3>How the number is derived</h3>
+<p>monthly saving = evidence total / billing months (3.00) x assumed saving (100%)</p>
+<h3>Assumptions</h3>
+<ul><li>Usage type &#x27;IdleAddress&#x27; means the provider is billing an address with no running resource.</li><li>Saving assumes the addresses are released (100% of the charge). Confirm none is whitelisted by a partner first.</li></ul>
+<h3>Independent checker</h3>
+<p>PASS. The checker re-read your export, re-summed these rows, confirmed each matches the rule and recomputed the monthly saving shown above.</p>
+</section>
+<section class="page">
+<h2>What we could not assess</h2>
+<ul><li>Instance right-sizing needs utilisation data: 4 instance(s) carry no utilisation tag, so they were flagged as &#x27;needs data&#x27; and not given a saving.</li><li>Reserved Instance / Savings Plan / committed-use coverage and purchase recommendations (needs usage data beyond a billing export).</li><li>Performance, reliability, security and compliance of your workloads.</li><li>Application-level causes of cost (code, queries, architecture) that do not show up as line items.</li><li>Discounts, credits and negotiated pricing outside the export, and any tax or support-plan effects.</li><li>Anything in accounts or months not included in the export you sent.</li></ul>
+<h2>Limits</h2>
+<ul><li>This report is not legal, tax, financial or procurement advice.</li><li>Savings are identified, not guaranteed realised. Actual savings depend on actions you take and on future usage and prices.</li><li>No changes were made in your cloud account. We only read the billing export you sent and never had login access.</li><li>Findings come from billing data alone. Items marked as assumptions are estimates, not measurements.</li></ul>
+<h2>Sign-off</h2>
+<div class="sig">Accountable owner: Rajiv DG, Founder &amp; CEO, DigiScience Techsol Private Limited<br>DigiScience Techsol Private Limited</div>
+</section>
+<section class="page">
+<h2>Appendix: refund guarantee decision</h2>
+<dl><dt>Guarantee threshold (monthly spend)</dt><dd>INR 5,00,000.00</dd><dt>Average monthly spend from your export</dt><dd>INR 12,89,670.60</dd><dt>Identified annualised savings (verified findings)</dt><dd>INR 35,22,553.20</dd><dt>5x the fee</dt><dd>INR 1,24,995.00</dd><dt>Eligible for guarantee</dt><dd>yes</dd><dt>Refund due</dt><dd>no</dd><dt>Refund amount</dt><dd>INR 0.00</dd></dl>
+<p>Decision: No refund: monthly spend INR 1289670.60 meets the threshold but identified annualised savings INR 3522553.20 are at least 5x the fee (INR 124995.00).</p>
+<p>Rule: if monthly cloud and AI spend is at least INR 5,00,000 or USD 6,000, and the report identifies less than 5x the fee in annualised savings, the fee is refunded in full.</p>
+<p>How monthly spend is computed: total cost of every row in the export divided by billing months. Each month present counts as 1; the first and last month present are prorated by the days between the earliest/latest date seen in that month and the month boundary. Months with no rows are not counted. Amounts are used in the export&#x27;s own currency with no conversion.</p>
+<h2>Appendix: checker summary</h2>
+<p>Candidate findings: 6. Passed: 6. Dropped: 0. Export SHA-256: d13e7bcd315b2dcc4c13cccf38b4de4d5844ab202e4c6d38757ade99462dda5d</p>
+</section>
+</main></body></html>
