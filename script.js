@@ -3575,6 +3575,48 @@ installProgressiveProfilingLightF026();
   });
 })();
 
+// F-027: After chooser completes on /pricing, message-match the on-page quick_need (placeholder + service key) and scroll/focus (variant chooser_quick_f027).
+const DS_CHOOSER_TO_SERVICE_F027 = { cost: 'cost-review', readiness: 'ai-readiness-report', pilot: 'ai-workflow-pilot' };
+const dsAppendVariantTokenF027 = (token) => {
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!new RegExp(`\\b${token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(v)) {
+      document.documentElement.setAttribute('data-ds-variant', v ? `${v} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+};
+const dsApplyChooserQuickNeedF027 = (chooserKey) => {
+  const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  if (path !== '/pricing') return;
+  const serviceKey = DS_CHOOSER_TO_SERVICE_F027[chooserKey];
+  if (!serviceKey) return;
+  const form = document.querySelector('#pricing-quick-need form[data-quick-form], form.contact-form.quick-need[data-quick-form]');
+  if (!form) return;
+  const cfg = DS_SERVICE_PROMPT_F025[serviceKey];
+  if (!cfg) return;
+  dsAppendVariantTokenF027('chooser_quick_f027');
+  form.dataset.dsServiceKey = serviceKey;
+  const field = form.querySelector('input[name="need"]');
+  if (!field) return;
+  field.placeholder = cfg.placeholder;
+  DS_FIELD_EMPTY_MSG.need = cfg.emptyMsg;
+  const label = field.closest('label');
+  if (label) {
+    const anchor = label.querySelector(`.${DS_FIELD_MARK_REQUIRED}`) || field;
+    dsSetLabelTextBeforeFieldF025(label, anchor, cfg.label);
+  }
+  const scrollTarget = document.getElementById('pricing-quick-need') || form;
+  const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  requestAnimationFrame(() => {
+    try {
+      scrollTarget.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
+    } catch { /* ignore */ }
+    window.setTimeout(() => {
+      try { field.focus({ preventScroll: true }); } catch { /* ignore */ }
+    }, reduce ? 0 : 380);
+  });
+};
+
 // F-018: 3-question service chooser on /pricing — client-only scoring, ends on matching service page (variant service_chooser_f018).
 const installServiceChooserF018 = () => {
   const mount = document.querySelector('[data-ds-service-chooser]');
@@ -3584,6 +3626,7 @@ const installServiceChooserF018 = () => {
   const services = {
     cost: {
       key: 'cost',
+      serviceKey: 'cost-review',
       title: 'Cloud & AI Cost Review',
       path: '/cloud-ai-cost-review',
       contact: '/contact?service=cost-review#lead-form',
@@ -3592,6 +3635,7 @@ const installServiceChooserF018 = () => {
     },
     readiness: {
       key: 'readiness',
+      serviceKey: 'ai-readiness-report',
       title: 'AI Readiness Report',
       path: '/ai-readiness-report',
       contact: '/contact?service=ai-readiness-report#lead-form',
@@ -3600,6 +3644,7 @@ const installServiceChooserF018 = () => {
     },
     pilot: {
       key: 'pilot',
+      serviceKey: 'ai-workflow-pilot',
       title: 'AI Workflow Pilot',
       path: '/ai-workflow-pilot',
       contact: '/contact?service=ai-workflow-pilot#lead-form',
@@ -3713,19 +3758,28 @@ const installServiceChooserF018 = () => {
     const winner = pickWinner();
     if (!completeSent) {
       completeSent = true;
-      trackEvent('service_chooser_complete', { form_name: 'pricing_service_chooser', service: winner.key });
+      trackEvent('service_chooser_complete', { form_name: 'pricing_service_chooser', service: winner.key, chooser_quick: 'f027' });
     }
     const result = el(`<div class="ds-chooser-card ds-chooser-result">
       <p class="ds-chooser-progress">Your match</p>
       <h3>${winner.title}</h3>
       <p class="ds-chooser-reason">${winner.reason}</p>
+      <p class="ds-chooser-foot">A one-line question form below is tailored to this match — no extra page hop.</p>
       <div class="ds-chooser-actions">
         <a class="btn btn-primary" href="${winner.path}" data-track="${winner.trackNav}">View full service page</a>
-        <a class="btn btn-secondary" href="${winner.contact}" data-track="${winner.trackNav.replace('click_chooser_nav', 'click_service')}">Get started</a>
+        <a class="btn btn-secondary" href="#pricing-quick-need" data-ds-chooser-quick-f027>One-line question</a>
+        <a class="btn btn-secondary" href="${winner.contact}" data-track="${winner.trackNav.replace('click_chooser_nav', 'click_service')}">Full enquiry form</a>
         <button type="button" class="btn btn-secondary ds-chooser-retry">Start again</button>
       </div>
       <p class="ds-chooser-foot">Compare all prices in the <a href="#pricing-cards">table below</a>.</p>
     </div>`);
+    const quickLink = result.querySelector('[data-ds-chooser-quick-f027]');
+    if (quickLink) {
+      quickLink.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        dsApplyChooserQuickNeedF027(winner.key);
+      });
+    }
     result.querySelector('.ds-chooser-retry').addEventListener('click', () => {
       scoreKeys.forEach((k) => { scores[k] = 0; });
       completeSent = false;
@@ -3734,6 +3788,7 @@ const installServiceChooserF018 = () => {
     });
     wireTrackLinks(result);
     mount.appendChild(result);
+    dsApplyChooserQuickNeedF027(winner.key);
   };
 
   render();
