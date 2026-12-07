@@ -2974,6 +2974,39 @@ const installFieldRequirementMarksF022 = () => {
 };
 installFieldRequirementMarksF022();
 
+// F-023: A/B contact submit label — "Send my enquiry" vs "Submit enquiry" (variant submit_copy_f023_*).
+const DS_SUBMIT_COPY_F023_SESSION = 'dsSubmitCopyArmF023';
+const dsSubmitCopyArmF023 = () => {
+  if (dsTrackingOptedOut()) return 'submit';
+  try {
+    const cached = window.sessionStorage.getItem(DS_SUBMIT_COPY_F023_SESSION);
+    if (cached === 'send_my' || cached === 'submit') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(0, 2), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'send_my' : 'submit';
+  try { window.sessionStorage.setItem(DS_SUBMIT_COPY_F023_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+const installSubmitCopyAbF023 = () => {
+  const form = document.getElementById('contactForm');
+  if (!form) return;
+  const arm = dsSubmitCopyArmF023();
+  const label = arm === 'send_my' ? 'Send my enquiry' : 'Submit enquiry';
+  const token = `submit_copy_f023_${arm}`;
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\bsubmit_copy_f023_(send_my|submit)\b/.test(v)) {
+      document.documentElement.setAttribute('data-ds-variant', v ? `${v} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+  const btn = form.querySelector('button[type="submit"]');
+  if (!btn) return;
+  btn.textContent = label;
+  btn.dataset.defaultText = label;
+};
+installSubmitCopyAbF023();
+
 // --- Funnel: form view / start / submit, scorecard start, booking links outside our own prompts ---
 (() => {
   const forms = document.querySelectorAll('form[action="/api/lead"], form#contactForm');
