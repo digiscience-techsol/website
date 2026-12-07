@@ -215,6 +215,9 @@ check('F-018 variant service_chooser_f018', /service_chooser_f018/.test(pricingH
 check('F-018 ds-chooser styles', /ds-chooser-option/.test(fs.readFileSync(path.join(root, 'services.css'), 'utf8')));
 check('F-019 cost service alias in script.js', /cost:\s*'cost-review'/.test(script) && /serviceQueryKey/.test(script));
 check('F-019 cloud-ai-cost-review CTAs use cost-review', !/contact\?service=cost#/.test(read('cloud-ai-cost-review.html')));
+check('F-034 contact gate markers', /social_proof_f011/.test(read('contact.html')) && /a11y_f013/.test(read('contact.html'))
+  && /ds-form-error-summary/.test(read('contact.html')) && /ds-true-proof/.test(read('contact.html')));
+check('F-034 F-011+F-013 script wiring', /installTrueSocialProofF011/.test(script) && /installFormAccessibilityF013/.test(script) && /dsShowFormErrorSummary/.test(script));
 
 if (failed) { console.error(`${failed} funnel signal checks failed`); process.exit(1); }
 console.log('Funnel signal checks passed');
