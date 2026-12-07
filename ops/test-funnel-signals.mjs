@@ -200,6 +200,13 @@ for (const f of ['cloud-ai-cost-review.html', 'ai-readiness-report.html', 'ai-wo
   check(`${f} F-016 single hero primary CTA`, (h.match(/hero-actions[\s\S]*?btn-primary/g) || []).length >= 1 && !/hero-actions[\s\S]*btn-primary[\s\S]*btn-secondary/.test(h.split('hero-badges')[0]));
 }
 check('F-016 ds-service-sticky class', /ds-service-sticky/.test(script) && /ds-service-sticky/.test(fs.readFileSync(path.join(root, 'services.css'), 'utf8')));
+for (const f of ['index.html', 'pricing.html', 'cloud-ai-cost-review.html', 'ai-readiness-report.html', 'ai-workflow-pilot.html']) {
+  const h = read(f);
+  check(`${f} F-017 cur-toggle + invoice note`, /cur-toggle/.test(h) && /cur-note/.test(h) && /invoiced in/i.test(h));
+  check(`${f} F-017 variant currency_qa_f017`, /currency_qa_f017/.test(h));
+}
+check('F-017 index.html has currency toggle', /data-ds-currency-btn="INR"/.test(read('index.html')));
+check('F-017 currency_toggle maps to signal', SIGNAL_EVENTS.has('currency_toggle'));
 
 if (failed) { console.error(`${failed} funnel signal checks failed`); process.exit(1); }
 console.log('Funnel signal checks passed');
