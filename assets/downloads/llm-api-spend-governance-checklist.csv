@@ -1,0 +1,13 @@
+lever_id,policy_lever,accountable_owner,status,evidence_or_ticket,next_review_date
+1,Named application and budget owner per production LLM/API workload,,Not verified,,
+2,Production traffic through a shared gateway or client with enforced attribution,,Not verified,,
+3,Stable tags on every inference path (team service environment cost_center),,Not verified,,
+4,Scoped named API keys or virtual keys; no broad keys in client apps,,Not verified,,
+5,Approved model list with documented exceptions (owner scope expiry),,Not verified,,
+6,Environment budgets with non-production caps separate from production,,Not verified,,
+7,Alerts at 50/80/100% of budget; anomaly detection on token spikes,,Not verified,,
+8,Output token ceilings timeouts retry budgets per risk tier,,Not verified,,
+9,Rate limits concurrency caps and agent or tool-step ceilings,,Not verified,,
+10,Request telemetry reconciled monthly to authoritative billing export,,Not verified,,
+11,Unit cost tracked per workflow or feature where meaningful,,Not verified,,
+12,Tested key revocation and throttle path for runaway spend,,Not verified,,

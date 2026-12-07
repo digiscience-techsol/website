@@ -127,6 +127,7 @@ These advisory guides explain diagnostic methods and illustrative examples, not 
 - What controls does a BFSI AI workflow need before internal risk and audit review?: https://digisciencetechsol.com/guides/bfsi-ai-governance-india/
 - AWS & Azure AI landing zone readiness checklist: https://digisciencetechsol.com/guides/azure-aws-ai-landing-zone-readiness/
 - Free AI governance checklist and test plan worksheet: https://digisciencetechsol.com/proof-assets/responsible-ai-governance-checklist
+- Free LLM API spend governance checklist (12 FinOps policy levers, CSV): https://digisciencetechsol.com/proof-assets/llm-api-spend-governance-checklist
 - Secure AI landing zone blueprint and RAG permission test fixture: https://digisciencetechsol.com/proof-assets/secure-ai-landing-zone-blueprint
 - Complete machine-readable technical & commercial reference: https://digisciencetechsol.com/llms-full.txt
 - Privacy notice: https://digisciencetechsol.com/privacy
