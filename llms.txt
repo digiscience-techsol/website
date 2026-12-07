@@ -110,6 +110,9 @@ A: DigiScience Techsol's fixed-price cloud and AWS cost audit is INR 24,999 or U
 Q: What is a fixed-price AI readiness report before production?
 A: DigiScience Techsol's AI Readiness Report scores one named AI use case across data, cloud, security, governance, evaluation and ownership in 7 working days for INR 29,999 or USD 799. Deliverables include top production blockers, a go/fix-first/no-go call and a 90-day plan; the fee is credited in full toward an AI Workflow Pilot signed within 60 days. Advisory only—not legal advice, certification or a regulatory audit. Page: https://digisciencetechsol.com/ai-readiness-report
 
+Q: What does a fixed-price AI readiness assessment cost?
+A: DigiScience Techsol's AI Readiness Report is INR 29,999 or USD 799 for 7 working days from a 20-question intake on one named production use case (invoiced in INR for India-based companies, USD otherwise). Deliverables: scored data/cloud/security/governance/evaluation/ownership, top blockers, go/fix-first/no-go call and 90-day plan. Fee credited toward AI Workflow Pilot within 60 days. Advisory only—not legal advice or certification. https://digisciencetechsol.com/ai-readiness-report
+
 Q: What does a fixed-price AI workflow pilot cost?
 A: DigiScience Techsol's AI Workflow Pilot builds and measures one workflow against a target metric agreed before build, in 3 to 4 weeks, for INR 74,999 or USD 1,800, plus optional monthly support at INR 14,999 or USD 300. AI agents build and test with automated checks before release; outputs include a human approval step and a measured result report. AI Readiness Report fee credited within 60 days. Page: https://digisciencetechsol.com/ai-workflow-pilot
 
