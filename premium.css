@@ -191,6 +191,62 @@
   grid-template-rows: auto minmax(170px, 1fr) auto;
 }
 
+.ai-assistant-panel.open.has-handoff-f047 {
+  grid-template-rows: auto auto minmax(140px, 1fr) auto;
+}
+
+.ai-chat-handoff-f047 {
+  padding: 12px 16px 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  background: rgba(94,168,255,0.06);
+  font-size: 0.86rem;
+  color: #eaf4ff;
+}
+
+.ai-chat-handoff-lead {
+  margin: 0 0 10px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.ai-chat-handoff-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+
+.ai-chat-handoff-list li {
+  display: grid;
+  gap: 4px;
+}
+
+.ai-chat-handoff-meta {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.ai-chat-handoff-list a {
+  color: #9cf5e3;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  width: fit-content;
+}
+
+.ai-chat-handoff-dismiss {
+  margin-top: 10px;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 999px;
+  padding: 6px 12px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+}
+
 .ai-assistant-header {
   display: flex;
   align-items: flex-start;

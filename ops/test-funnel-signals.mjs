@@ -138,6 +138,8 @@ check('F-045 landing_zone_guide kind in ds-service-sticky', /ctx\.kind === 'land
 check('F-046 azure_hub_f046 variant', /azure_hub_f046/.test(read('azure-cost-optimization.html')));
 check('F-046 click_azure_hub_enquiry whitelisted', SIGNAL_EVENTS.has('click_azure_hub_enquiry'));
 check('F-046 azure_hub kind in ds-service-sticky', /ctx\.kind === 'azure_hub'/.test(script));
+check('F-047 chat_service_handoff_click whitelisted', SIGNAL_EVENTS.has('chat_service_handoff_click'));
+check('F-047 chat handoff variant in script', /chat_handoff_f047_\$\{/.test(script) || /chat_handoff_f047_handoff/.test(script));
 check('F-038 pricing kind in ds-service-sticky', /ctx\.kind === 'pricing'/.test(script));
 check('F-004 scorecard variant instant_result_f004', /data-ds-variant="instant_result_f004/.test(sc));
 check('F-004 optional report in details', /id="scReportOpt"/.test(sc) && /<details[\s\S]*id="scLead"/.test(sc));

@@ -423,6 +423,7 @@ const DS_FUNNEL_MAP = {
   click_rfq_guide_enquiry: 'click_rfq_guide_enquiry',
   click_landing_zone_enquiry: 'click_landing_zone_enquiry',
   click_azure_hub_enquiry: 'click_azure_hub_enquiry',
+  chat_service_handoff_click: 'chat_service_handoff_click',
   scroll_nudge_open: 'prompt_shown', email_capture_open: 'prompt_shown',
   scroll_nudge_dismiss: 'prompt_dismiss', email_capture_dismiss: 'prompt_dismiss',
   scroll_nudge_click: 'prompt_accept', email_capture_tool_click: 'prompt_accept',
@@ -609,7 +610,7 @@ dsNoteIntentPage();
 
 const trackEvent = (eventName, params = {}) => {
   if (!eventName) return;
-  if (eventName === 'click_whatsapp' || eventName === 'click_booking' || eventName === 'click_rfq_guide_enquiry' || eventName === 'click_landing_zone_enquiry' || eventName === 'click_azure_hub_enquiry' || eventName.startsWith('click_service_')) {
+  if (eventName === 'click_whatsapp' || eventName === 'click_booking' || eventName === 'click_rfq_guide_enquiry' || eventName === 'click_landing_zone_enquiry' || eventName === 'click_azure_hub_enquiry' || eventName === 'chat_service_handoff_click' || eventName.startsWith('click_service_')) {
     const now = Date.now();
     if (dsSigSeen[eventName] && now - dsSigSeen[eventName] < DS_CLICK_DEDUPE_MS) return;
     dsSigSeen[eventName] = now;
@@ -1369,6 +1370,35 @@ document.querySelectorAll('h3').forEach((heading) => {
 
 ensurePremiumVisuals();
 
+// F-047: Chat service handoff card (priced facts + /contact?service=) vs control (variant chat_handoff_f047_*).
+const DS_CHAT_HANDOFF_F047_SESSION = 'dsChatHandoffArmF047';
+const DS_CHAT_HANDOFF_DISMISS_F047 = 'dsChatHandoffDismissF047';
+const dsChatHandoffArmF047 = () => {
+  if (dsTrackingOptedOut()) return 'control';
+  try {
+    const cached = window.sessionStorage.getItem(DS_CHAT_HANDOFF_F047_SESSION);
+    if (cached === 'handoff' || cached === 'control') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(6, 8), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'handoff' : 'control';
+  try { window.sessionStorage.setItem(DS_CHAT_HANDOFF_F047_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+const dsChatHandoffVariantTokenF047 = () => `chat_handoff_f047_${dsChatHandoffArmF047()}`;
+const dsMarkChatHandoffVariantF047 = () => {
+  const token = dsChatHandoffVariantTokenF047();
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\bchat_handoff_f047_(handoff|control)\b/.test(v)) {
+      const stripped = v.replace(/\bchat_handoff_f047\b/g, '').replace(/\s+/g, ' ').trim();
+      document.documentElement.setAttribute('data-ds-variant', stripped ? `${stripped} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+  return token;
+};
+dsMarkChatHandoffVariantF047();
+
 const initLeadAssistant = () => {
   if (document.querySelector('.ai-assistant-panel')) return;
 
@@ -1476,6 +1506,47 @@ const initLeadAssistant = () => {
   const questionInput = inputForm.querySelector('input');
   const closeButton = panel.querySelector('.ai-assistant-close');
   const transcript = [];
+  const chatHandoffArmF047 = dsChatHandoffArmF047();
+
+  const dsChatHandoffDismissedF047 = () => {
+    try { return sessionStorage.getItem(DS_CHAT_HANDOFF_DISMISS_F047) === '1'; } catch { return false; }
+  };
+  const mountChatServiceHandoffF047 = () => {
+    if (chatHandoffArmF047 !== 'handoff' || dsChatHandoffDismissedF047() || panel.querySelector('.ai-chat-handoff-f047')) return;
+    panel.classList.add('has-handoff-f047');
+    const block = document.createElement('div');
+    block.className = 'ai-chat-handoff-f047';
+    block.setAttribute('role', 'region');
+    block.setAttribute('aria-label', 'Fixed-price services');
+    block.innerHTML = `
+      <p class="ai-chat-handoff-lead">Fixed-price services (INR for India-based companies, USD otherwise). Open the short enquiry form when you are ready—we never auto-submit.</p>
+      <ul class="ai-chat-handoff-list">
+        <li><strong>Cloud &amp; AI Cost Review</strong><span class="ai-chat-handoff-meta">₹24,999 / $499 · 5 working days</span>
+          <a href="/contact?service=cost-review#lead-form" data-ds-chat-handoff-service="cost-review">Start enquiry</a></li>
+        <li><strong>AI Readiness Report</strong><span class="ai-chat-handoff-meta">₹29,999 / $799 · 7 working days</span>
+          <a href="/contact?service=ai-readiness-report#lead-form" data-ds-chat-handoff-service="ai-readiness-report">Start enquiry</a></li>
+        <li><strong>AI Workflow Pilot</strong><span class="ai-chat-handoff-meta">From ₹74,999 / $1,800 plus ₹14,999 / $300 per month</span>
+          <a href="/contact?service=ai-workflow-pilot#lead-form" data-ds-chat-handoff-service="ai-workflow-pilot">Start enquiry</a></li>
+      </ul>
+      <button type="button" class="ai-chat-handoff-dismiss">Not now</button>
+    `;
+    block.querySelector('.ai-chat-handoff-dismiss').addEventListener('click', () => {
+      try { sessionStorage.setItem(DS_CHAT_HANDOFF_DISMISS_F047, '1'); } catch { /* ignore */ }
+      block.remove();
+      panel.classList.remove('has-handoff-f047');
+    });
+    block.querySelectorAll('a[data-ds-chat-handoff-service]').forEach((link) => {
+      link.addEventListener('click', () => {
+        const service = link.getAttribute('data-ds-chat-handoff-service') || '';
+        trackEvent('chat_service_handoff_click', {
+          service,
+          page_path: window.location.pathname,
+          variant: dsChatHandoffVariantTokenF047()
+        });
+      });
+    });
+    messages.parentElement.insertBefore(block, messages);
+  };
 
   const scrollMessages = () => {
     messages.scrollTop = messages.scrollHeight;
@@ -1878,7 +1949,8 @@ const initLeadAssistant = () => {
     panel.classList.toggle('open', open);
     toggle.setAttribute('aria-expanded', String(open));
     if (open) {
-      trackEvent('chat_open', { source, page_path: window.location.pathname });
+      trackEvent('chat_open', { source, page_path: window.location.pathname, variant: dsChatHandoffVariantTokenF047() });
+      mountChatServiceHandoffF047();
       window.setTimeout(() => questionInput.focus(), 120);
     }
   };
