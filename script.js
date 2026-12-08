@@ -4435,6 +4435,136 @@ const installChecklistScrollNudgeF067 = () => {
 };
 installChecklistScrollNudgeF067();
 
+// F-069: Single-line dismissible scroll nudge (50%) → F-050 pricing quick enquiry on / and /pricing.
+const DS_PRICING_NUDGE_F069_SESSION = 'dsPricingScrollNudgeF069Arm';
+const DS_PRICING_NUDGE_F069_UNTIL = 'dsPricingScrollNudgeF069Until';
+const DS_PRICING_NUDGE_F069_SHOWN = 'dsPricingScrollNudgeF069Shown';
+const DS_PRICING_QUICK_NEED_HASH = '#pricing-quick-need';
+const dsPricingScrollNudgeArmF069 = () => {
+  if (dsTrackingOptedOut()) return 'control';
+  try {
+    const cached = window.sessionStorage.getItem(DS_PRICING_NUDGE_F069_SESSION);
+    if (cached === 'show' || cached === 'control') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(10, 12), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'show' : 'control';
+  try { window.sessionStorage.setItem(DS_PRICING_NUDGE_F069_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+const installPricingScrollNudgeF069 = () => {
+  const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  if (path !== '/' && path !== '/pricing') return;
+  const arm = dsPricingScrollNudgeArmF069();
+  const token = `pricing_scroll_nudge_f069_${arm}`;
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\bpricing_scroll_nudge_f069_(show|control)\b/.test(v)) {
+      const stripped = v.replace(/\bpricing_scroll_nudge_f069\b/g, '').replace(/\s+/g, ' ').trim();
+      document.documentElement.setAttribute('data-ds-variant', stripped ? `${stripped} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+  if (arm !== 'show') return;
+  if (document.querySelector('.ds-pricing-line-nudge-f069')) return;
+
+  const suppressed = () => {
+    try {
+      if (dsPromptSnoozed()) return true;
+      if (dsPromptDoneThisSession()) return true;
+      const until = Number(window.localStorage.getItem(DS_PRICING_NUDGE_F069_UNTIL) || '0');
+      if (until && Date.now() < until) return true;
+      if (window.sessionStorage.getItem(DS_PRICING_NUDGE_F069_SHOWN) === '1') return true;
+    } catch { /* ignore */ }
+    return false;
+  };
+  if (suppressed()) return;
+
+  if (!document.getElementById('ds-pricing-nudge-f069-style')) {
+    const st = document.createElement('style');
+    st.id = 'ds-pricing-nudge-f069-style';
+    st.textContent = `
+      .ds-pricing-line-nudge-f069{position:fixed;left:16px;right:16px;bottom:14px;z-index:86;max-width:720px;margin:0 auto;padding:10px 40px 10px 14px;border-radius:12px;background:rgba(8,17,32,.96);border:1px solid rgba(120,190,255,.28);box-shadow:0 12px 32px rgba(0,0,0,.45);color:var(--text,#eaf2ff);font-size:.86rem;line-height:1.45;transform:translateY(12px);opacity:0;transition:opacity .22s ease,transform .22s ease}
+      .ds-pricing-line-nudge-f069[hidden]{display:none!important}
+      .ds-pricing-line-nudge-f069.is-open{opacity:1;transform:none}
+      .ds-pricing-line-nudge-f069 a{color:var(--primary-2,#7fd6ff);font-weight:750;text-underline-offset:2px}
+      .ds-pricing-line-nudge-close-f069{position:absolute;top:6px;right:8px;background:none;border:0;color:inherit;font-size:1.25rem;line-height:1;cursor:pointer;opacity:.75;padding:4px}
+      body.ds-form-field-focus .ds-pricing-line-nudge-f069{display:none!important}
+      @media (max-width:720px){.ds-pricing-line-nudge-f069{bottom:78px;font-size:.82rem}}
+    `;
+    document.head.appendChild(st);
+  }
+
+  const onPricing = path === '/pricing';
+  const inlineArm = onPricing && dsInlineFormArmF050() === 'inline';
+  const href = onPricing
+    ? (inlineArm ? DS_PRICING_QUICK_NEED_HASH : (DS_PRICING_CONTACT_F050['cost-review'] || '/contact#lead-form'))
+    : `/pricing${DS_PRICING_QUICK_NEED_HASH}`;
+  const ctaText = onPricing
+    ? (inlineArm ? 'Jump to the 3-field enquiry on this page' : 'Continue the cost-review enquiry on contact')
+    : 'Open the 3-field enquiry on pricing';
+
+  const el = document.createElement('aside');
+  el.className = 'ds-pricing-line-nudge-f069';
+  el.hidden = true;
+  el.setAttribute('role', 'complementary');
+  el.setAttribute('aria-label', 'Optional pricing enquiry reminder');
+  el.innerHTML = `
+    <p class="ds-pricing-line-nudge-text">${onPricing ? 'Past the chooser?' : 'Compared the three fixed-price offers?'} <a href="${href}" data-ds-f069-cta="1">${ctaText}</a> when you want a scoped path—content stays ungated.</p>
+    <button type="button" class="ds-pricing-line-nudge-close-f069" aria-label="Dismiss">×</button>
+  `;
+  document.body.appendChild(el);
+
+  const nudgeVariant = 'pricing_scroll_nudge_f069';
+  const nudgeKind = 'pricing_quick_need';
+  let shown = false;
+  const hide = (via) => {
+    el.classList.remove('is-open');
+    el.hidden = true;
+    dsSnoozeGrowthPrompts(7);
+    try {
+      window.localStorage.setItem(DS_PRICING_NUDGE_F069_UNTIL, String(Date.now() + 7 * 86400000));
+      window.sessionStorage.setItem(DS_PRICING_NUDGE_F069_SHOWN, '1');
+    } catch { /* ignore */ }
+    trackEvent('scroll_nudge_dismiss', { via, kind: nudgeKind, page_path: path, variant: nudgeVariant });
+  };
+  el.querySelector('.ds-pricing-line-nudge-close-f069').addEventListener('click', () => hide('close'));
+  const cta = el.querySelector('[data-ds-f069-cta]');
+  if (cta) {
+    cta.addEventListener('click', (ev) => {
+      trackEvent('scroll_nudge_click', { target: 'pricing_quick_need', kind: nudgeKind, page_path: path, variant: nudgeVariant });
+      try { window.localStorage.setItem(DS_PRICING_NUDGE_F069_UNTIL, String(Date.now() + 7 * 86400000)); } catch { /* ignore */ }
+      if (onPricing && inlineArm) {
+        ev.preventDefault();
+        dsApplyChooserQuickNeedF027('cost');
+      }
+    });
+  }
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && el.classList.contains('is-open')) hide('escape');
+  });
+
+  const SCROLL_RATIO = 0.5;
+  const MIN_MS = 8000;
+  const check = () => {
+    if (shown || suppressed()) return;
+    if (Date.now() - pageLoadedAt < MIN_MS) return;
+    if (dsPromptBlockedByFormFocus()) return;
+    if (document.querySelector('.ds-email-capture.is-open, .ai-assistant-panel.open, .ds-scroll-nudge.is-open')) return;
+    const doc = document.documentElement;
+    const ratio = (window.scrollY || doc.scrollTop || 0) / Math.max(doc.scrollHeight - window.innerHeight, 1);
+    if (ratio < SCROLL_RATIO) return;
+    shown = true;
+    dsMarkPromptDoneSession();
+    try { window.sessionStorage.setItem(DS_PRICING_NUDGE_F069_SHOWN, '1'); } catch { /* ignore */ }
+    el.hidden = false;
+    window.requestAnimationFrame(() => el.classList.add('is-open'));
+    trackEvent('scroll_nudge_open', { kind: nudgeKind, page_path: path, trigger: 'scroll_50', variant: nudgeVariant });
+  };
+  window.addEventListener('scroll', check, { passive: true });
+  window.setTimeout(check, MIN_MS + 200);
+};
+installPricingScrollNudgeF069();
+
 // F-056: Sourced disclosure-benchmark one-liner beside scorecard instant score (50% vs control).
 const DS_SCORECARD_BENCHMARK_F056_SESSION = 'dsScorecardBenchmarkArmF056';
 const dsScorecardBenchmarkArmF056 = () => {

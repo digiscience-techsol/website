@@ -149,6 +149,7 @@ check('F-039 checklist_cost_f039 wired', /installChecklistCostCtaF039/.test(scri
 check('F-053 checklist_readiness_f053 wired', /installChecklistReadinessCtaF053/.test(script) && /data-ds-f053-cta/.test(read('proof-assets/responsible-ai-governance-checklist.html')));
 check('F-054 inline_checklist_f054 wired', /installInlineFormAbF054/.test(script) && /data-ds-f054-panel/.test(read('proof-assets/responsible-ai-governance-checklist.html')));
 check('F-067 checklist_scroll_nudge_f067 wired', /installChecklistScrollNudgeF067/.test(script) && /checklist_scroll_nudge_f067/.test(read('proof-assets/responsible-ai-governance-checklist.html')));
+check('F-069 pricing_scroll_nudge_f069 wired', /installPricingScrollNudgeF069/.test(script) && /pricing_scroll_nudge_f069/.test(read('index.html')) && /pricing_scroll_nudge_f069/.test(read('pricing.html')));
 check('F-053 click_checklist_readiness_enquiry whitelisted', SIGNAL_EVENTS.has('click_checklist_readiness_enquiry'));
 check('F-066 click_free_resource_enquiry whitelisted', SIGNAL_EVENTS.has('click_free_resource_enquiry'));
 check('F-066 free_resource_strip_f066 wired', /installFreeResourceStripF066/.test(script) && /data-ds-f066-control-cta/.test(read('rbi-free-ai-implementation-checklist.html')));
