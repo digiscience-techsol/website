@@ -428,6 +428,7 @@ const DS_FUNNEL_MAP = {
   click_alt_sticky_enquiry: 'click_alt_sticky_enquiry',
   click_waste_estimator_enquiry: 'click_waste_estimator_enquiry',
   click_home_service_enquiry: 'click_home_service_enquiry',
+  click_checklist_readiness_enquiry: 'click_checklist_readiness_enquiry',
   chat_service_handoff_click: 'chat_service_handoff_click',
   scroll_nudge_open: 'prompt_shown', email_capture_open: 'prompt_shown',
   scroll_nudge_dismiss: 'prompt_dismiss', email_capture_dismiss: 'prompt_dismiss',
@@ -615,7 +616,7 @@ dsNoteIntentPage();
 
 const trackEvent = (eventName, params = {}) => {
   if (!eventName) return;
-  if (eventName === 'click_whatsapp' || eventName === 'click_booking' || eventName === 'click_rfq_guide_enquiry' || eventName === 'click_landing_zone_enquiry' || eventName === 'click_azure_hub_enquiry' || eventName === 'click_aws_hub_enquiry' || eventName === 'click_aws_audit_guide_enquiry' || eventName === 'click_alt_sticky_enquiry' || eventName === 'click_waste_estimator_enquiry' || eventName === 'click_home_service_enquiry' || eventName === 'chat_service_handoff_click' || eventName.startsWith('click_service_')) {
+  if (eventName === 'click_whatsapp' || eventName === 'click_booking' || eventName === 'click_rfq_guide_enquiry' || eventName === 'click_landing_zone_enquiry' || eventName === 'click_azure_hub_enquiry' || eventName === 'click_aws_hub_enquiry' || eventName === 'click_aws_audit_guide_enquiry' || eventName === 'click_alt_sticky_enquiry' || eventName === 'click_waste_estimator_enquiry' || eventName === 'click_home_service_enquiry' || eventName === 'click_checklist_readiness_enquiry' || eventName === 'chat_service_handoff_click' || eventName.startsWith('click_service_')) {
     const now = Date.now();
     if (dsSigSeen[eventName] && now - dsSigSeen[eventName] < DS_CLICK_DEDUPE_MS) return;
     dsSigSeen[eventName] = now;
@@ -3951,6 +3952,47 @@ const installChecklistCostCtaF039 = () => {
   }
 };
 installChecklistCostCtaF039();
+
+// F-053: Persistent hero AI Readiness enquiry beside F-039 cost arm (variant checklist_readiness_f053_*).
+const DS_CHECKLIST_READINESS_F053_SESSION = 'dsChecklistReadinessArmF053';
+const dsChecklistReadinessArmF053 = () => {
+  if (dsTrackingOptedOut()) return 'hide';
+  try {
+    const cached = window.sessionStorage.getItem(DS_CHECKLIST_READINESS_F053_SESSION);
+    if (cached === 'show' || cached === 'hide') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(10, 12), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'show' : 'hide';
+  try { window.sessionStorage.setItem(DS_CHECKLIST_READINESS_F053_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+const installChecklistReadinessCtaF053 = () => {
+  const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  if (path !== '/proof-assets/responsible-ai-governance-checklist') return;
+  const arm = dsChecklistReadinessArmF053();
+  const token = `checklist_readiness_f053_${arm}`;
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\bchecklist_readiness_f053_(show|hide)\b/.test(v)) {
+      const stripped = v.replace(/\bchecklist_readiness_f053\b/g, '').replace(/\s+/g, ' ').trim();
+      document.documentElement.setAttribute('data-ds-variant', stripped ? `${stripped} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+  const cta = document.querySelector('[data-ds-f053-cta]');
+  if (!cta || arm !== 'show') return;
+  cta.hidden = false;
+  const contact = cta.querySelector('[data-ds-f053-contact]');
+  if (contact && !contact.dataset.dsF053Wired) {
+    contact.dataset.dsF053Wired = '1';
+    contact.addEventListener('click', () => trackEvent('click_checklist_readiness_enquiry', {
+      event_label: 'governance_checklist_hero_readiness',
+      service: 'readiness',
+      link_url: contact.getAttribute('href') || ''
+    }));
+  }
+};
+installChecklistReadinessCtaF053();
 
 // F-052: Show priced /contact?service= chips inside #home-service-discovery (50% chips arm).
 const installHomeDiscoveryChipsF052 = () => {

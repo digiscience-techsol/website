@@ -1,5 +1,10 @@
 .governance-planner { scroll-margin-top: 6rem; }
 .governance-planner [hidden] { display: none !important; }
+.governance-hero-enquiry-pair { display: flex; flex-direction: column; gap: .75rem; margin-top: .5rem; }
+@media (min-width: 768px) {
+  .governance-hero-enquiry-pair { flex-direction: row; align-items: flex-start; gap: 1rem; }
+  .governance-hero-enquiry-pair > p { flex: 1 1 0; margin: 0; }
+}
 .planner-intro { max-width: 78ch; }
 .planner-method { padding-left: 1.5rem; }
 .planner-method li { margin-bottom: .65rem; }
