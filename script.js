@@ -425,6 +425,7 @@ const DS_FUNNEL_MAP = {
   click_azure_hub_enquiry: 'click_azure_hub_enquiry',
   click_aws_hub_enquiry: 'click_aws_hub_enquiry',
   click_aws_audit_guide_enquiry: 'click_aws_audit_guide_enquiry',
+  click_alt_sticky_enquiry: 'click_alt_sticky_enquiry',
   click_waste_estimator_enquiry: 'click_waste_estimator_enquiry',
   chat_service_handoff_click: 'chat_service_handoff_click',
   scroll_nudge_open: 'prompt_shown', email_capture_open: 'prompt_shown',
@@ -613,7 +614,7 @@ dsNoteIntentPage();
 
 const trackEvent = (eventName, params = {}) => {
   if (!eventName) return;
-  if (eventName === 'click_whatsapp' || eventName === 'click_booking' || eventName === 'click_rfq_guide_enquiry' || eventName === 'click_landing_zone_enquiry' || eventName === 'click_azure_hub_enquiry' || eventName === 'click_aws_hub_enquiry' || eventName === 'click_aws_audit_guide_enquiry' || eventName === 'click_waste_estimator_enquiry' || eventName === 'chat_service_handoff_click' || eventName.startsWith('click_service_')) {
+  if (eventName === 'click_whatsapp' || eventName === 'click_booking' || eventName === 'click_rfq_guide_enquiry' || eventName === 'click_landing_zone_enquiry' || eventName === 'click_azure_hub_enquiry' || eventName === 'click_aws_hub_enquiry' || eventName === 'click_aws_audit_guide_enquiry' || eventName === 'click_alt_sticky_enquiry' || eventName === 'click_waste_estimator_enquiry' || eventName === 'chat_service_handoff_click' || eventName.startsWith('click_service_')) {
     const now = Date.now();
     if (dsSigSeen[eventName] && now - dsSigSeen[eventName] < DS_CLICK_DEDUPE_MS) return;
     dsSigSeen[eventName] = now;
@@ -916,6 +917,22 @@ window.dsSetPricingStickyChooserF038 = (chooserKey) => {
   if (dsPricingStickyBarF038) dsApplyPricingStickyF038(dsPricingStickyBarF038, chooserKey);
 };
 
+// F-051: Priced cost-review sticky on top FinOps comparison hubs vs generic compare sticky (variant alt_sticky_f051_*).
+const DS_ALT_STICKY_F051_PATHS = new Set(['/cloudability-alternatives', '/aws-cost-explorer-alternatives']);
+const DS_ALT_STICKY_F051_SESSION = 'dsAltStickyArmF051';
+const dsAltStickyArmF051 = () => {
+  if (dsTrackingOptedOut()) return 'control';
+  try {
+    const cached = window.sessionStorage.getItem(DS_ALT_STICKY_F051_SESSION);
+    if (cached === 'priced' || cached === 'control') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(8, 10), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'priced' : 'control';
+  try { window.sessionStorage.setItem(DS_ALT_STICKY_F051_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+
 const dsFinopsContext = (rawPath) => {
   const p = String(rawPath || window.location.pathname || '/').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
   const compare = [
@@ -939,7 +956,7 @@ const dsFinopsContext = (rawPath) => {
     waText: `Hi DigiScience, I read the ${slug} page and want the cloud waste checklist`
   });
   if (compare.includes(p)) {
-    return {
+    const ctx = {
       kind: 'compare', path: p,
       stickyLabel: 'Comparing FinOps options?',
       stickyExtra: { label: 'Free PDF', href: DS_PDF_URL },
@@ -964,6 +981,23 @@ const dsFinopsContext = (rawPath) => {
         interest: 'FinOps comparison one-pager (exit/scroll capture)'
       }
     };
+    if (DS_ALT_STICKY_F051_PATHS.has(p) && dsAltStickyArmF051() === 'priced') {
+      const waAlt = p === '/cloudability-alternatives'
+        ? 'Hi DigiScience, I read your Cloudability alternatives page and want a Cloud & AI Cost Review from billing exports. (ref: /cloudability-alternatives)'
+        : 'Hi DigiScience, I read your AWS Cost Explorer alternatives page and want a Cloud & AI Cost Review from billing exports. (ref: /aws-cost-explorer-alternatives)';
+      ctx.kind = 'alt_finops';
+      ctx.waText = waAlt;
+      ctx.stickyScrollRatio = 0.18;
+      ctx.stickyLabel = 'Before platform switch—fixed price:';
+      ctx.stickyPrimary = {
+        label: 'Start cost review enquiry',
+        href: '/contact?service=cost-review#lead-form',
+        track: 'service',
+        clickEvent: 'click_service_cost-review',
+        altStickyEnquiry: true,
+      };
+    }
+    return ctx;
   }
   if (commercial.includes(p)) {
     return {
@@ -2752,8 +2786,8 @@ const initStickyConversionBar = () => {
 
   const ctx = dsFinopsContext(p);
   const bar = document.createElement('aside');
-  bar.className = `ds-sticky-cta${ctx && (ctx.kind === 'service' || ctx.kind === 'home' || ctx.kind === 'pricing' || ctx.kind === 'rfq_guide' || ctx.kind === 'landing_zone_guide' || ctx.kind === 'aws_audit_guide' || ctx.kind === 'aws_hub' || ctx.kind === 'azure_hub') ? ' ds-service-sticky' : ''}`;
-  bar.setAttribute('aria-label', ctx && (ctx.kind === 'service' || ctx.kind === 'home' || ctx.kind === 'pricing' || ctx.kind === 'rfq_guide' || ctx.kind === 'landing_zone_guide' || ctx.kind === 'aws_audit_guide' || ctx.kind === 'aws_hub' || ctx.kind === 'azure_hub') ? 'Get started or book a call' : 'Quick booking and WhatsApp contact');
+  bar.className = `ds-sticky-cta${ctx && (ctx.kind === 'service' || ctx.kind === 'home' || ctx.kind === 'pricing' || ctx.kind === 'rfq_guide' || ctx.kind === 'landing_zone_guide' || ctx.kind === 'aws_audit_guide' || ctx.kind === 'aws_hub' || ctx.kind === 'azure_hub' || ctx.kind === 'alt_finops') ? ' ds-service-sticky' : ''}`;
+  bar.setAttribute('aria-label', ctx && (ctx.kind === 'service' || ctx.kind === 'home' || ctx.kind === 'pricing' || ctx.kind === 'rfq_guide' || ctx.kind === 'landing_zone_guide' || ctx.kind === 'aws_audit_guide' || ctx.kind === 'aws_hub' || ctx.kind === 'azure_hub' || ctx.kind === 'alt_finops') ? 'Get started or book a call' : 'Quick booking and WhatsApp contact');
   bar.hidden = true;
   const waIntent = (ctx && ctx.waText) || 'Hi DigiScience, I want to discuss one AI or cloud problem';
   const stickyPrimary = (ctx && ctx.stickyPrimary) || { label: 'Book a 30-minute call', href: DS_BOOK_URL, track: 'booking' };
@@ -2826,6 +2860,14 @@ const initStickyConversionBar = () => {
       }
       if (stickyPrimary.awsAuditGuideEnquiry || p === '/guides/aws-cost-audit-checklist') {
         trackEvent('click_aws_audit_guide_enquiry', {
+          event_label: 'sticky_bar',
+          service: 'cost-review',
+          source: 'sticky_bar',
+          page_path: p,
+        });
+      }
+      if (stickyPrimary.altStickyEnquiry) {
+        trackEvent('click_alt_sticky_enquiry', {
           event_label: 'sticky_bar',
           service: 'cost-review',
           source: 'sticky_bar',
@@ -3750,7 +3792,26 @@ const installInlineFormAbF042 = () => {
     link.setAttribute('href', cfg.anchor);
     link.setAttribute('data-ds-f042-scroll', '1');
   });
+  const stickyPrimary = document.querySelector('.ds-sticky-cta [data-ds-sticky-primary]');
+  if (stickyPrimary && dsAltStickyArmF051() === 'priced') {
+    stickyPrimary.setAttribute('href', cfg.anchor);
+    stickyPrimary.setAttribute('data-ds-f042-scroll', '1');
+  }
 };
+const installAltStickyAbF051 = () => {
+  const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  if (!DS_ALT_STICKY_F051_PATHS.has(path)) return;
+  const arm = dsAltStickyArmF051();
+  const token = `alt_sticky_f051_${arm}`;
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\balt_sticky_f051_(priced|control)\b/.test(v)) {
+      const stripped = v.replace(/\balt_sticky_f051\b/g, '').replace(/\s+/g, ' ').trim();
+      document.documentElement.setAttribute('data-ds-variant', stripped ? `${stripped} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+};
+installAltStickyAbF051();
 installInlineFormAbF042();
 
 // F-050: On /pricing inline arm, route priced CTAs to on-page 3-field form (synced with chooser via F-027).
