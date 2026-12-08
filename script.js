@@ -4037,6 +4037,50 @@ const installChecklistReadinessCtaF053 = () => {
 };
 installChecklistReadinessCtaF053();
 
+// F-054: Inline 3-field readiness enquiry at end of governance checklist vs redirect control (variant inline_checklist_f054_*).
+const DS_INLINE_CHECKLIST_F054_PATH = '/proof-assets/responsible-ai-governance-checklist';
+const DS_INLINE_CHECKLIST_F054_ANCHOR = '#governance-checklist-enquiry-f054';
+const DS_INLINE_CHECKLIST_F054_SESSION = 'dsInlineChecklistArmF054';
+const dsInlineChecklistArmF054 = () => {
+  if (dsTrackingOptedOut()) return 'redirect';
+  try {
+    const cached = window.sessionStorage.getItem(DS_INLINE_CHECKLIST_F054_SESSION);
+    if (cached === 'inline' || cached === 'redirect') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(14, 16), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'inline' : 'redirect';
+  try { window.sessionStorage.setItem(DS_INLINE_CHECKLIST_F054_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+const installInlineFormAbF054 = () => {
+  const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  if (path !== DS_INLINE_CHECKLIST_F054_PATH) return;
+  const arm = dsInlineChecklistArmF054();
+  const token = `inline_checklist_f054_${arm}`;
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\binline_checklist_f054_(inline|redirect)\b/.test(v)) {
+      const stripped = v.replace(/\binline_checklist_f054\b/g, '').replace(/\s+/g, ' ').trim();
+      document.documentElement.setAttribute('data-ds-variant', stripped ? `${stripped} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+  if (arm !== 'inline') return;
+  const panel = document.querySelector('[data-ds-f054-panel]');
+  const form = document.getElementById('governanceChecklistInlineForm');
+  if (panel) panel.hidden = false;
+  if (form && !form.dataset.dsFieldMarksF022) installFieldRequirementMarksF022();
+  document.querySelectorAll('a[data-ds-f054-enquiry="1"]').forEach((link) => {
+    link.setAttribute('href', DS_INLINE_CHECKLIST_F054_ANCHOR);
+    link.setAttribute('data-ds-f054-scroll', '1');
+  });
+  document.querySelectorAll('[data-ds-f031-contact="1"], [data-ds-f053-contact="1"]').forEach((link) => {
+    link.setAttribute('href', DS_INLINE_CHECKLIST_F054_ANCHOR);
+    link.setAttribute('data-ds-f054-scroll', '1');
+  });
+};
+installInlineFormAbF054();
+
 // F-052: Show priced /contact?service= chips inside #home-service-discovery (50% chips arm).
 const installHomeDiscoveryChipsF052 = () => {
   const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
