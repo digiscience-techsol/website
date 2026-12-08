@@ -4370,6 +4370,58 @@ const installChecklistScrollNudgeF067 = () => {
 };
 installChecklistScrollNudgeF067();
 
+// F-056: Sourced disclosure-benchmark one-liner beside scorecard instant score (50% vs control).
+const DS_SCORECARD_BENCHMARK_F056_SESSION = 'dsScorecardBenchmarkArmF056';
+const dsScorecardBenchmarkArmF056 = () => {
+  if (dsTrackingOptedOut()) return 'control';
+  try {
+    const cached = window.sessionStorage.getItem(DS_SCORECARD_BENCHMARK_F056_SESSION);
+    if (cached === 'benchmark' || cached === 'control') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(4, 6), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'benchmark' : 'control';
+  try { window.sessionStorage.setItem(DS_SCORECARD_BENCHMARK_F056_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+const dsScorecardBenchmarkVariantTokenF056 = () => {
+  const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  if (path !== '/ai-governance-readiness-scorecard') return '';
+  return `scorecard_benchmark_f056_${dsScorecardBenchmarkArmF056()}`;
+};
+const installScorecardBenchmarkF056 = () => {
+  const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  if (path !== '/ai-governance-readiness-scorecard') return;
+  const arm = dsScorecardBenchmarkArmF056();
+  const token = `scorecard_benchmark_f056_${arm}`;
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\bscorecard_benchmark_f056_(benchmark|control)\b/.test(v)) {
+      const stripped = v.replace(/\bscorecard_benchmark_f056\b/g, '').replace(/\s+/g, ' ').trim();
+      document.documentElement.setAttribute('data-ds-variant', stripped ? `${stripped} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+  if (arm !== 'benchmark') return;
+  const scForm = document.getElementById('scForm');
+  const scResult = document.getElementById('scResult');
+  if (!scForm || !scResult) return;
+  const injectBenchmarkLine = () => {
+    if (scResult.hidden || document.getElementById('scBenchmarkF056')) return;
+    const scoreEl = document.querySelector('#scResult .sc-score');
+    if (!scoreEl) return;
+    const peer = document.createElement('p');
+    peer.id = 'scBenchmarkF056';
+    peer.className = 'sc-benchmark-f056';
+    peer.innerHTML = `<strong>Peer context (public disclosures, not this rubric):</strong> In our <a href="${DS_BENCHMARK_URL}" data-track="click_proof_asset">30-firm AI governance disclosure benchmark</a> (baseline 6&nbsp;Dec&nbsp;2026), readable filings from Indian NBFCs, fintechs and insurers averaged <strong>4.2/10</strong> on a related ten-criterion rubric (<a href="${DS_BENCHMARK_CSV}" data-track="click_proof_asset">scores.csv</a>). Your score above is from this 12-question self-check — compare themes, not points one-to-one.`;
+    scoreEl.insertAdjacentElement('afterend', peer);
+    dsWireProofBlockLinks(peer);
+  };
+  scForm.addEventListener('submit', () => {
+    window.requestAnimationFrame(() => window.requestAnimationFrame(injectBenchmarkLine));
+  });
+};
+installScorecardBenchmarkF056();
+
 // F-052: Show priced /contact?service= chips inside #home-service-discovery (50% chips arm).
 const installHomeDiscoveryChipsF052 = () => {
   const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
