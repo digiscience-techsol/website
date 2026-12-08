@@ -131,3 +131,11 @@
 .home-enquiry-chip{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;font-size:.88rem;font-weight:650;color:var(--text);text-decoration:none;border:1px solid rgba(94,168,255,.45);background:rgba(11,22,39,.65);transition:border-color .15s,background .15s}
 .home-enquiry-chip:hover{border-color:var(--primary-2);background:rgba(20,36,58,.85)}
 .home-enquiry-chip .price-val{font-weight:600;font-size:.82rem;color:var(--muted)}
+.contact-service-chip-f055{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px}
+.contact-service-chip-inner{display:flex;flex-direction:column;gap:4px;flex:1 1 220px}
+.contact-service-chip-kicker{font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.contact-service-chip-title{font-size:1.05rem;color:#dffdf6}
+.contact-service-chip-price{font-size:.95rem;font-weight:700;color:var(--primary-2)}
+.contact-service-chip-time{font-size:.85rem;font-weight:500;color:var(--muted)}
+.contact-service-chip-change{font-size:.88rem;font-weight:650;color:var(--primary-2);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.contact-service-chip-change:hover{color:#fff}

@@ -385,9 +385,10 @@ const serviceOptions = {
   "retail-ai": "Retail Ai"
 };
 
+const DS_PAID_CONTACT_SERVICE_KEYS = ['cost-review', 'ai-readiness-report', 'ai-workflow-pilot'];
 if (serviceSelect && serviceOptions[serviceQueryKey]) {
   serviceSelect.value = serviceOptions[serviceQueryKey];
-  if (formSelectionNote) {
+  if (formSelectionNote && !DS_PAID_CONTACT_SERVICE_KEYS.includes(serviceQueryKey)) {
     formSelectionNote.hidden = false;
     formSelectionNote.textContent = `You are enquiring about the ${serviceOptions[serviceQueryKey]}.`;
   }
@@ -3653,6 +3654,87 @@ const installServicePromptF025 = () => {
   dsSetLabelTextBeforeFieldF025(label, anchor, cfg.label);
 };
 installServicePromptF025();
+
+// F-055: Visible service confirmation chip + focus matched need field on /contact?service= (variant contact_service_chip_f055_*).
+const DS_SERVICE_CHIP_META_F055 = {
+  'cost-review': {
+    label: 'Cloud & AI Cost Review',
+    inr: '₹24,999',
+    usd: '$499',
+    days: '5 working days'
+  },
+  'ai-readiness-report': {
+    label: 'AI Readiness Report',
+    inr: '₹29,999',
+    usd: '$799',
+    days: '7 working days'
+  },
+  'ai-workflow-pilot': {
+    label: 'AI Workflow Pilot',
+    inr: '₹74,999',
+    usd: '$1,800',
+    days: '3 to 4 weeks'
+  }
+};
+const DS_CONTACT_SERVICE_CHIP_F055_SESSION = 'dsContactServiceChipArmF055';
+const dsContactServiceChipArmF055 = () => {
+  if (dsTrackingOptedOut()) return 'control';
+  try {
+    const cached = window.sessionStorage.getItem(DS_CONTACT_SERVICE_CHIP_F055_SESSION);
+    if (cached === 'chip' || cached === 'control') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(6, 8), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'chip' : 'control';
+  try { window.sessionStorage.setItem(DS_CONTACT_SERVICE_CHIP_F055_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+const dsContactServiceChipVariantTokenF055 = () => {
+  const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  if (path !== '/contact' || !DS_PAID_CONTACT_SERVICE_KEYS.includes(serviceQueryKey)) return '';
+  return `contact_service_chip_f055_${dsContactServiceChipArmF055()}`;
+};
+const installContactServiceChipF055 = () => {
+  const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  if (path !== '/contact' || !DS_PAID_CONTACT_SERVICE_KEYS.includes(serviceQueryKey)) return;
+  const arm = dsContactServiceChipArmF055();
+  const token = `contact_service_chip_f055_${arm}`;
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!new RegExp(`\\b${token}\\b`).test(v)) {
+      document.documentElement.setAttribute('data-ds-variant', v ? `${v} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+  const meta = DS_SERVICE_CHIP_META_F055[serviceQueryKey];
+  const form = document.getElementById('contactForm');
+  const note = formSelectionNote;
+  if (!meta || !note) return;
+  note.hidden = false;
+  if (arm === 'control') {
+    note.className = 'form-selection-note';
+    note.textContent = `You are enquiring about the ${meta.label}. Prices on /pricing.`;
+    return;
+  }
+  note.className = 'form-selection-note contact-service-chip-f055';
+  note.setAttribute('role', 'status');
+  note.innerHTML = `<span class="contact-service-chip-inner">
+<span class="contact-service-chip-kicker">Your enquiry is matched to</span>
+<strong class="contact-service-chip-title">${meta.label}</strong>
+<span class="contact-service-chip-price price-val" data-ds-inr="${meta.inr}" data-ds-usd="${meta.usd}">${meta.inr} / ${meta.usd}</span>
+<span class="contact-service-chip-time">${meta.days} · fixed price (invoice currency per company country)</span>
+</span>
+<a class="contact-service-chip-change" href="/pricing">Choose a different service</a>`;
+  const need = form && form.querySelector('input[name="businessProblem"]');
+  if (need && document.location.hash === '#lead-form') {
+    window.requestAnimationFrame(() => {
+      try {
+        need.focus({ preventScroll: true });
+        need.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      } catch { /* ignore */ }
+    });
+  }
+};
+installContactServiceChipF055();
 
 // F-024: Inline 3-field enquiry on /cloud-ai-cost-review vs redirect-only control (variant inline_form_f024_*).
 const DS_INLINE_FORM_F024_SESSION = 'dsInlineFormArmF024';
