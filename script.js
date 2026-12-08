@@ -425,6 +425,7 @@ const DS_FUNNEL_MAP = {
   click_azure_hub_enquiry: 'click_azure_hub_enquiry',
   click_aws_hub_enquiry: 'click_aws_hub_enquiry',
   click_aws_audit_guide_enquiry: 'click_aws_audit_guide_enquiry',
+  click_waste_estimator_enquiry: 'click_waste_estimator_enquiry',
   chat_service_handoff_click: 'chat_service_handoff_click',
   scroll_nudge_open: 'prompt_shown', email_capture_open: 'prompt_shown',
   scroll_nudge_dismiss: 'prompt_dismiss', email_capture_dismiss: 'prompt_dismiss',
@@ -612,7 +613,7 @@ dsNoteIntentPage();
 
 const trackEvent = (eventName, params = {}) => {
   if (!eventName) return;
-  if (eventName === 'click_whatsapp' || eventName === 'click_booking' || eventName === 'click_rfq_guide_enquiry' || eventName === 'click_landing_zone_enquiry' || eventName === 'click_azure_hub_enquiry' || eventName === 'click_aws_hub_enquiry' || eventName === 'click_aws_audit_guide_enquiry' || eventName === 'chat_service_handoff_click' || eventName.startsWith('click_service_')) {
+  if (eventName === 'click_whatsapp' || eventName === 'click_booking' || eventName === 'click_rfq_guide_enquiry' || eventName === 'click_landing_zone_enquiry' || eventName === 'click_azure_hub_enquiry' || eventName === 'click_aws_hub_enquiry' || eventName === 'click_aws_audit_guide_enquiry' || eventName === 'click_waste_estimator_enquiry' || eventName === 'chat_service_handoff_click' || eventName.startsWith('click_service_')) {
     const now = Date.now();
     if (dsSigSeen[eventName] && now - dsSigSeen[eventName] < DS_CLICK_DEDUPE_MS) return;
     dsSigSeen[eventName] = now;

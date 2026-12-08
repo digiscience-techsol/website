@@ -17,7 +17,8 @@ check('page links to Cloud & AI Cost Review', /href="\/cloud-ai-cost-review"/.te
 check('estimator copy in hero', /cost.waste|waste estimat/i.test(html));
 check('JS computes waste range', /estimateWaste|wasteLow|wasteHigh/.test(js));
 check('JS shows ranked levers', /cwt-levers|leverRows|top levers/i.test(js));
-check('JS primary cost-review CTA', /\/cloud-ai-cost-review/.test(js) && /cwt-cost-review|cost-review/.test(js));
+check('JS enquiry CTA to contact cost-review', /\/contact\?service=cost-review#lead-form/.test(js) && /cwt-enquiry-contact/.test(js));
+check('JS service scope link retained', /cwt-cost-review-link/.test(js) && /\/cloud-ai-cost-review/.test(js));
 check('JS tracks completion', /cloud_waste_triage_complete/.test(js));
 check('JS tracks cost-review click', /click_service_cost-review/.test(js));
 check('no estimate API fetch', !/fetch\([^)]*estimate/i.test(js));

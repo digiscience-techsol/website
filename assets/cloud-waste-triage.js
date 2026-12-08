@@ -298,11 +298,11 @@
         }" inputmode="decimal" />
         <div class="cwt-waste-body"></div>
       </div>
-      <div class="cwt-next-service">
-        <h4>Validate on your billing export</h4>
-        <p>Our <a href="${cfg.costReview}" class="cwt-cost-review-link">Cloud &amp; AI Cost Review</a> (INR 24,999 / USD 499, five working days) turns exports into ranked waste patterns — AI-assisted, accountable owner Rajiv DG. Refund terms apply on eligible reviews.</p>
-        <a class="button button-primary cwt-cost-review" href="${cfg.costReview}">Cloud &amp; AI Cost Review — fixed price</a>
-        <p class="cwt-note"><a href="/proof-assets/sample-cloud-ai-cost-review">Sample report (synthetic)</a> shows the deliverable format.</p>
+      <div class="cwt-next-service" id="cwt-export-enquiry">
+        <h4>Validate on your billing export (optional next step)</h4>
+        <p>Billing export only — no production credentials. <strong>Cloud &amp; AI Cost Review</strong> (INR 24,999 / USD 499, five working days) ranks waste patterns on your data; AI-assisted, accountable owner Rajiv DG. Refund terms on eligible reviews. You can keep using this estimator without enquiring.</p>
+        <a class="button button-primary cwt-enquiry-contact" href="/contact?service=cost-review#lead-form">Start Cost Review enquiry</a>
+        <p class="cwt-note"><a href="${cfg.costReview}" class="cwt-cost-review-link">Full service scope</a> · <a href="/proof-assets/sample-cloud-ai-cost-review">Sample report (synthetic)</a></p>
       </div>
       <p class="cwt-note">This tool is a decision aid, not a savings guarantee. No cloud credentials required for the estimate.</p>
       <div class="cwt-gate" id="cwt-gate">
@@ -347,9 +347,13 @@
       renderWasteBlock(result, summary);
     });
 
-    const costReview = summary.querySelector(".cwt-cost-review");
-    costReview.addEventListener("click", () => {
-      track("click_service_cost-review", { form_name: "cloud_waste_triage", source: "estimator_result" });
+    const enquiryContact = summary.querySelector(".cwt-enquiry-contact");
+    enquiryContact.addEventListener("click", () => {
+      track("click_waste_estimator_enquiry", {
+        form_name: "cloud_waste_triage",
+        source: "estimator_result",
+        service: "cost-review",
+      });
     });
     const costReviewLink = summary.querySelector(".cwt-cost-review-link");
     costReviewLink.addEventListener("click", () => {
