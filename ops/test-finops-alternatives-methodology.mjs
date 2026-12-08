@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const pages = [
-  { file: 'cloudability-alternatives.html', listId: 'finops-alternatives-compared', minItems: 6, datePrefix: '2026-12-07' },
+  { file: 'cloudability-alternatives.html', listId: 'finops-alternatives-compared', minItems: 6, datePrefix: '2026-12-08' },
   { file: 'aws-cost-explorer-alternatives.html', listId: 'finops-alternatives-compared', minItems: 4, datePrefix: '2026-12-08' },
 ];
 
