@@ -433,6 +433,7 @@ const DS_FUNNEL_MAP = {
   click_free_resource_enquiry: 'click_free_resource_enquiry',
   chat_service_handoff_click: 'chat_service_handoff_click',
   chat_service_link_click: 'chat_service_link_click',
+  click_scorecard_band_service: 'click_scorecard_band_service',
   scroll_nudge_open: 'prompt_shown', email_capture_open: 'prompt_shown',
   scroll_nudge_dismiss: 'prompt_dismiss', email_capture_dismiss: 'prompt_dismiss',
   scroll_nudge_click: 'prompt_accept', email_capture_tool_click: 'prompt_accept',
@@ -619,7 +620,7 @@ dsNoteIntentPage();
 
 const trackEvent = (eventName, params = {}) => {
   if (!eventName) return;
-  if (eventName === 'click_whatsapp' || eventName === 'click_booking' || eventName === 'click_rfq_guide_enquiry' || eventName === 'click_landing_zone_enquiry' || eventName === 'click_azure_hub_enquiry' || eventName === 'click_aws_hub_enquiry' || eventName === 'click_aws_audit_guide_enquiry' || eventName === 'click_alt_sticky_enquiry' || eventName === 'click_waste_estimator_enquiry' || eventName === 'click_home_service_enquiry' || eventName === 'click_checklist_readiness_enquiry' || eventName === 'click_free_resource_enquiry' || eventName === 'chat_service_handoff_click' || eventName === 'chat_service_link_click' || eventName.startsWith('click_service_')) {
+  if (eventName === 'click_whatsapp' || eventName === 'click_booking' || eventName === 'click_rfq_guide_enquiry' || eventName === 'click_landing_zone_enquiry' || eventName === 'click_azure_hub_enquiry' || eventName === 'click_aws_hub_enquiry' || eventName === 'click_aws_audit_guide_enquiry' || eventName === 'click_alt_sticky_enquiry' || eventName === 'click_waste_estimator_enquiry' || eventName === 'click_home_service_enquiry' || eventName === 'click_checklist_readiness_enquiry' || eventName === 'click_free_resource_enquiry' || eventName === 'chat_service_handoff_click' || eventName === 'chat_service_link_click' || eventName === 'click_scorecard_band_service' || eventName.startsWith('click_service_')) {
     const now = Date.now();
     if (dsSigSeen[eventName] && now - dsSigSeen[eventName] < DS_CLICK_DEDUPE_MS) return;
     dsSigSeen[eventName] = now;
@@ -4616,6 +4617,100 @@ const installScorecardBenchmarkF056 = () => {
   });
 };
 installScorecardBenchmarkF056();
+
+// F-057: Band-matched primary priced enquiry CTA on scorecard result (50% routed vs control).
+const DS_SCORECARD_BAND_CTA_F057_SESSION = 'dsScorecardBandCtaArmF057';
+const DS_SCORECARD_BAND_LABELS_F057 = [
+  [4, 'Early'],
+  [8, 'Partial'],
+  [11, 'Mostly in place'],
+  [12, 'All in place on paper'],
+];
+const dsScorecardBandCtaArmF057 = () => {
+  if (dsTrackingOptedOut()) return 'control';
+  try {
+    const cached = window.sessionStorage.getItem(DS_SCORECARD_BAND_CTA_F057_SESSION);
+    if (cached === 'routed' || cached === 'control') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(8, 10), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'routed' : 'control';
+  try { window.sessionStorage.setItem(DS_SCORECARD_BAND_CTA_F057_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+const dsScorecardBandLabelF057 = (score) => {
+  const row = DS_SCORECARD_BAND_LABELS_F057.find((x) => score <= x[0]);
+  return row ? row[1] : 'Early';
+};
+const dsScorecardBandServiceKeyF057 = (score) => {
+  if (score <= 8) return 'ai-readiness-report';
+  if (score === 11) return 'cost-review';
+  return 'ai-workflow-pilot';
+};
+const dsScorecardBandCtaCopyF057 = (serviceKey) => {
+  if (serviceKey === 'ai-readiness-report') {
+    return { label: 'Start AI Readiness Report enquiry', clickEvent: 'click_service_ai-readiness-report' };
+  }
+  if (serviceKey === 'ai-workflow-pilot') {
+    return { label: 'Scope AI Workflow Pilot enquiry', clickEvent: 'click_service_ai-workflow-pilot' };
+  }
+  return { label: 'Start Cloud & AI Cost Review enquiry', clickEvent: 'click_service_cost-review' };
+};
+const installScorecardBandCtaF057 = () => {
+  const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  if (path !== '/ai-governance-readiness-scorecard') return;
+  const arm = dsScorecardBandCtaArmF057();
+  const token = `scorecard_band_cta_f057_${arm}`;
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\bscorecard_band_cta_f057_(routed|control)\b/.test(v)) {
+      const stripped = v.replace(/\bscorecard_band_cta_f057\b/g, '').replace(/\s+/g, ' ').trim();
+      document.documentElement.setAttribute('data-ds-variant', stripped ? `${stripped} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+  if (arm !== 'routed') return;
+  const scForm = document.getElementById('scForm');
+  const scBook = document.getElementById('scBook');
+  if (!scForm || !scBook) return;
+  const applyBandPrimary = (score) => {
+    const serviceKey = dsScorecardBandServiceKeyF057(score);
+    const band = dsScorecardBandLabelF057(score);
+    const copy = dsScorecardBandCtaCopyF057(serviceKey);
+    const href = `/contact?service=${serviceKey}#lead-form`;
+    scBook.href = href;
+    scBook.textContent = copy.label;
+    scBook.classList.remove('btn-secondary');
+    scBook.classList.add('btn-primary');
+    scBook.removeAttribute('data-track');
+    scBook.dataset.dsF057Service = serviceKey;
+    scBook.dataset.dsF057Band = band;
+    if (scBook.dataset.dsF057Wired) return;
+    scBook.dataset.dsF057Wired = '1';
+    scBook.addEventListener('click', () => {
+      trackEvent('click_scorecard_band_service', {
+        band,
+        service: serviceKey,
+        score,
+        variant: token,
+        page_path: path,
+      });
+      trackEvent(copy.clickEvent, {
+        service: serviceKey,
+        source: 'scorecard_band_cta_f057',
+        band,
+        score,
+      });
+    });
+  };
+  scForm.addEventListener('submit', () => {
+    window.requestAnimationFrame(() => {
+      const num = document.getElementById('scNum');
+      const score = num ? parseInt(String(num.textContent || '0'), 10) : 0;
+      if (Number.isFinite(score)) applyBandPrimary(score);
+    });
+  });
+};
+installScorecardBandCtaF057();
 
 // F-052: Show priced /contact?service= chips inside #home-service-discovery (50% chips arm).
 const installHomeDiscoveryChipsF052 = () => {
