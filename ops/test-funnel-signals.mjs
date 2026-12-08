@@ -135,6 +135,9 @@ check('F-044 rfq_guide kind in ds-service-sticky', /ctx\.kind === 'rfq_guide'/.t
 check('F-045 landing_zone_f045 variant', /landing_zone_f045/.test(read('guides/azure-aws-ai-landing-zone-readiness/index.html')));
 check('F-045 click_landing_zone_enquiry whitelisted', SIGNAL_EVENTS.has('click_landing_zone_enquiry'));
 check('F-045 landing_zone_guide kind in ds-service-sticky', /ctx\.kind === 'landing_zone_guide'/.test(script));
+check('F-048 aws_audit_guide_f048 variant', /aws_audit_guide_f048/.test(read('guides/aws-cost-audit-checklist/index.html')));
+check('F-048 click_aws_audit_guide_enquiry whitelisted', SIGNAL_EVENTS.has('click_aws_audit_guide_enquiry'));
+check('F-048 aws_audit_guide kind in ds-service-sticky', /ctx\.kind === 'aws_audit_guide'/.test(script));
 check('F-043 aws_hub_f043 variant', /aws_hub_f043/.test(read('aws-cost-optimization.html')));
 check('F-043 click_aws_hub_enquiry whitelisted', SIGNAL_EVENTS.has('click_aws_hub_enquiry'));
 check('F-043 aws_hub kind in ds-service-sticky', /ctx\.kind === 'aws_hub'/.test(script));
