@@ -22,4 +22,10 @@ test('RFQ triage guide has priced-services module and crawlable links to three s
   assert.match(section, /24,999|24999/);
   assert.match(section, /29,999|29999/);
   assert.match(section, /74,999|74999/);
+  assert.match(html, /href="\/guides\/aws-cost-audit-checklist\/"/);
+  const checklistLinks = html.match(/href="\/guides\/aws-cost-audit-checklist\/"/g) || [];
+  assert.ok(
+    checklistLinks.length >= 2,
+    'expected multiple crawlable links to aws-cost-audit-checklist from RFQ triage guide',
+  );
 });
