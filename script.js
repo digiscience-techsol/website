@@ -950,6 +950,22 @@ const dsHomeDiscoveryArmF052 = () => {
   return arm;
 };
 
+// F-029: Outcome-first sticky copy on RBI + DPDP vs F-003 feature labels (variant outcome_cta_f029_*).
+const DS_OUTCOME_CTA_F029_PATHS = new Set(['/rbi-free-ai-implementation-checklist', '/dpdp-rules-ai-compliance-nbfc']);
+const DS_OUTCOME_CTA_F029_SESSION = 'dsOutcomeCtaArmF029';
+const dsOutcomeCtaArmF029 = () => {
+  if (dsTrackingOptedOut()) return 'control';
+  try {
+    const cached = window.sessionStorage.getItem(DS_OUTCOME_CTA_F029_SESSION);
+    if (cached === 'outcome' || cached === 'control') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(12, 14), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'outcome' : 'control';
+  try { window.sessionStorage.setItem(DS_OUTCOME_CTA_F029_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+
 const dsFinopsContext = (rawPath) => {
   const p = String(rawPath || window.location.pathname || '/').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
   const compare = [
@@ -1092,7 +1108,7 @@ const dsFinopsContext = (rawPath) => {
   if (p === '/rbi-free-ai-implementation-checklist') {
     const where = 'RBI FREE-AI checklist page';
     const waText = `Hi DigiScience, I read your ${where} and have a question about an RBI FREE-AI or DPDP readiness assessment. (ref: ${p})`;
-    return {
+    const ctx = {
       kind: 'governance', path: p, waText,
       stickyLabel: 'Finished the RBI checklist?',
       stickyPrimary: { label: 'Free 12-question scorecard', href: DS_SCORECARD_URL, track: 'scorecard' },
@@ -1117,11 +1133,16 @@ const dsFinopsContext = (rawPath) => {
         interest: 'AI governance checklist (RBI page exit capture)'
       }
     };
+    if (dsOutcomeCtaArmF029() === 'outcome') {
+      ctx.stickyLabel = 'Free · 3 min · no email to start';
+      ctx.stickyPrimary = { label: 'See my RBI gap list', href: DS_SCORECARD_URL, track: 'scorecard' };
+    }
+    return ctx;
   }
   if (p === '/dpdp-rules-ai-compliance-nbfc') {
     const where = 'DPDP and AI compliance page';
     const waText = `Hi DigiScience, I read your ${where} and have a question about DPDP and AI compliance. (ref: ${p})`;
-    return {
+    const ctx = {
       kind: 'governance', path: p, waText,
       stickyLabel: 'Want to see a scoped assessment output?',
       stickyPrimary: { label: 'Sample assessment (synthetic)', href: DS_SAMPLE_URL, track: 'sample' },
@@ -1146,6 +1167,11 @@ const dsFinopsContext = (rawPath) => {
         interest: 'DPDP sample assessment (exit capture)'
       }
     };
+    if (dsOutcomeCtaArmF029() === 'outcome') {
+      ctx.stickyLabel = 'Illustrative · no login';
+      ctx.stickyPrimary = { label: 'Preview a 7-day assessment', href: DS_SAMPLE_URL, track: 'sample' };
+    }
+    return ctx;
   }
   // F-016: fixed-price service pages — form-first sticky, page-specific WhatsApp draft.
   const serviceOfferPages = {
@@ -3829,6 +3855,23 @@ const installAltStickyAbF051 = () => {
   } catch { /* ignore */ }
 };
 installAltStickyAbF051();
+
+// F-029: Stamp outcome_cta_f029_* on RBI + DPDP HTML variant for GA4 segmentation.
+const installOutcomeCtaAbF029 = () => {
+  const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  if (!DS_OUTCOME_CTA_F029_PATHS.has(path)) return;
+  const arm = dsOutcomeCtaArmF029();
+  const token = `outcome_cta_f029_${arm}`;
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\boutcome_cta_f029_(outcome|control)\b/.test(v)) {
+      const stripped = v.replace(/\boutcome_cta_f029\b/g, '').replace(/\s+/g, ' ').trim();
+      document.documentElement.setAttribute('data-ds-variant', stripped ? `${stripped} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+};
+installOutcomeCtaAbF029();
+
 installInlineFormAbF042();
 
 // F-050: On /pricing inline arm, route priced CTAs to on-page 3-field form (synced with chooser via F-027).
