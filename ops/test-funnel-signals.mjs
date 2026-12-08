@@ -129,6 +129,9 @@ for (const f of ['contact.html', 'pricing.html', 'solution-assessment.html', 'de
 check('F-037 home uses ds-service-sticky class', /ctx\.kind === 'home'/.test(script));
 check('F-038 pricing_sticky_f038 variant', /pricing_sticky_f038/.test(read('pricing.html')));
 check('F-038 click_pricing_enquiry whitelisted', SIGNAL_EVENTS.has('click_pricing_enquiry'));
+check('F-044 rfq_guide_f044 variant', /rfq_guide_f044/.test(read('guides/enquiry-process-flowchart-and-rfq-triage/index.html')));
+check('F-044 click_rfq_guide_enquiry whitelisted', SIGNAL_EVENTS.has('click_rfq_guide_enquiry'));
+check('F-044 rfq_guide kind in ds-service-sticky', /ctx\.kind === 'rfq_guide'/.test(script));
 check('F-038 pricing kind in ds-service-sticky', /ctx\.kind === 'pricing'/.test(script));
 check('F-004 scorecard variant instant_result_f004', /data-ds-variant="instant_result_f004/.test(sc));
 check('F-004 optional report in details', /id="scReportOpt"/.test(sc) && /<details[\s\S]*id="scLead"/.test(sc));

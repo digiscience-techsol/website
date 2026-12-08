@@ -420,6 +420,7 @@ const DS_FUNNEL_MAP = {
   'click_chooser_nav_ai-readiness-report': 'click_chooser_nav_ai-readiness-report',
   'click_chooser_nav_ai-workflow-pilot': 'click_chooser_nav_ai-workflow-pilot',
   click_pricing_enquiry: 'click_pricing_enquiry',
+  click_rfq_guide_enquiry: 'click_rfq_guide_enquiry',
   scroll_nudge_open: 'prompt_shown', email_capture_open: 'prompt_shown',
   scroll_nudge_dismiss: 'prompt_dismiss', email_capture_dismiss: 'prompt_dismiss',
   scroll_nudge_click: 'prompt_accept', email_capture_tool_click: 'prompt_accept',
@@ -606,7 +607,7 @@ dsNoteIntentPage();
 
 const trackEvent = (eventName, params = {}) => {
   if (!eventName) return;
-  if (eventName === 'click_whatsapp' || eventName === 'click_booking' || eventName.startsWith('click_service_')) {
+  if (eventName === 'click_whatsapp' || eventName === 'click_booking' || eventName === 'click_rfq_guide_enquiry' || eventName.startsWith('click_service_')) {
     const now = Date.now();
     if (dsSigSeen[eventName] && now - dsSigSeen[eventName] < DS_CLICK_DEDUPE_MS) return;
     dsSigSeen[eventName] = now;
@@ -1111,6 +1112,24 @@ const dsFinopsContext = (rawPath) => {
         extra: { label: 'Book a 30-minute call', href: DS_BOOK_URL },
         interest: 'Pricing engagement model (exit capture)'
       }
+    };
+  }
+  // F-044: RFQ triage guide — priced workflow-pilot enquiry sticky (variant rfq_guide_f044 on guide index).
+  if (p === '/guides/enquiry-process-flowchart-and-rfq-triage') {
+    const waText = 'Hi DigiScience, I read your RFQ triage guide and want to scope a bounded workflow pilot. (ref: /guides/enquiry-process-flowchart-and-rfq-triage)';
+    return {
+      kind: 'rfq_guide', path: p, waText,
+      stickyScrollRatio: 0.18,
+      stickyLabel: 'Fixed-price workflow pilot:',
+      stickyPrimary: {
+        label: 'Scope enquiry pilot',
+        href: '/contact?service=ai-workflow-pilot#lead-form',
+        track: 'service',
+        clickEvent: 'click_service_ai-workflow-pilot',
+        rfqGuideEnquiry: true,
+      },
+      stickyExtra: { label: 'Cost review', href: '/contact?service=cost-review#lead-form', track: 'service' },
+      nudge: null,
     };
   }
   // F-037: homepage direct traffic — priced cost-review sticky matches hero (variant home_sticky_f037 on index.html).
@@ -2280,9 +2299,19 @@ document.querySelectorAll('a[href^="tel:"]:not([data-track])').forEach((link) =>
 });
 
 document.querySelectorAll('[data-track]').forEach((element) => {
-  element.addEventListener('click', () => trackEvent(element.getAttribute('data-track'), {
-    event_label: element.textContent.trim() || element.getAttribute('href') || 'tracked click'
-  }));
+  element.addEventListener('click', () => {
+    trackEvent(element.getAttribute('data-track'), {
+      event_label: element.textContent.trim() || element.getAttribute('href') || 'tracked click'
+    });
+    if (element.getAttribute('data-ds-rfq-enquiry') === '1') {
+      trackEvent('click_rfq_guide_enquiry', {
+        event_label: 'in_body',
+        service: 'ai-workflow-pilot',
+        source: 'in_body',
+        page_path: window.location.pathname,
+      });
+    }
+  });
 });
 
 document.querySelectorAll('a[href*="ai-readiness"]:not([data-track])').forEach((link) => {
@@ -2498,8 +2527,8 @@ const initStickyConversionBar = () => {
 
   const ctx = dsFinopsContext(p);
   const bar = document.createElement('aside');
-  bar.className = `ds-sticky-cta${ctx && (ctx.kind === 'service' || ctx.kind === 'home' || ctx.kind === 'pricing') ? ' ds-service-sticky' : ''}`;
-  bar.setAttribute('aria-label', ctx && (ctx.kind === 'service' || ctx.kind === 'home' || ctx.kind === 'pricing') ? 'Get started or book a call' : 'Quick booking and WhatsApp contact');
+  bar.className = `ds-sticky-cta${ctx && (ctx.kind === 'service' || ctx.kind === 'home' || ctx.kind === 'pricing' || ctx.kind === 'rfq_guide') ? ' ds-service-sticky' : ''}`;
+  bar.setAttribute('aria-label', ctx && (ctx.kind === 'service' || ctx.kind === 'home' || ctx.kind === 'pricing' || ctx.kind === 'rfq_guide') ? 'Get started or book a call' : 'Quick booking and WhatsApp contact');
   bar.hidden = true;
   const waIntent = (ctx && ctx.waText) || 'Hi DigiScience, I want to discuss one AI or cloud problem';
   const stickyPrimary = (ctx && ctx.stickyPrimary) || { label: 'Book a 30-minute call', href: DS_BOOK_URL, track: 'booking' };
@@ -2535,6 +2564,14 @@ const initStickyConversionBar = () => {
         trackEvent('click_pricing_enquiry', {
           event_label: 'sticky_bar',
           service: DS_CHOOSER_TO_SERVICE_F027[ck] || 'cost-review',
+          page_path: p,
+        });
+      }
+      if (stickyPrimary.rfqGuideEnquiry || p === '/guides/enquiry-process-flowchart-and-rfq-triage') {
+        trackEvent('click_rfq_guide_enquiry', {
+          event_label: 'sticky_bar',
+          service: 'ai-workflow-pilot',
+          source: 'sticky_bar',
           page_path: p,
         });
       }
