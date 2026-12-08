@@ -4244,6 +4244,132 @@ const installInlineFormAbF054 = () => {
 };
 installInlineFormAbF054();
 
+// F-067: Single-line dismissible scroll nudge (50%) → F-054 enquiry anchor on governance checklist.
+const DS_CHECKLIST_NUDGE_F067_SESSION = 'dsChecklistScrollNudgeF067Arm';
+const DS_CHECKLIST_NUDGE_F067_UNTIL = 'dsChecklistScrollNudgeF067Until';
+const DS_CHECKLIST_NUDGE_F067_SHOWN = 'dsChecklistScrollNudgeF067Shown';
+const dsChecklistScrollNudgeArmF067 = () => {
+  if (dsTrackingOptedOut()) return 'control';
+  try {
+    const cached = window.sessionStorage.getItem(DS_CHECKLIST_NUDGE_F067_SESSION);
+    if (cached === 'show' || cached === 'control') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(12, 14), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'show' : 'control';
+  try { window.sessionStorage.setItem(DS_CHECKLIST_NUDGE_F067_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+const installChecklistScrollNudgeF067 = () => {
+  const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  if (path !== DS_INLINE_CHECKLIST_F054_PATH) return;
+  const arm = dsChecklistScrollNudgeArmF067();
+  const token = `checklist_scroll_nudge_f067_${arm}`;
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\bchecklist_scroll_nudge_f067_(show|control)\b/.test(v)) {
+      const stripped = v.replace(/\bchecklist_scroll_nudge_f067\b/g, '').replace(/\s+/g, ' ').trim();
+      document.documentElement.setAttribute('data-ds-variant', stripped ? `${stripped} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+  if (arm !== 'show') return;
+  if (document.querySelector('.ds-checklist-line-nudge-f067')) return;
+
+  const suppressed = () => {
+    try {
+      if (dsPromptSnoozed()) return true;
+      if (dsPromptDoneThisSession()) return true;
+      const until = Number(window.localStorage.getItem(DS_CHECKLIST_NUDGE_F067_UNTIL) || '0');
+      if (until && Date.now() < until) return true;
+      if (window.sessionStorage.getItem(DS_CHECKLIST_NUDGE_F067_SHOWN) === '1') return true;
+    } catch { /* ignore */ }
+    return false;
+  };
+  if (suppressed()) return;
+
+  if (!document.getElementById('ds-checklist-nudge-f067-style')) {
+    const st = document.createElement('style');
+    st.id = 'ds-checklist-nudge-f067-style';
+    st.textContent = `
+      .ds-checklist-line-nudge-f067{position:fixed;left:16px;right:16px;bottom:14px;z-index:86;max-width:720px;margin:0 auto;padding:10px 40px 10px 14px;border-radius:12px;background:rgba(8,17,32,.96);border:1px solid rgba(120,190,255,.28);box-shadow:0 12px 32px rgba(0,0,0,.45);color:var(--text,#eaf2ff);font-size:.86rem;line-height:1.45;transform:translateY(12px);opacity:0;transition:opacity .22s ease,transform .22s ease}
+      .ds-checklist-line-nudge-f067[hidden]{display:none!important}
+      .ds-checklist-line-nudge-f067.is-open{opacity:1;transform:none}
+      .ds-checklist-line-nudge-f067 a{color:var(--primary-2,#7fd6ff);font-weight:750;text-underline-offset:2px}
+      .ds-checklist-line-nudge-close{position:absolute;top:6px;right:8px;background:none;border:0;color:inherit;font-size:1.25rem;line-height:1;cursor:pointer;opacity:.75;padding:4px}
+      body.ds-form-field-focus .ds-checklist-line-nudge-f067{display:none!important}
+      @media (max-width:720px){.ds-checklist-line-nudge-f067{bottom:78px;font-size:.82rem}}
+    `;
+    document.head.appendChild(st);
+  }
+
+  const inlineArm = dsInlineChecklistArmF054();
+  const href = inlineArm === 'inline' ? DS_INLINE_CHECKLIST_F054_ANCHOR : '/contact?service=readiness#lead-form';
+  const ctaText = inlineArm === 'inline'
+    ? 'Open the 3-field readiness enquiry on this page'
+    : 'Continue the readiness enquiry on contact';
+
+  const el = document.createElement('aside');
+  el.className = 'ds-checklist-line-nudge-f067';
+  el.hidden = true;
+  el.setAttribute('role', 'complementary');
+  el.setAttribute('aria-label', 'Optional enquiry reminder');
+  el.innerHTML = `
+    <p class="ds-checklist-line-nudge-text">Halfway through the checklist? <a href="${href}" data-ds-f067-cta="1">${ctaText}</a> when you want a scoped AI Readiness Report path—content stays ungated.</p>
+    <button type="button" class="ds-checklist-line-nudge-close" aria-label="Dismiss">×</button>
+  `;
+  document.body.appendChild(el);
+
+  const nudgeVariant = 'checklist_scroll_nudge_f067';
+  const nudgeKind = 'checklist_governance';
+  let shown = false;
+  const hide = (via) => {
+    el.classList.remove('is-open');
+    el.hidden = true;
+    dsSnoozeGrowthPrompts(7);
+    try {
+      window.localStorage.setItem(DS_CHECKLIST_NUDGE_F067_UNTIL, String(Date.now() + 7 * 86400000));
+      window.sessionStorage.setItem(DS_CHECKLIST_NUDGE_F067_SHOWN, '1');
+    } catch { /* ignore */ }
+    trackEvent('scroll_nudge_dismiss', { via, kind: nudgeKind, page_path: path, variant: nudgeVariant });
+  };
+  el.querySelector('.ds-checklist-line-nudge-close').addEventListener('click', () => hide('close'));
+  const cta = el.querySelector('[data-ds-f067-cta]');
+  if (cta) {
+    cta.addEventListener('click', () => {
+      trackEvent('scroll_nudge_click', { target: 'inline_enquiry', kind: nudgeKind, page_path: path, variant: nudgeVariant });
+      try { window.localStorage.setItem(DS_CHECKLIST_NUDGE_F067_UNTIL, String(Date.now() + 7 * 86400000)); } catch { /* ignore */ }
+      if (inlineArm === 'inline') {
+        const panel = document.querySelector('[data-ds-f054-panel]');
+        if (panel) panel.hidden = false;
+      }
+    });
+  }
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && el.classList.contains('is-open')) hide('escape');
+  });
+
+  const SCROLL_RATIO = 0.5;
+  const MIN_MS = 8000;
+  const check = () => {
+    if (shown || suppressed()) return;
+    if (Date.now() - pageLoadedAt < MIN_MS) return;
+    if (dsPromptBlockedByFormFocus()) return;
+    if (document.querySelector('.ds-email-capture.is-open, .ai-assistant-panel.open')) return;
+    const doc = document.documentElement;
+    const ratio = (window.scrollY || doc.scrollTop || 0) / Math.max(doc.scrollHeight - window.innerHeight, 1);
+    if (ratio < SCROLL_RATIO) return;
+    shown = true;
+    dsMarkPromptDoneSession();
+    try { window.sessionStorage.setItem(DS_CHECKLIST_NUDGE_F067_SHOWN, '1'); } catch { /* ignore */ }
+    el.hidden = false;
+    window.requestAnimationFrame(() => el.classList.add('is-open'));
+    trackEvent('scroll_nudge_open', { kind: nudgeKind, page_path: path, trigger: 'scroll_50', variant: nudgeVariant });
+  };
+  window.addEventListener('scroll', check, { passive: true });
+  window.setTimeout(check, MIN_MS + 200);
+};
+installChecklistScrollNudgeF067();
+
 // F-052: Show priced /contact?service= chips inside #home-service-discovery (50% chips arm).
 const installHomeDiscoveryChipsF052 = () => {
   const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
