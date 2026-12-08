@@ -156,6 +156,7 @@ export const SIGNAL_EVENTS = new Set([
   'click_waste_estimator_enquiry',
   'click_home_service_enquiry',
   'click_checklist_readiness_enquiry',
+  'click_free_resource_enquiry',
   'chat_service_handoff_click',
   'intent_combo'
 ]);

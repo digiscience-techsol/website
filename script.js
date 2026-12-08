@@ -430,6 +430,7 @@ const DS_FUNNEL_MAP = {
   click_waste_estimator_enquiry: 'click_waste_estimator_enquiry',
   click_home_service_enquiry: 'click_home_service_enquiry',
   click_checklist_readiness_enquiry: 'click_checklist_readiness_enquiry',
+  click_free_resource_enquiry: 'click_free_resource_enquiry',
   chat_service_handoff_click: 'chat_service_handoff_click',
   scroll_nudge_open: 'prompt_shown', email_capture_open: 'prompt_shown',
   scroll_nudge_dismiss: 'prompt_dismiss', email_capture_dismiss: 'prompt_dismiss',
@@ -617,7 +618,7 @@ dsNoteIntentPage();
 
 const trackEvent = (eventName, params = {}) => {
   if (!eventName) return;
-  if (eventName === 'click_whatsapp' || eventName === 'click_booking' || eventName === 'click_rfq_guide_enquiry' || eventName === 'click_landing_zone_enquiry' || eventName === 'click_azure_hub_enquiry' || eventName === 'click_aws_hub_enquiry' || eventName === 'click_aws_audit_guide_enquiry' || eventName === 'click_alt_sticky_enquiry' || eventName === 'click_waste_estimator_enquiry' || eventName === 'click_home_service_enquiry' || eventName === 'click_checklist_readiness_enquiry' || eventName === 'chat_service_handoff_click' || eventName.startsWith('click_service_')) {
+  if (eventName === 'click_whatsapp' || eventName === 'click_booking' || eventName === 'click_rfq_guide_enquiry' || eventName === 'click_landing_zone_enquiry' || eventName === 'click_azure_hub_enquiry' || eventName === 'click_aws_hub_enquiry' || eventName === 'click_aws_audit_guide_enquiry' || eventName === 'click_alt_sticky_enquiry' || eventName === 'click_waste_estimator_enquiry' || eventName === 'click_home_service_enquiry' || eventName === 'click_checklist_readiness_enquiry' || eventName === 'click_free_resource_enquiry' || eventName === 'chat_service_handoff_click' || eventName.startsWith('click_service_')) {
     const now = Date.now();
     if (dsSigSeen[eventName] && now - dsSigSeen[eventName] < DS_CLICK_DEDUPE_MS) return;
     dsSigSeen[eventName] = now;
@@ -3953,6 +3954,86 @@ const installOutcomeCtaAbF029 = () => {
   } catch { /* ignore */ }
 };
 installOutcomeCtaAbF029();
+
+// F-066: Honest dual priced-service strip at end of RBI + DPDP free pages (variant free_resource_strip_f066_*).
+const DS_FREE_RESOURCE_STRIP_F066_PATHS = new Set(['/rbi-free-ai-implementation-checklist', '/dpdp-rules-ai-compliance-nbfc']);
+const DS_FREE_RESOURCE_STRIP_F066_SESSION = 'dsFreeResourceStripArmF066';
+const dsFreeResourceStripArmF066 = () => {
+  if (dsTrackingOptedOut()) return 'control';
+  try {
+    const cached = window.sessionStorage.getItem(DS_FREE_RESOURCE_STRIP_F066_SESSION);
+    if (cached === 'strip' || cached === 'control') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(10, 12), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'strip' : 'control';
+  try { window.sessionStorage.setItem(DS_FREE_RESOURCE_STRIP_F066_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+const dsFreeResourceUtmCampaignF066 = (path) => (path.includes('rbi-free') ? 'rbi_checklist' : 'dpdp_checklist');
+const dsFreeResourceContactHrefF066 = (serviceKey, path) => {
+  const camp = dsFreeResourceUtmCampaignF066(path);
+  return `/contact?service=${encodeURIComponent(serviceKey)}&utm_source=free_resource&utm_campaign=${camp}#lead-form`;
+};
+const installFreeResourceStripF066 = () => {
+  const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  if (!DS_FREE_RESOURCE_STRIP_F066_PATHS.has(path)) return;
+  const arm = dsFreeResourceStripArmF066();
+  const token = `free_resource_strip_f066_${arm}`;
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\bfree_resource_strip_f066_(strip|control)\b/.test(v)) {
+      const stripped = v.replace(/\bfree_resource_strip_f066\b/g, '').replace(/\s+/g, ' ').trim();
+      document.documentElement.setAttribute('data-ds-variant', stripped ? `${stripped} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+  if (arm !== 'strip') return;
+  const host = document.querySelector('[data-ds-f066-control-cta]');
+  if (!host) return;
+  host.hidden = true;
+  const section = document.createElement('section');
+  section.className = 'section section-tight';
+  section.setAttribute('data-ds-free-resource-strip-f066', '1');
+  const lead = path.includes('rbi-free')
+    ? 'Free checklist above stays open—paid services are optional fixed-fee deliverables with accountable owner Rajiv DG.'
+    : 'Free DPDP mapping above stays open—these are separate fixed-fee services if you want a written readiness pack.';
+  section.innerHTML = `<div class="container ds-free-resource-strip">
+    <p class="eyebrow">Fixed-price services · nothing gated</p>
+    <h2 class="section-title smaller">Need a written deliverable after the checklist?</h2>
+    <p class="fine">${lead} Display prices toggle with currency on <a href="/pricing">pricing</a>; invoice currency follows your company country.</p>
+    <div class="ds-free-resource-strip-grid cards">
+      <article class="card">
+        <h3>Cloud &amp; AI Cost Review</h3>
+        <p><span class="price-val" data-ds-inr="₹24,999" data-ds-usd="$499">₹24,999 / $499</span> · 5 working days</p>
+        <p class="fine">Billing export only—ranked cloud and LLM waste with evidence per finding.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="${dsFreeResourceContactHrefF066('cost-review', path)}" data-ds-f066-enquiry="cost-review">Start cost review enquiry</a>
+          <a class="btn btn-secondary" href="/cloud-ai-cost-review">Service page</a>
+        </div>
+      </article>
+      <article class="card">
+        <h3>AI Readiness Report</h3>
+        <p><span class="price-val" data-ds-inr="₹29,999" data-ds-usd="$799">₹29,999 / $799</span> · 7 working days</p>
+        <p class="fine">Written recommendation, risks and implementation brief for one AI workflow—maps to governance / DPDP evidence gaps.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="${dsFreeResourceContactHrefF066('ai-readiness-report', path)}" data-ds-f066-enquiry="ai-readiness-report">Start readiness enquiry</a>
+          <a class="btn btn-secondary" href="/ai-readiness-report">Service page</a>
+        </div>
+      </article>
+    </div>
+  </div>`;
+  host.parentNode.insertBefore(section, host);
+  section.querySelectorAll('a[data-ds-f066-enquiry]').forEach((link) => {
+    link.addEventListener('click', () => {
+      trackEvent('click_free_resource_enquiry', {
+        service: link.getAttribute('data-ds-f066-enquiry') || '',
+        source_path: path,
+        utm_campaign: dsFreeResourceUtmCampaignF066(path)
+      });
+    });
+  });
+};
+installFreeResourceStripF066();
 
 installInlineFormAbF042();
 
