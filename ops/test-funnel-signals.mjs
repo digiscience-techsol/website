@@ -135,6 +135,9 @@ check('F-044 rfq_guide kind in ds-service-sticky', /ctx\.kind === 'rfq_guide'/.t
 check('F-045 landing_zone_f045 variant', /landing_zone_f045/.test(read('guides/azure-aws-ai-landing-zone-readiness/index.html')));
 check('F-045 click_landing_zone_enquiry whitelisted', SIGNAL_EVENTS.has('click_landing_zone_enquiry'));
 check('F-045 landing_zone_guide kind in ds-service-sticky', /ctx\.kind === 'landing_zone_guide'/.test(script));
+check('F-046 azure_hub_f046 variant', /azure_hub_f046/.test(read('azure-cost-optimization.html')));
+check('F-046 click_azure_hub_enquiry whitelisted', SIGNAL_EVENTS.has('click_azure_hub_enquiry'));
+check('F-046 azure_hub kind in ds-service-sticky', /ctx\.kind === 'azure_hub'/.test(script));
 check('F-038 pricing kind in ds-service-sticky', /ctx\.kind === 'pricing'/.test(script));
 check('F-004 scorecard variant instant_result_f004', /data-ds-variant="instant_result_f004/.test(sc));
 check('F-004 optional report in details', /id="scReportOpt"/.test(sc) && /<details[\s\S]*id="scLead"/.test(sc));

@@ -422,6 +422,7 @@ const DS_FUNNEL_MAP = {
   click_pricing_enquiry: 'click_pricing_enquiry',
   click_rfq_guide_enquiry: 'click_rfq_guide_enquiry',
   click_landing_zone_enquiry: 'click_landing_zone_enquiry',
+  click_azure_hub_enquiry: 'click_azure_hub_enquiry',
   scroll_nudge_open: 'prompt_shown', email_capture_open: 'prompt_shown',
   scroll_nudge_dismiss: 'prompt_dismiss', email_capture_dismiss: 'prompt_dismiss',
   scroll_nudge_click: 'prompt_accept', email_capture_tool_click: 'prompt_accept',
@@ -608,7 +609,7 @@ dsNoteIntentPage();
 
 const trackEvent = (eventName, params = {}) => {
   if (!eventName) return;
-  if (eventName === 'click_whatsapp' || eventName === 'click_booking' || eventName === 'click_rfq_guide_enquiry' || eventName === 'click_landing_zone_enquiry' || eventName.startsWith('click_service_')) {
+  if (eventName === 'click_whatsapp' || eventName === 'click_booking' || eventName === 'click_rfq_guide_enquiry' || eventName === 'click_landing_zone_enquiry' || eventName === 'click_azure_hub_enquiry' || eventName.startsWith('click_service_')) {
     const now = Date.now();
     if (dsSigSeen[eventName] && now - dsSigSeen[eventName] < DS_CLICK_DEDUPE_MS) return;
     dsSigSeen[eventName] = now;
@@ -1148,6 +1149,24 @@ const dsFinopsContext = (rawPath) => {
         landingZoneGuideEnquiry: true,
       },
       stickyExtra: { label: 'Workflow pilot', href: '/contact?service=ai-workflow-pilot#lead-form', track: 'service' },
+      nudge: null,
+    };
+  }
+  // F-046: Azure cost optimization hub — priced cost-review enquiry sticky (variant azure_hub_f046 on hub HTML).
+  if (p === '/azure-cost-optimization') {
+    const waText = 'Hi DigiScience, I read your Azure cost optimization page and want to scope a Cloud & AI Cost Review from billing exports. (ref: /azure-cost-optimization)';
+    return {
+      kind: 'azure_hub', path: p, waText,
+      stickyScrollRatio: 0.18,
+      stickyLabel: 'Azure spend ranked in 5 days:',
+      stickyPrimary: {
+        label: 'Start cost review enquiry',
+        href: '/contact?service=cost-review#lead-form',
+        track: 'service',
+        clickEvent: 'click_service_cost-review',
+        azureHubEnquiry: true,
+      },
+      stickyExtra: { label: 'Free triage', href: DS_TRIAGE_URL, track: 'extra' },
       nudge: null,
     };
   }
@@ -2338,6 +2357,14 @@ document.querySelectorAll('[data-track]').forEach((element) => {
         page_path: window.location.pathname,
       });
     }
+    if (element.getAttribute('data-ds-azure-hub-enquiry') === '1') {
+      trackEvent('click_azure_hub_enquiry', {
+        event_label: 'in_body',
+        service: 'cost-review',
+        source: 'in_body',
+        page_path: window.location.pathname,
+      });
+    }
   });
 });
 
@@ -2554,8 +2581,8 @@ const initStickyConversionBar = () => {
 
   const ctx = dsFinopsContext(p);
   const bar = document.createElement('aside');
-  bar.className = `ds-sticky-cta${ctx && (ctx.kind === 'service' || ctx.kind === 'home' || ctx.kind === 'pricing' || ctx.kind === 'rfq_guide' || ctx.kind === 'landing_zone_guide') ? ' ds-service-sticky' : ''}`;
-  bar.setAttribute('aria-label', ctx && (ctx.kind === 'service' || ctx.kind === 'home' || ctx.kind === 'pricing' || ctx.kind === 'rfq_guide' || ctx.kind === 'landing_zone_guide') ? 'Get started or book a call' : 'Quick booking and WhatsApp contact');
+  bar.className = `ds-sticky-cta${ctx && (ctx.kind === 'service' || ctx.kind === 'home' || ctx.kind === 'pricing' || ctx.kind === 'rfq_guide' || ctx.kind === 'landing_zone_guide' || ctx.kind === 'azure_hub') ? ' ds-service-sticky' : ''}`;
+  bar.setAttribute('aria-label', ctx && (ctx.kind === 'service' || ctx.kind === 'home' || ctx.kind === 'pricing' || ctx.kind === 'rfq_guide' || ctx.kind === 'landing_zone_guide' || ctx.kind === 'azure_hub') ? 'Get started or book a call' : 'Quick booking and WhatsApp contact');
   bar.hidden = true;
   const waIntent = (ctx && ctx.waText) || 'Hi DigiScience, I want to discuss one AI or cloud problem';
   const stickyPrimary = (ctx && ctx.stickyPrimary) || { label: 'Book a 30-minute call', href: DS_BOOK_URL, track: 'booking' };
@@ -2604,6 +2631,14 @@ const initStickyConversionBar = () => {
       }
       if (stickyPrimary.landingZoneGuideEnquiry || p === '/guides/azure-aws-ai-landing-zone-readiness') {
         trackEvent('click_landing_zone_enquiry', {
+          event_label: 'sticky_bar',
+          service: 'cost-review',
+          source: 'sticky_bar',
+          page_path: p,
+        });
+      }
+      if (stickyPrimary.azureHubEnquiry || p === '/azure-cost-optimization') {
+        trackEvent('click_azure_hub_enquiry', {
           event_label: 'sticky_bar',
           service: 'cost-review',
           source: 'sticky_bar',

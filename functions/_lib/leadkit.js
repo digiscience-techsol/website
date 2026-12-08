@@ -149,6 +149,7 @@ export const SIGNAL_EVENTS = new Set([
   'click_pricing_enquiry',
   'click_rfq_guide_enquiry',
   'click_landing_zone_enquiry',
+  'click_azure_hub_enquiry',
   'intent_combo'
 ]);
 export const INTENT_PAGES = new Set(['pricing', 'design_partner', 'scorecard', 'assessment']);
