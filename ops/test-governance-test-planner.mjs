@@ -131,6 +131,15 @@ test('recruiting governance intent is visible early with a labelled synthetic ex
 test('governance checklist hub has contextual crawlable links to three fixed-price service URLs', () => {
   const html = readFileSync(new URL('../proof-assets/responsible-ai-governance-checklist.html', import.meta.url), 'utf8');
   assert.match(html, /id="governance-checklist-priced-services"/);
+  assert.match(html, /class="svc-hub-nav"[^>]*id="governance-checklist-priced-services"/);
+  const heroEnd = html.indexOf('class="page-hero"');
+  const moduleAt = html.indexOf('id="governance-checklist-priced-services"');
+  const plannerAt = html.indexOf('id="governance-planner"');
+  assert.ok(moduleAt > heroEnd && moduleAt < plannerAt, 'priced-services module should appear in page hero before planner');
+  const module = html.slice(moduleAt, html.indexOf('</nav>', moduleAt) + 6);
+  for (const svc of ['/cloud-ai-cost-review', '/ai-readiness-report', '/ai-workflow-pilot']) {
+    assert.equal((module.match(new RegExp(`href="${svc}"`, 'g')) || []).length, 1, `expected one crawlable offer link per service in priced-services nav: ${svc}`);
+  }
   for (const svc of ['/cloud-ai-cost-review', '/ai-readiness-report', '/ai-workflow-pilot']) {
     assert.ok((html.match(new RegExp(`href="${svc}"`, 'g')) || []).length >= 2, `expected multiple crawlable links to ${svc}`);
   }
