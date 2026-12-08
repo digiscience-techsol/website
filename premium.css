@@ -247,6 +247,42 @@
   font-size: 0.8rem;
 }
 
+.ai-chat-priced-paths-f068 {
+  padding: 10px 16px 4px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  font-size: 0.82rem;
+}
+
+.ai-chat-priced-paths-lead {
+  margin: 0 0 8px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.ai-chat-priced-paths-links {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ai-chat-priced-paths-links a {
+  display: block;
+  border: 1px solid rgba(132,240,218,0.22);
+  border-radius: 10px;
+  padding: 8px 10px;
+  background: rgba(132,240,218,0.07);
+  color: #dffef8;
+  font-weight: 700;
+  text-decoration: none;
+  line-height: 1.35;
+}
+
+.ai-chat-priced-paths-links a:hover,
+.ai-chat-priced-paths-links a:focus-visible {
+  border-color: rgba(132,240,218,0.45);
+  background: rgba(132,240,218,0.12);
+}
+
 .ai-assistant-header {
   display: flex;
   align-items: flex-start;

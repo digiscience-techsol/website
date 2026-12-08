@@ -432,6 +432,7 @@ const DS_FUNNEL_MAP = {
   click_checklist_readiness_enquiry: 'click_checklist_readiness_enquiry',
   click_free_resource_enquiry: 'click_free_resource_enquiry',
   chat_service_handoff_click: 'chat_service_handoff_click',
+  chat_service_link_click: 'chat_service_link_click',
   scroll_nudge_open: 'prompt_shown', email_capture_open: 'prompt_shown',
   scroll_nudge_dismiss: 'prompt_dismiss', email_capture_dismiss: 'prompt_dismiss',
   scroll_nudge_click: 'prompt_accept', email_capture_tool_click: 'prompt_accept',
@@ -618,7 +619,7 @@ dsNoteIntentPage();
 
 const trackEvent = (eventName, params = {}) => {
   if (!eventName) return;
-  if (eventName === 'click_whatsapp' || eventName === 'click_booking' || eventName === 'click_rfq_guide_enquiry' || eventName === 'click_landing_zone_enquiry' || eventName === 'click_azure_hub_enquiry' || eventName === 'click_aws_hub_enquiry' || eventName === 'click_aws_audit_guide_enquiry' || eventName === 'click_alt_sticky_enquiry' || eventName === 'click_waste_estimator_enquiry' || eventName === 'click_home_service_enquiry' || eventName === 'click_checklist_readiness_enquiry' || eventName === 'click_free_resource_enquiry' || eventName === 'chat_service_handoff_click' || eventName.startsWith('click_service_')) {
+  if (eventName === 'click_whatsapp' || eventName === 'click_booking' || eventName === 'click_rfq_guide_enquiry' || eventName === 'click_landing_zone_enquiry' || eventName === 'click_azure_hub_enquiry' || eventName === 'click_aws_hub_enquiry' || eventName === 'click_aws_audit_guide_enquiry' || eventName === 'click_alt_sticky_enquiry' || eventName === 'click_waste_estimator_enquiry' || eventName === 'click_home_service_enquiry' || eventName === 'click_checklist_readiness_enquiry' || eventName === 'click_free_resource_enquiry' || eventName === 'chat_service_handoff_click' || eventName === 'chat_service_link_click' || eventName.startsWith('click_service_')) {
     const now = Date.now();
     if (dsSigSeen[eventName] && now - dsSigSeen[eventName] < DS_CLICK_DEDUPE_MS) return;
     dsSigSeen[eventName] = now;
@@ -1561,6 +1562,34 @@ const dsMarkChatHandoffVariantF047 = () => {
 };
 dsMarkChatHandoffVariantF047();
 
+// F-068: Persistent in-widget priced-service quick paths (links to /contact?service=) vs control (variant chat_priced_paths_f068_*).
+const DS_CHAT_PRICED_PATHS_F068_SESSION = 'dsChatPricedPathsArmF068';
+const dsChatPricedPathsArmF068 = () => {
+  if (dsTrackingOptedOut()) return 'control';
+  try {
+    const cached = window.sessionStorage.getItem(DS_CHAT_PRICED_PATHS_F068_SESSION);
+    if (cached === 'paths' || cached === 'control') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(4, 6), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'paths' : 'control';
+  try { window.sessionStorage.setItem(DS_CHAT_PRICED_PATHS_F068_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+const dsChatPricedPathsVariantTokenF068 = () => `chat_priced_paths_f068_${dsChatPricedPathsArmF068()}`;
+const dsMarkChatPricedPathsVariantF068 = () => {
+  const token = dsChatPricedPathsVariantTokenF068();
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\bchat_priced_paths_f068_(paths|control)\b/.test(v)) {
+      const stripped = v.replace(/\bchat_priced_paths_f068\b/g, '').replace(/\s+/g, ' ').trim();
+      document.documentElement.setAttribute('data-ds-variant', stripped ? `${stripped} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+  return token;
+};
+dsMarkChatPricedPathsVariantF068();
+
 const initLeadAssistant = () => {
   if (document.querySelector('.ai-assistant-panel')) return;
 
@@ -1669,12 +1698,43 @@ const initLeadAssistant = () => {
   const closeButton = panel.querySelector('.ai-assistant-close');
   const transcript = [];
   const chatHandoffArmF047 = dsChatHandoffArmF047();
+  const chatPricedPathsArmF068 = dsChatPricedPathsArmF068();
 
   const dsChatHandoffDismissedF047 = () => {
     try { return sessionStorage.getItem(DS_CHAT_HANDOFF_DISMISS_F047) === '1'; } catch { return false; }
   };
+  const mountChatPricedPathsF068 = () => {
+    if (chatPricedPathsArmF068 !== 'paths' || panel.querySelector('.ai-chat-priced-paths-f068')) return;
+    const host = panel.querySelector('.ai-assistant-input')?.parentElement;
+    if (!host) return;
+    panel.classList.add('has-priced-paths-f068');
+    const row = document.createElement('div');
+    row.className = 'ai-chat-priced-paths-f068';
+    row.setAttribute('role', 'navigation');
+    row.setAttribute('aria-label', 'Fixed-price service enquiry links');
+    row.innerHTML = `
+      <p class="ai-chat-priced-paths-lead">Three fixed-price offers—open the short form when ready (no auto-submit).</p>
+      <div class="ai-chat-priced-paths-links">
+        <a href="/contact?service=cost-review#lead-form" data-ds-chat-path-service="cost-review">Cost review · ₹24,999 / $499</a>
+        <a href="/contact?service=ai-readiness-report#lead-form" data-ds-chat-path-service="ai-readiness-report">Readiness report · ₹29,999 / $799</a>
+        <a href="/contact?service=ai-workflow-pilot#lead-form" data-ds-chat-path-service="ai-workflow-pilot">Workflow pilot · from ₹74,999 / $1,800</a>
+      </div>
+    `;
+    row.querySelectorAll('a[data-ds-chat-path-service]').forEach((link) => {
+      link.addEventListener('click', () => {
+        const service = link.getAttribute('data-ds-chat-path-service') || '';
+        trackEvent('chat_service_link_click', {
+          service,
+          page_path: window.location.pathname,
+          variant: dsChatPricedPathsVariantTokenF068()
+        });
+      });
+    });
+    host.insertBefore(row, quickActions);
+  };
+
   const mountChatServiceHandoffF047 = () => {
-    if (chatHandoffArmF047 !== 'handoff' || dsChatHandoffDismissedF047() || panel.querySelector('.ai-chat-handoff-f047')) return;
+    if (chatPricedPathsArmF068 === 'paths' || chatHandoffArmF047 !== 'handoff' || dsChatHandoffDismissedF047() || panel.querySelector('.ai-chat-handoff-f047')) return;
     panel.classList.add('has-handoff-f047');
     const block = document.createElement('div');
     block.className = 'ai-chat-handoff-f047';
@@ -2111,7 +2171,12 @@ const initLeadAssistant = () => {
     panel.classList.toggle('open', open);
     toggle.setAttribute('aria-expanded', String(open));
     if (open) {
-      trackEvent('chat_open', { source, page_path: window.location.pathname, variant: dsChatHandoffVariantTokenF047() });
+      trackEvent('chat_open', {
+        source,
+        page_path: window.location.pathname,
+        variant: `${dsChatHandoffVariantTokenF047()} ${dsChatPricedPathsVariantTokenF068()}`.trim()
+      });
+      mountChatPricedPathsF068();
       mountChatServiceHandoffF047();
       window.setTimeout(() => questionInput.focus(), 120);
     }

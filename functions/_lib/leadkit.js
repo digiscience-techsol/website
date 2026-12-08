@@ -158,6 +158,7 @@ export const SIGNAL_EVENTS = new Set([
   'click_checklist_readiness_enquiry',
   'click_free_resource_enquiry',
   'chat_service_handoff_click',
+  'chat_service_link_click',
   'intent_combo'
 ]);
 export const INTENT_PAGES = new Set(['pricing', 'design_partner', 'scorecard', 'assessment']);
