@@ -427,6 +427,7 @@ const DS_FUNNEL_MAP = {
   click_aws_audit_guide_enquiry: 'click_aws_audit_guide_enquiry',
   click_alt_sticky_enquiry: 'click_alt_sticky_enquiry',
   click_waste_estimator_enquiry: 'click_waste_estimator_enquiry',
+  click_home_service_enquiry: 'click_home_service_enquiry',
   chat_service_handoff_click: 'chat_service_handoff_click',
   scroll_nudge_open: 'prompt_shown', email_capture_open: 'prompt_shown',
   scroll_nudge_dismiss: 'prompt_dismiss', email_capture_dismiss: 'prompt_dismiss',
@@ -614,7 +615,7 @@ dsNoteIntentPage();
 
 const trackEvent = (eventName, params = {}) => {
   if (!eventName) return;
-  if (eventName === 'click_whatsapp' || eventName === 'click_booking' || eventName === 'click_rfq_guide_enquiry' || eventName === 'click_landing_zone_enquiry' || eventName === 'click_azure_hub_enquiry' || eventName === 'click_aws_hub_enquiry' || eventName === 'click_aws_audit_guide_enquiry' || eventName === 'click_alt_sticky_enquiry' || eventName === 'click_waste_estimator_enquiry' || eventName === 'chat_service_handoff_click' || eventName.startsWith('click_service_')) {
+  if (eventName === 'click_whatsapp' || eventName === 'click_booking' || eventName === 'click_rfq_guide_enquiry' || eventName === 'click_landing_zone_enquiry' || eventName === 'click_azure_hub_enquiry' || eventName === 'click_aws_hub_enquiry' || eventName === 'click_aws_audit_guide_enquiry' || eventName === 'click_alt_sticky_enquiry' || eventName === 'click_waste_estimator_enquiry' || eventName === 'click_home_service_enquiry' || eventName === 'chat_service_handoff_click' || eventName.startsWith('click_service_')) {
     const now = Date.now();
     if (dsSigSeen[eventName] && now - dsSigSeen[eventName] < DS_CLICK_DEDUPE_MS) return;
     dsSigSeen[eventName] = now;
@@ -930,6 +931,21 @@ const dsAltStickyArmF051 = () => {
   const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(8, 10), 16) : 0;
   const arm = (bucket % 2) === 0 ? 'priced' : 'control';
   try { window.sessionStorage.setItem(DS_ALT_STICKY_F051_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+
+// F-052: Homepage #home-service-discovery enquiry chips vs detail links only (variant home_discovery_f052_*).
+const DS_HOME_DISCOVERY_F052_SESSION = 'dsHomeDiscoveryArmF052';
+const dsHomeDiscoveryArmF052 = () => {
+  if (dsTrackingOptedOut()) return 'control';
+  try {
+    const cached = window.sessionStorage.getItem(DS_HOME_DISCOVERY_F052_SESSION);
+    if (cached === 'chips' || cached === 'control') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(10, 12), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'chips' : 'control';
+  try { window.sessionStorage.setItem(DS_HOME_DISCOVERY_F052_SESSION, arm); } catch { /* ignore */ }
   return arm;
 };
 
@@ -3935,6 +3951,37 @@ const installChecklistCostCtaF039 = () => {
   }
 };
 installChecklistCostCtaF039();
+
+// F-052: Show priced /contact?service= chips inside #home-service-discovery (50% chips arm).
+const installHomeDiscoveryChipsF052 = () => {
+  const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  if (path !== '/') return;
+  const arm = dsHomeDiscoveryArmF052();
+  const token = `home_discovery_f052_${arm}`;
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\bhome_discovery_f052_(chips|control)\b/.test(v)) {
+      const stripped = v.replace(/\bhome_discovery_f052\b/g, '').replace(/\s+/g, ' ').trim();
+      document.documentElement.setAttribute('data-ds-variant', stripped ? `${stripped} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+  const panel = document.querySelector('[data-ds-f052-chips]');
+  if (!panel || arm !== 'chips') return;
+  panel.hidden = false;
+  panel.querySelectorAll('[data-ds-f052-enquiry]').forEach((link) => {
+    if (link.dataset.dsF052Wired) return;
+    link.dataset.dsF052Wired = '1';
+    link.addEventListener('click', () => {
+      trackEvent('click_home_service_enquiry', {
+        event_label: String(link.dataset.dsF052Enquiry || ''),
+        service: String(link.dataset.dsF052Enquiry || ''),
+        source: 'home_service_discovery',
+        page_path: path,
+      });
+    });
+  });
+};
+installHomeDiscoveryChipsF052();
 
 // F-023: A/B contact submit label — "Send my enquiry" vs "Submit enquiry" (variant submit_copy_f023_*).
 const DS_SUBMIT_COPY_F023_SESSION = 'dsSubmitCopyArmF023';

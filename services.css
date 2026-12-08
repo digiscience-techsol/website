@@ -125,3 +125,9 @@
 .svc-hub-list li{margin:8px 0}
 .svc-hub-list a{color:var(--primary-2);font-weight:650;text-decoration:none;border-bottom:1px solid rgba(132,240,218,.35)}
 .svc-hub-list a:hover{border-bottom-color:var(--primary-2)}
+.home-enquiry-chips{margin:14px 0 0;padding-top:12px;border-top:1px solid rgba(132,240,218,.15)}
+.home-enquiry-chips-lead{margin:0 0 10px}
+.home-enquiry-chip-row{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.home-enquiry-chip{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;font-size:.88rem;font-weight:650;color:var(--text);text-decoration:none;border:1px solid rgba(94,168,255,.45);background:rgba(11,22,39,.65);transition:border-color .15s,background .15s}
+.home-enquiry-chip:hover{border-color:var(--primary-2);background:rgba(20,36,58,.85)}
+.home-enquiry-chip .price-val{font-weight:600;font-size:.82rem;color:var(--muted)}

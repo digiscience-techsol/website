@@ -141,6 +141,9 @@ check('F-048 aws_audit_guide kind in ds-service-sticky', /ctx\.kind === 'aws_aud
 check('F-051 alt_sticky_f051 on cloudability hub', /alt_sticky_f051/.test(read('cloudability-alternatives.html')));
 check('F-051 click_alt_sticky_enquiry whitelisted', SIGNAL_EVENTS.has('click_alt_sticky_enquiry'));
 check('F-051 alt_finops kind in ds-service-sticky', /ctx\.kind === 'alt_finops'/.test(script));
+check('F-052 home_discovery_f052 variant', /home_discovery_f052/.test(read('index.html')));
+check('F-052 click_home_service_enquiry whitelisted', SIGNAL_EVENTS.has('click_home_service_enquiry'));
+check('F-052 installHomeDiscoveryChipsF052 wired', /installHomeDiscoveryChipsF052/.test(script));
 check('F-049 waste_estimator_f049 variant', /waste_estimator_f049/.test(read('cloud-waste-triage.html')));
 check('F-039 checklist_cost_f039 wired', /installChecklistCostCtaF039/.test(script) && /data-ds-f039-cta/.test(read('proof-assets/responsible-ai-governance-checklist.html')));
 check('F-049 click_waste_estimator_enquiry whitelisted', SIGNAL_EVENTS.has('click_waste_estimator_enquiry'));
