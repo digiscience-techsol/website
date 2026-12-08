@@ -3756,6 +3756,46 @@ const installPostDownloadCtaF031 = () => {
 };
 installPostDownloadCtaF031();
 
+// F-039: Above-fold FinOps cost-review enquiry line on governance checklist (variant checklist_cost_f039_*).
+const DS_CHECKLIST_COST_F039_SESSION = 'dsChecklistCostArmF039';
+const dsChecklistCostArmF039 = () => {
+  if (dsTrackingOptedOut()) return 'hide';
+  try {
+    const cached = window.sessionStorage.getItem(DS_CHECKLIST_COST_F039_SESSION);
+    if (cached === 'show' || cached === 'hide') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(8, 10), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'show' : 'hide';
+  try { window.sessionStorage.setItem(DS_CHECKLIST_COST_F039_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+const installChecklistCostCtaF039 = () => {
+  const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  if (path !== '/proof-assets/responsible-ai-governance-checklist') return;
+  const arm = dsChecklistCostArmF039();
+  const token = `checklist_cost_f039_${arm}`;
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\bchecklist_cost_f039_(show|hide)\b/.test(v)) {
+      const stripped = v.replace(/\bchecklist_cost_f039\b/g, '').replace(/\s+/g, ' ').trim();
+      document.documentElement.setAttribute('data-ds-variant', stripped ? `${stripped} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+  const cta = document.querySelector('[data-ds-f039-cta]');
+  if (!cta || arm !== 'show') return;
+  cta.hidden = false;
+  const contact = cta.querySelector('[data-ds-f039-contact]');
+  if (contact && !contact.dataset.dsF039Wired) {
+    contact.dataset.dsF039Wired = '1';
+    contact.addEventListener('click', () => trackEvent('click_contact_form', {
+      event_label: 'governance_checklist_hero_finops_cost',
+      link_url: contact.getAttribute('href') || ''
+    }));
+  }
+};
+installChecklistCostCtaF039();
+
 // F-023: A/B contact submit label — "Send my enquiry" vs "Submit enquiry" (variant submit_copy_f023_*).
 const DS_SUBMIT_COPY_F023_SESSION = 'dsSubmitCopyArmF023';
 const dsSubmitCopyArmF023 = () => {
