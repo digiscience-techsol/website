@@ -36,7 +36,14 @@ test('cloud-ai-cost-review.html: query-first SERP pack', () => {
   assert.match(html, /id="cost-review-faq"/);
   assert.match(html, /class="serp-lead"/);
   assert.match(html, /id="service-facts"/);
-  assert.match(html, /ProfessionalService/);
+  assert.doesNotMatch(html, /ProfessionalService/);
+  assert.match(html, /"@type":"Product"/);
+  const block = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1];
+  const graph = JSON.parse(block)['@graph'];
+  const product = graph.find((n) => n['@type'] === 'Product');
+  assert.equal(product?.offers?.length, 4, 'expected 4 Product offers (INR/USD core + optional monitoring)');
+  assert.ok(product.offers.some((o) => o.price === '24999' && o.priceCurrency === 'INR'));
+  assert.ok(product.offers.some((o) => o.price === '499' && o.priceCurrency === 'USD'));
   const mainEntity = faqFromHtml();
   assert.ok(mainEntity.length >= 7, `expected ≥7 FAQ items, got ${mainEntity.length}`);
   const summaries = [...html.matchAll(/<summary>([\s\S]*?)<\/summary>/g)].map((m) => norm(m[1]));

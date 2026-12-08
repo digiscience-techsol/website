@@ -33,8 +33,13 @@ ok(/"@type":"ItemList"/.test(home) && home.includes('"price":"24999"') && home.i
 ok(/"@type":"Organization"/.test(home) && home.includes('founder#person') && home.includes('"@type":"Person"') && home.includes('#website'), 'index.html: Organization + Person + WebSite JSON-LD incomplete');
 ok(home.includes('id="home-priced-services"'), 'index.html: home-priced-services section missing');
 ok((home.match(/href="\/cloud-ai-cost-review"/g) || []).length >= 2, 'index.html: need multiple crawlable links to cost review');
+{
+  const body = rd('cloud-ai-cost-review.html');
+  ok(/"@type":"Product"/.test(body) && !/ProfessionalService/.test(body), 'cloud-ai-cost-review.html: Product JSON-LD missing or ProfessionalService still present');
+  ok(body.includes('"price":"24999"') && body.includes('"price":"499"'), 'cloud-ai-cost-review.html: INR/USD Offer prices missing');
+  ok(body.includes('id="service-facts"'), 'cloud-ai-cost-review.html: service-facts block missing');
+}
 for (const [page, price] of [
-  ['cloud-ai-cost-review.html', '"price":"24999"'],
   ['ai-readiness-report.html', '"price":"29999"'],
   ['ai-workflow-pilot.html', '"price":"74999"'],
 ]) {
