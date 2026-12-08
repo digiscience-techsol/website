@@ -3410,6 +3410,55 @@ const installInlineFormAbF032 = () => {
 };
 installInlineFormAbF032();
 
+// F-042: Inline 3-field enquiry on FinOps comparison hubs vs redirect-only control (variant inline_form_f042_*).
+const DS_INLINE_FORM_F042_PATHS = {
+  '/cloudability-alternatives': {
+    formId: 'cloudabilityAlternativesInlineForm',
+    anchor: '#cloudability-enquiry-f042',
+  },
+  '/aws-cost-explorer-alternatives': {
+    formId: 'awsCostExplorerAlternativesInlineForm',
+    anchor: '#aws-cost-explorer-enquiry-f042',
+  },
+};
+const DS_INLINE_FORM_F042_SESSION = 'dsInlineFormArmF042';
+const dsInlineFormArmF042 = () => {
+  if (dsTrackingOptedOut()) return 'redirect';
+  try {
+    const cached = window.sessionStorage.getItem(DS_INLINE_FORM_F042_SESSION);
+    if (cached === 'inline' || cached === 'redirect') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(10, 12), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'inline' : 'redirect';
+  try { window.sessionStorage.setItem(DS_INLINE_FORM_F042_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+const installInlineFormAbF042 = () => {
+  const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  const cfg = DS_INLINE_FORM_F042_PATHS[path];
+  if (!cfg) return;
+  const arm = dsInlineFormArmF042();
+  const token = `inline_form_f042_${arm}`;
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\binline_form_f042_(inline|redirect)\b/.test(v)) {
+      const stripped = v.replace(/\binline_form_f042\b/g, '').replace(/\s+/g, ' ').trim();
+      document.documentElement.setAttribute('data-ds-variant', stripped ? `${stripped} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+  if (arm !== 'inline') return;
+  const panel = document.querySelector('[data-ds-f042-panel]');
+  const form = document.getElementById(cfg.formId);
+  if (panel) panel.hidden = false;
+  if (form && !form.dataset.dsFieldMarksF022) installFieldRequirementMarksF022();
+  document.querySelectorAll('a[data-ds-f042-enquiry="1"]').forEach((link) => {
+    link.setAttribute('href', cfg.anchor);
+    link.setAttribute('data-ds-f042-scroll', '1');
+  });
+};
+installInlineFormAbF042();
+
 // F-031: Honest one-line contact CTA after governance checklist planner CSV/JSON download (variant post_download_cta_f031_*).
 const DS_POST_DOWNLOAD_CTA_F031_SESSION = 'dsPostDownloadCtaArmF031';
 const dsPostDownloadCtaArmF031 = () => {
