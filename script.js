@@ -847,6 +847,47 @@ const DS_SCORECARD_URL = '/ai-governance-readiness-scorecard';
 const DS_SAMPLE_URL = '/proof-assets/sample-solution-assessment';
 // F-018/F-027/F-038: pricing chooser keys → contact service query params (in-session only; no storage).
 const DS_CHOOSER_TO_SERVICE_F027 = { cost: 'cost-review', readiness: 'ai-readiness-report', pilot: 'ai-workflow-pilot' };
+// F-050: Inline 3-field enquiry on /pricing vs /contact redirect (variant inline_pricing_f050_*).
+const DS_INLINE_FORM_F050_SESSION = 'dsInlineFormArmF050';
+const DS_PRICING_INLINE_ANCHOR_F050 = '#pricing-inline-enquiry-f050';
+const DS_PRICING_CONTACT_F050 = {
+  'cost-review': '/contact?service=cost-review#lead-form',
+  'ai-readiness-report': '/contact?service=ai-readiness-report#lead-form',
+  'ai-workflow-pilot': '/contact?service=ai-workflow-pilot#lead-form',
+};
+const dsInlineFormArmF050 = () => {
+  if (dsTrackingOptedOut()) return 'redirect';
+  try {
+    const cached = window.sessionStorage.getItem(DS_INLINE_FORM_F050_SESSION);
+    if (cached === 'inline' || cached === 'redirect') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(12, 14), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'inline' : 'redirect';
+  try { window.sessionStorage.setItem(DS_INLINE_FORM_F050_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+const dsPricingEnquiryHrefF050 = (serviceKey) => (
+  dsInlineFormArmF050() === 'inline' ? DS_PRICING_INLINE_ANCHOR_F050 : (DS_PRICING_CONTACT_F050[serviceKey] || '/contact#lead-form')
+);
+const dsWirePricingInlineScrollF050 = () => {
+  if (dsInlineFormArmF050() !== 'inline') return;
+  document.querySelectorAll('a[data-ds-f050-scroll="1"]').forEach((link) => {
+    if (link.dataset.dsF050ClickWired) return;
+    link.dataset.dsF050ClickWired = '1';
+    link.addEventListener('click', (ev) => {
+      const sk = link.dataset.dsF050ServiceKey;
+      const chooserKey = sk
+        ? Object.entries(DS_CHOOSER_TO_SERVICE_F027).find(([, v]) => v === sk)?.[0]
+        : (link.closest('[data-ds-pricing-sticky-f038]') && dsPricingStickyChooserKeyF038) || null;
+      if (chooserKey || sk) {
+        ev.preventDefault();
+        const ck = chooserKey || Object.entries(DS_CHOOSER_TO_SERVICE_F027).find(([, v]) => v === sk)?.[0] || 'cost';
+        dsApplyChooserQuickNeedF027(ck);
+      }
+    });
+  });
+};
 const DS_PRICING_STICKY_F038 = {
   cost: { label: 'Get cost review', short: 'Cloud & AI Cost Review', href: '/contact?service=cost-review#lead-form', clickEvent: 'click_service_cost-review' },
   readiness: { label: 'Get readiness report', short: 'AI Readiness Report', href: '/contact?service=ai-readiness-report#lead-form', clickEvent: 'click_service_ai-readiness-report' },
@@ -859,9 +900,12 @@ const dsApplyPricingStickyF038 = (bar, chooserKey) => {
   const primary = bar.querySelector('[data-ds-sticky-primary]');
   const labelEl = bar.querySelector('.ds-sticky-label');
   if (primary) {
-    primary.href = cfg.href;
+    const sk = DS_CHOOSER_TO_SERVICE_F027[chooserKey] || 'cost-review';
+    primary.href = dsPricingEnquiryHrefF050(sk);
     primary.textContent = cfg.label;
     primary.dataset.dsPricingClickEvent = cfg.clickEvent;
+    if (dsInlineFormArmF050() === 'inline') primary.setAttribute('data-ds-f050-scroll', '1');
+    else primary.removeAttribute('data-ds-f050-scroll');
   }
   if (labelEl) labelEl.textContent = `Fixed-price enquiry (${cfg.short}):`;
   bar.dataset.dsPricingChooserKey = chooserKey || 'cost';
@@ -3709,6 +3753,41 @@ const installInlineFormAbF042 = () => {
 };
 installInlineFormAbF042();
 
+// F-050: On /pricing inline arm, route priced CTAs to on-page 3-field form (synced with chooser via F-027).
+const installInlineFormAbF050 = () => {
+  const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  if (path !== '/pricing') return;
+  const arm = dsInlineFormArmF050();
+  const token = `inline_pricing_f050_${arm}`;
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\binline_pricing_f050_(inline|redirect)\b/.test(v)) {
+      const stripped = v.replace(/\binline_pricing_f050\b/g, '').replace(/\s+/g, ' ').trim();
+      document.documentElement.setAttribute('data-ds-variant', stripped ? `${stripped} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+  if (arm !== 'inline') return;
+  const form = document.getElementById('pricingInlineForm');
+  if (form && !form.dataset.dsFieldMarksF022) installFieldRequirementMarksF022();
+  const rewire = (selector, serviceKey) => {
+    document.querySelectorAll(selector).forEach((link) => {
+      link.setAttribute('href', DS_PRICING_INLINE_ANCHOR_F050);
+      link.setAttribute('data-ds-f050-scroll', '1');
+      if (serviceKey) link.dataset.dsF050ServiceKey = serviceKey;
+    });
+  };
+  rewire('a[href="/contact?service=cost-review#lead-form"][data-track="click_service_cost-review"]', 'cost-review');
+  rewire('a[href="/contact?service=ai-readiness-report#lead-form"][data-track="click_service_ai-readiness-report"]', 'ai-readiness-report');
+  rewire('a[href="/contact?service=ai-workflow-pilot#lead-form"][data-track="click_service_ai-workflow-pilot"]', 'ai-workflow-pilot');
+  document.querySelectorAll('a[data-ds-f050-full-contact]').forEach((link) => {
+    const sk = String(form && form.dataset.dsServiceKey ? form.dataset.dsServiceKey : 'cost-review');
+    link.setAttribute('href', DS_PRICING_CONTACT_F050[sk] || '/contact#lead-form');
+  });
+  if (dsPricingStickyBarF038) dsApplyPricingStickyF038(dsPricingStickyBarF038, dsPricingStickyChooserKeyF038 || 'cost');
+  dsWirePricingInlineScrollF050();
+};
+installInlineFormAbF050();
+
 // F-031: Honest one-line contact CTA after governance checklist planner CSV/JSON download (variant post_download_cta_f031_*).
 const DS_POST_DOWNLOAD_CTA_F031_SESSION = 'dsPostDownloadCtaArmF031';
 const dsPostDownloadCtaArmF031 = () => {
@@ -3980,7 +4059,7 @@ const dsApplyChooserQuickNeedF027 = (chooserKey) => {
   if (path !== '/pricing') return;
   const serviceKey = DS_CHOOSER_TO_SERVICE_F027[chooserKey];
   if (!serviceKey) return;
-  const form = document.querySelector('#pricing-quick-need form[data-quick-form], form.contact-form.quick-need[data-quick-form]');
+  const form = document.querySelector('#pricing-inline-enquiry-f050 form[data-quick-form], #pricingInlineForm, form.contact-form.quick-need[data-quick-form]');
   if (!form) return;
   const cfg = DS_SERVICE_PROMPT_F025[serviceKey];
   if (!cfg) return;
@@ -3996,7 +4075,7 @@ const dsApplyChooserQuickNeedF027 = (chooserKey) => {
     const anchor = label.querySelector(`.${DS_FIELD_MARK_REQUIRED}`) || field;
     dsSetLabelTextBeforeFieldF025(label, anchor, cfg.label);
   }
-  const scrollTarget = document.getElementById('pricing-quick-need') || form;
+  const scrollTarget = document.getElementById('pricing-inline-enquiry-f050') || form;
   const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   requestAnimationFrame(() => {
     try {
@@ -4152,26 +4231,34 @@ const installServiceChooserF018 = () => {
       trackEvent('service_chooser_complete', { form_name: 'pricing_service_chooser', service: winner.key, chooser_quick: 'f027' });
       if (typeof window.dsSetPricingStickyChooserF038 === 'function') window.dsSetPricingStickyChooserF038(winner.key);
     }
+    const inlineArm = dsInlineFormArmF050() === 'inline';
+    const enquiryHref = dsPricingEnquiryHrefF050(winner.serviceKey);
     const result = el(`<div class="ds-chooser-card ds-chooser-result">
       <p class="ds-chooser-progress">Your match</p>
       <h3>${winner.title}</h3>
       <p class="ds-chooser-reason">${winner.reason}</p>
-      <p class="ds-chooser-foot">A one-line question form below is tailored to this match — no extra page hop.</p>
+      <p class="ds-chooser-foot">${inlineArm ? 'A three-field enquiry on this page is tailored to this match — no /contact hop.' : 'A short enquiry form on this page is tailored to this match; full contact form is also available.'}</p>
       <div class="ds-chooser-actions">
-        <a class="btn btn-primary" href="${winner.path}" data-track="${winner.trackNav}">View full service page</a>
-        <a class="btn btn-secondary" href="#pricing-quick-need" data-ds-chooser-quick-f027>One-line question</a>
-        <a class="btn btn-secondary" href="${winner.contact}" data-track="${winner.trackNav.replace('click_chooser_nav', 'click_service')}">Full enquiry form</a>
+        ${inlineArm
+    ? `<a class="btn btn-primary" href="${enquiryHref}" data-ds-chooser-enquiry-f050" data-ds-chooser-quick-f027>Start enquiry here</a>
+        <a class="btn btn-secondary" href="${winner.path}" data-track="${winner.trackNav}">View full service page</a>
+        <a class="btn btn-secondary" href="${winner.contact}" data-track="${winner.trackNav.replace('click_chooser_nav', 'click_service')}">Full contact form</a>`
+    : `<a class="btn btn-primary" href="${winner.path}" data-track="${winner.trackNav}">View full service page</a>
+        <a class="btn btn-secondary" href="${DS_PRICING_INLINE_ANCHOR_F050}" data-ds-chooser-quick-f027>One-line question</a>
+        <a class="btn btn-secondary" href="${winner.contact}" data-track="${winner.trackNav.replace('click_chooser_nav', 'click_service')}">Full enquiry form</a>`}
         <button type="button" class="btn btn-secondary ds-chooser-retry">Start again</button>
       </div>
       <p class="ds-chooser-foot">Compare all prices in the <a href="#pricing-cards">table below</a>.</p>
     </div>`);
-    const quickLink = result.querySelector('[data-ds-chooser-quick-f027]');
-    if (quickLink) {
+    result.querySelectorAll('[data-ds-chooser-quick-f027]').forEach((quickLink) => {
       quickLink.addEventListener('click', (ev) => {
-        ev.preventDefault();
-        dsApplyChooserQuickNeedF027(winner.key);
+        if (quickLink.getAttribute('href') === DS_PRICING_INLINE_ANCHOR_F050 || quickLink.hasAttribute('data-ds-chooser-enquiry-f050')) {
+          ev.preventDefault();
+          dsApplyChooserQuickNeedF027(winner.key);
+        }
       });
-    }
+    });
+    dsWirePricingInlineScrollF050();
     result.querySelector('.ds-chooser-retry').addEventListener('click', () => {
       scoreKeys.forEach((k) => { scores[k] = 0; });
       completeSent = false;

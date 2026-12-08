@@ -9,7 +9,7 @@ const pricing = fs.readFileSync(path.join(root, 'pricing.html'), 'utf8');
 const script = fs.readFileSync(path.join(root, 'script.js'), 'utf8');
 
 assert.match(pricing, /chooser_quick_f027/);
-assert.match(pricing, /id="pricing-quick-need"/);
+assert.match(pricing, /id="pricing-inline-enquiry-f050"/);
 assert.match(pricing, /data-ds-gate-marker="chooser_quick_f027"/);
 assert.match(script, /dsApplyChooserQuickNeedF027/);
 assert.match(script, /DS_CHOOSER_TO_SERVICE_F027/);

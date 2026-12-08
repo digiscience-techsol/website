@@ -241,7 +241,8 @@ check('F-018 chooser signals whitelisted', ['service_chooser_start', 'service_ch
 const pricingH = read('pricing.html');
 check('F-018 pricing chooser mount + anchor', /data-ds-service-chooser/.test(pricingH) && /id="service-chooser"/.test(pricingH) && /id="pricing-cards"/.test(pricingH));
 check('F-018 variant service_chooser_f018', /service_chooser_f018/.test(pricingH));
-check('F-027 chooser quick need on pricing', /chooser_quick_f027/.test(pricingH) && /id="pricing-quick-need"/.test(pricingH) && /dsApplyChooserQuickNeedF027/.test(script));
+check('F-027 chooser quick need on pricing', /chooser_quick_f027/.test(pricingH) && /id="pricing-inline-enquiry-f050"/.test(pricingH) && /dsApplyChooserQuickNeedF027/.test(script));
+check('F-050 inline pricing enquiry', /inline_pricing_f050/.test(pricingH) && /pricingInlineForm/.test(pricingH) && /installInlineFormAbF050/.test(script));
 check('F-018 ds-chooser styles', /ds-chooser-option/.test(fs.readFileSync(path.join(root, 'services.css'), 'utf8')));
 check('F-019 cost service alias in script.js', /cost:\s*'cost-review'/.test(script) && /serviceQueryKey/.test(script));
 check('F-019 cloud-ai-cost-review CTAs use cost-review', !/contact\?service=cost#/.test(read('cloud-ai-cost-review.html')));
