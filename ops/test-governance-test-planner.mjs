@@ -118,6 +118,16 @@ test('page keeps static guidance and safe progressive enhancement without a lead
   assert.match(section, /href="\/ai-readiness-report"/);
 });
 
+test('recruiting governance intent is visible early with a labelled synthetic example', () => {
+  const html = readFileSync(new URL('../proof-assets/responsible-ai-governance-checklist.html', import.meta.url), 'utf8');
+  const rec = html.indexOf('id="ai-recruiting-governance-checklist"');
+  const faq = html.indexOf('id="ai-governance-checklist-faq"');
+  assert.ok(rec > 0 && rec < faq, 'recruiting section should appear before checklist FAQ');
+  assert.match(html, /recruiting-synthetic-example-title/);
+  assert.match(html, /Synthetic example: fictional résumé-ranking step/);
+  assert.match(html, /Status: Not run/);
+});
+
 test('governance checklist hub has contextual crawlable links to three fixed-price service URLs', () => {
   const html = readFileSync(new URL('../proof-assets/responsible-ai-governance-checklist.html', import.meta.url), 'utf8');
   assert.match(html, /id="governance-checklist-priced-services"/);
