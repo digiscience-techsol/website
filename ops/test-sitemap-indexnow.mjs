@@ -21,6 +21,19 @@ for (const [, p, lm] of entries) {
 }
 const B = '/research/ai-governance-disclosure-benchmark/';
 ok(seen.has(B), 'benchmark missing from sitemap');
+const moneyLastmod = {
+  '/pricing': '2026-12-08',
+  '/cloud-ai-cost-review': '2026-12-08',
+  '/ai-readiness-report': '2026-12-07',
+  '/ai-workflow-pilot': '2026-12-07',
+};
+const lmByPath = Object.fromEntries(entries.map(([, p, lm]) => [p, lm]));
+for (const [p, want] of Object.entries(moneyLastmod)) {
+  ok(seen.has(p), `money URL missing from sitemap: ${p}`);
+  ok(lmByPath[p] === want, `sitemap lastmod for ${p} want ${want}, got ${lmByPath[p]}`);
+}
+const robots = rd('robots.txt');
+ok(/Sitemap:\s*https:\/\/digisciencetechsol\.com\/sitemap\.xml/.test(robots), 'robots.txt must reference sitemap.xml');
 for (const f of ['llms.txt', 'llms-full.txt']) {
   const t = rd(f);
   ok(t.includes('https://digisciencetechsol.com' + B + 'scores.csv'), `${f}: scores.csv URL missing`);

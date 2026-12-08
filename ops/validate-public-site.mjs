@@ -150,6 +150,21 @@ for (const sitemapUrl of sitemapUrls) {
 if (sitemapUrls.includes('https://digisciencetechsol.com/thank-you')) {
   failures.push('sitemap.xml: includes the enquiry receipt page');
 }
+const moneySitemapLastmod = {
+  'https://digisciencetechsol.com/pricing': '2026-12-08',
+  'https://digisciencetechsol.com/cloud-ai-cost-review': '2026-12-08',
+  'https://digisciencetechsol.com/ai-readiness-report': '2026-12-07',
+  'https://digisciencetechsol.com/ai-workflow-pilot': '2026-12-07',
+};
+for (const [moneyUrl, expectedLastmod] of Object.entries(moneySitemapLastmod)) {
+  const lastmodMatch = sitemapSource.match(
+    new RegExp(`<loc>${moneyUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</loc><lastmod>([^<]*)</lastmod>`),
+  );
+  if (!lastmodMatch) failures.push(`sitemap.xml: missing fixed-price money URL ${moneyUrl}`);
+  else if (lastmodMatch[1] !== expectedLastmod) {
+    failures.push(`sitemap.xml: lastmod for ${moneyUrl} must be ${expectedLastmod} (got ${lastmodMatch[1]})`);
+  }
+}
 
 const thankYouSource = fs.readFileSync(path.join(root, 'thank-you.html'), 'utf8');
 if (!/name="robots" content="noindex/.test(thankYouSource)) {
