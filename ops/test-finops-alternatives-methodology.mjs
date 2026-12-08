@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const pages = [
-  { file: 'cloudability-alternatives.html', listId: 'finops-alternatives-compared', minItems: 6 },
-  { file: 'aws-cost-explorer-alternatives.html', listId: 'finops-alternatives-compared', minItems: 4 },
+  { file: 'cloudability-alternatives.html', listId: 'finops-alternatives-compared', minItems: 6, datePrefix: '2026-12-07' },
+  { file: 'aws-cost-explorer-alternatives.html', listId: 'finops-alternatives-compared', minItems: 4, datePrefix: '2026-12-08' },
 ];
 
 function graphFromHtml(html) {
@@ -14,8 +14,9 @@ function graphFromHtml(html) {
   return data['@graph'] ?? [data];
 }
 
-for (const { file, listId, minItems } of pages) {
-  test(`${file}: comparison methodology + ItemList JSON-LD`, () => {
+for (const page of pages) {
+  test(`${page.file}: comparison methodology + ItemList JSON-LD`, () => {
+    const { file, listId, minItems, datePrefix } = page;
     const html = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
     assert.match(html, /id="comparison-methodology"/);
     assert.match(html, /hands-on trials/i);
@@ -32,7 +33,7 @@ for (const { file, listId, minItems } of pages) {
       assert.ok(body.includes(name.slice(0, 12)), `on-page text missing for ItemList name: ${li.name}`);
     }
     const webPage = graph.find((n) => n['@type'] === 'WebPage');
-    assert.match(webPage?.dateModified || '', /^2026-12-07/);
+    assert.match(webPage?.dateModified || '', new RegExp(`^${datePrefix}`));
     assert.ok(!graph.some((n) => n['@type'] === 'Review' || n.aggregateRating), 'no competitor Review markup');
   });
 }
