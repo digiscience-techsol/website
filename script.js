@@ -421,6 +421,7 @@ const DS_FUNNEL_MAP = {
   'click_chooser_nav_ai-workflow-pilot': 'click_chooser_nav_ai-workflow-pilot',
   click_pricing_enquiry: 'click_pricing_enquiry',
   click_rfq_guide_enquiry: 'click_rfq_guide_enquiry',
+  click_landing_zone_enquiry: 'click_landing_zone_enquiry',
   scroll_nudge_open: 'prompt_shown', email_capture_open: 'prompt_shown',
   scroll_nudge_dismiss: 'prompt_dismiss', email_capture_dismiss: 'prompt_dismiss',
   scroll_nudge_click: 'prompt_accept', email_capture_tool_click: 'prompt_accept',
@@ -607,7 +608,7 @@ dsNoteIntentPage();
 
 const trackEvent = (eventName, params = {}) => {
   if (!eventName) return;
-  if (eventName === 'click_whatsapp' || eventName === 'click_booking' || eventName === 'click_rfq_guide_enquiry' || eventName.startsWith('click_service_')) {
+  if (eventName === 'click_whatsapp' || eventName === 'click_booking' || eventName === 'click_rfq_guide_enquiry' || eventName === 'click_landing_zone_enquiry' || eventName.startsWith('click_service_')) {
     const now = Date.now();
     if (dsSigSeen[eventName] && now - dsSigSeen[eventName] < DS_CLICK_DEDUPE_MS) return;
     dsSigSeen[eventName] = now;
@@ -1129,6 +1130,24 @@ const dsFinopsContext = (rawPath) => {
         rfqGuideEnquiry: true,
       },
       stickyExtra: { label: 'Cost review', href: '/contact?service=cost-review#lead-form', track: 'service' },
+      nudge: null,
+    };
+  }
+  // F-045: Landing zone readiness guide — priced cost-review enquiry sticky (variant landing_zone_f045 on guide index).
+  if (p === '/guides/azure-aws-ai-landing-zone-readiness') {
+    const waText = 'Hi DigiScience, I read your AWS/Azure AI landing zone checklist and want to scope a cloud cost review or pilot path. (ref: /guides/azure-aws-ai-landing-zone-readiness)';
+    return {
+      kind: 'landing_zone_guide', path: p, waText,
+      stickyScrollRatio: 0.18,
+      stickyLabel: 'Fixed-price after landing zone gaps:',
+      stickyPrimary: {
+        label: 'Start cost review enquiry',
+        href: '/contact?service=cost-review#lead-form',
+        track: 'service',
+        clickEvent: 'click_service_cost-review',
+        landingZoneGuideEnquiry: true,
+      },
+      stickyExtra: { label: 'Workflow pilot', href: '/contact?service=ai-workflow-pilot#lead-form', track: 'service' },
       nudge: null,
     };
   }
@@ -2311,6 +2330,14 @@ document.querySelectorAll('[data-track]').forEach((element) => {
         page_path: window.location.pathname,
       });
     }
+    if (element.getAttribute('data-ds-landing-zone-enquiry') === '1') {
+      trackEvent('click_landing_zone_enquiry', {
+        event_label: 'in_body',
+        service: 'cost-review',
+        source: 'in_body',
+        page_path: window.location.pathname,
+      });
+    }
   });
 });
 
@@ -2527,8 +2554,8 @@ const initStickyConversionBar = () => {
 
   const ctx = dsFinopsContext(p);
   const bar = document.createElement('aside');
-  bar.className = `ds-sticky-cta${ctx && (ctx.kind === 'service' || ctx.kind === 'home' || ctx.kind === 'pricing' || ctx.kind === 'rfq_guide') ? ' ds-service-sticky' : ''}`;
-  bar.setAttribute('aria-label', ctx && (ctx.kind === 'service' || ctx.kind === 'home' || ctx.kind === 'pricing' || ctx.kind === 'rfq_guide') ? 'Get started or book a call' : 'Quick booking and WhatsApp contact');
+  bar.className = `ds-sticky-cta${ctx && (ctx.kind === 'service' || ctx.kind === 'home' || ctx.kind === 'pricing' || ctx.kind === 'rfq_guide' || ctx.kind === 'landing_zone_guide') ? ' ds-service-sticky' : ''}`;
+  bar.setAttribute('aria-label', ctx && (ctx.kind === 'service' || ctx.kind === 'home' || ctx.kind === 'pricing' || ctx.kind === 'rfq_guide' || ctx.kind === 'landing_zone_guide') ? 'Get started or book a call' : 'Quick booking and WhatsApp contact');
   bar.hidden = true;
   const waIntent = (ctx && ctx.waText) || 'Hi DigiScience, I want to discuss one AI or cloud problem';
   const stickyPrimary = (ctx && ctx.stickyPrimary) || { label: 'Book a 30-minute call', href: DS_BOOK_URL, track: 'booking' };
@@ -2571,6 +2598,14 @@ const initStickyConversionBar = () => {
         trackEvent('click_rfq_guide_enquiry', {
           event_label: 'sticky_bar',
           service: 'ai-workflow-pilot',
+          source: 'sticky_bar',
+          page_path: p,
+        });
+      }
+      if (stickyPrimary.landingZoneGuideEnquiry || p === '/guides/azure-aws-ai-landing-zone-readiness') {
+        trackEvent('click_landing_zone_enquiry', {
+          event_label: 'sticky_bar',
+          service: 'cost-review',
           source: 'sticky_bar',
           page_path: p,
         });
