@@ -426,6 +426,7 @@ const DS_FUNNEL_MAP = {
   click_azure_hub_enquiry: 'click_azure_hub_enquiry',
   click_aws_hub_enquiry: 'click_aws_hub_enquiry',
   click_aws_audit_guide_enquiry: 'click_aws_audit_guide_enquiry',
+  click_manufacturing_guide_enquiry: 'click_manufacturing_guide_enquiry',
   click_alt_sticky_enquiry: 'click_alt_sticky_enquiry',
   click_waste_estimator_enquiry: 'click_waste_estimator_enquiry',
   click_home_service_enquiry: 'click_home_service_enquiry',
@@ -622,7 +623,7 @@ dsNoteIntentPage();
 
 const trackEvent = (eventName, params = {}) => {
   if (!eventName) return;
-  if (eventName === 'click_whatsapp' || eventName === 'click_booking' || eventName === 'click_rfq_guide_enquiry' || eventName === 'click_landing_zone_enquiry' || eventName === 'click_azure_hub_enquiry' || eventName === 'click_aws_hub_enquiry' || eventName === 'click_aws_audit_guide_enquiry' || eventName === 'click_alt_sticky_enquiry' || eventName === 'click_waste_estimator_enquiry' || eventName === 'click_home_service_enquiry' || eventName === 'click_checklist_readiness_enquiry' || eventName === 'click_checklist_scorecard_hop' || eventName === 'click_free_resource_enquiry' || eventName === 'chat_service_handoff_click' || eventName === 'chat_service_link_click' || eventName === 'click_scorecard_band_service' || eventName.startsWith('click_service_')) {
+  if (eventName === 'click_whatsapp' || eventName === 'click_booking' || eventName === 'click_rfq_guide_enquiry' || eventName === 'click_landing_zone_enquiry' || eventName === 'click_azure_hub_enquiry' || eventName === 'click_aws_hub_enquiry' || eventName === 'click_aws_audit_guide_enquiry' || eventName === 'click_manufacturing_guide_enquiry' || eventName === 'click_alt_sticky_enquiry' || eventName === 'click_waste_estimator_enquiry' || eventName === 'click_home_service_enquiry' || eventName === 'click_checklist_readiness_enquiry' || eventName === 'click_checklist_scorecard_hop' || eventName === 'click_free_resource_enquiry' || eventName === 'chat_service_handoff_click' || eventName === 'chat_service_link_click' || eventName === 'click_scorecard_band_service' || eventName.startsWith('click_service_')) {
     const now = Date.now();
     if (dsSigSeen[eventName] && now - dsSigSeen[eventName] < DS_CLICK_DEDUPE_MS) return;
     dsSigSeen[eventName] = now;
@@ -1278,6 +1279,24 @@ const dsFinopsContext = (rawPath) => {
         track: 'service',
         clickEvent: 'click_service_cost-review',
         landingZoneGuideEnquiry: true,
+      },
+      stickyExtra: { label: 'Workflow pilot', href: '/contact?service=ai-workflow-pilot#lead-form', track: 'service' },
+      nudge: null,
+    };
+  }
+  // F-076: Manufacturing enquiry workflow guide — priced cost-review enquiry sticky (variant manufacturing_guide_f076 on guide index).
+  if (p === '/guides/manufacturing-enquiry-workflow') {
+    const waText = 'Hi DigiScience, I read your manufacturing enquiry workflow guide and want to scope a Cloud & AI Cost Review from billing exports. (ref: /guides/manufacturing-enquiry-workflow)';
+    return {
+      kind: 'manufacturing_guide', path: p, waText,
+      stickyScrollRatio: 0.18,
+      stickyLabel: 'Cloud or LLM spend beside RFQ queues:',
+      stickyPrimary: {
+        label: 'Start cost review enquiry',
+        href: '/contact?service=cost-review#lead-form',
+        track: 'service',
+        clickEvent: 'click_service_cost-review',
+        manufacturingGuideEnquiry: true,
       },
       stickyExtra: { label: 'Workflow pilot', href: '/contact?service=ai-workflow-pilot#lead-form', track: 'service' },
       nudge: null,
@@ -2792,6 +2811,14 @@ document.querySelectorAll('[data-track]').forEach((element) => {
         page_path: window.location.pathname,
       });
     }
+    if (element.getAttribute('data-ds-manufacturing-guide-enquiry') === '1') {
+      trackEvent('click_manufacturing_guide_enquiry', {
+        event_label: 'in_body',
+        service: 'cost-review',
+        source: 'in_body',
+        page_path: window.location.pathname,
+      });
+    }
   });
 });
 
@@ -3009,7 +3036,7 @@ const initStickyConversionBar = () => {
 
   const ctx = dsFinopsContext(p);
   const bar = document.createElement('aside');
-  const dsServiceStickyKinds = new Set(['service', 'home', 'pricing', 'scorecard', 'rfq_guide', 'landing_zone_guide', 'aws_audit_guide', 'aws_hub', 'azure_hub', 'alt_finops']);
+  const dsServiceStickyKinds = new Set(['service', 'home', 'pricing', 'scorecard', 'rfq_guide', 'landing_zone_guide', 'manufacturing_guide', 'aws_audit_guide', 'aws_hub', 'azure_hub', 'alt_finops']);
   bar.className = `ds-sticky-cta${ctx && dsServiceStickyKinds.has(ctx.kind) ? ' ds-service-sticky' : ''}`;
   bar.setAttribute('aria-label', ctx && dsServiceStickyKinds.has(ctx.kind) ? 'Get started or book a call' : 'Quick booking and WhatsApp contact');
   bar.hidden = true;
@@ -3084,6 +3111,14 @@ const initStickyConversionBar = () => {
       }
       if (stickyPrimary.awsAuditGuideEnquiry || p === '/guides/aws-cost-audit-checklist') {
         trackEvent('click_aws_audit_guide_enquiry', {
+          event_label: 'sticky_bar',
+          service: 'cost-review',
+          source: 'sticky_bar',
+          page_path: p,
+        });
+      }
+      if (stickyPrimary.manufacturingGuideEnquiry || p === '/guides/manufacturing-enquiry-workflow') {
+        trackEvent('click_manufacturing_guide_enquiry', {
           event_label: 'sticky_bar',
           service: 'cost-review',
           source: 'sticky_bar',

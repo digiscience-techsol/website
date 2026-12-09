@@ -152,6 +152,7 @@ export const SIGNAL_EVENTS = new Set([
   'click_azure_hub_enquiry',
   'click_aws_hub_enquiry',
   'click_aws_audit_guide_enquiry',
+  'click_manufacturing_guide_enquiry',
   'click_alt_sticky_enquiry',
   'click_waste_estimator_enquiry',
   'click_home_service_enquiry',
