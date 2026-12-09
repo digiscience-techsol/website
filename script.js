@@ -4319,6 +4319,51 @@ installFreeResourceStripF066();
 
 installInlineFormAbF042();
 
+// F-078: Inline 3-field cost-review enquiry on AWS cost optimization hub (variant inline_aws_hub_f078_*).
+const DS_INLINE_AWS_HUB_F078_PATH = '/aws-cost-optimization';
+const DS_INLINE_AWS_HUB_F078_ANCHOR = '#aws-cost-optimization-enquiry-f078';
+const DS_INLINE_AWS_HUB_F078_SESSION = 'dsInlineAwsHubArmF078';
+const dsInlineAwsHubArmF078 = () => {
+  if (dsTrackingOptedOut()) return 'redirect';
+  try {
+    const cached = window.sessionStorage.getItem(DS_INLINE_AWS_HUB_F078_SESSION);
+    if (cached === 'inline' || cached === 'redirect') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(8, 10), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'inline' : 'redirect';
+  try { window.sessionStorage.setItem(DS_INLINE_AWS_HUB_F078_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+const installInlineFormAbF078 = () => {
+  const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  if (path !== DS_INLINE_AWS_HUB_F078_PATH) return;
+  const arm = dsInlineAwsHubArmF078();
+  const token = `inline_aws_hub_f078_${arm}`;
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\binline_aws_hub_f078_(inline|redirect)\b/.test(v)) {
+      const stripped = v.replace(/\binline_aws_hub_f078\b/g, '').replace(/\s+/g, ' ').trim();
+      document.documentElement.setAttribute('data-ds-variant', stripped ? `${stripped} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+  if (arm !== 'inline') return;
+  const panel = document.querySelector('[data-ds-f078-panel]');
+  const form = document.getElementById('awsCostOptimizationInlineForm');
+  if (panel) panel.hidden = false;
+  if (form && !form.dataset.dsFieldMarksF022) installFieldRequirementMarksF022();
+  document.querySelectorAll('a[data-ds-f078-enquiry="1"]').forEach((link) => {
+    link.setAttribute('href', DS_INLINE_AWS_HUB_F078_ANCHOR);
+    link.setAttribute('data-ds-f078-scroll', '1');
+  });
+  const stickyPrimary = document.querySelector('.ds-sticky-cta [data-ds-sticky-primary]');
+  if (stickyPrimary) {
+    stickyPrimary.setAttribute('href', DS_INLINE_AWS_HUB_F078_ANCHOR);
+    stickyPrimary.setAttribute('data-ds-f078-scroll', '1');
+  }
+};
+installInlineFormAbF078();
+
 // F-077: Scope-honesty strip above inline F-042 forms on FinOps hubs (variant alt_scope_trust_f077_*).
 const DS_ALT_SCOPE_TRUST_F077_PATHS = new Set(['/cloudability-alternatives', '/aws-cost-explorer-alternatives']);
 const DS_ALT_SCOPE_TRUST_F077_SESSION = 'dsAltScopeTrustArmF077';
