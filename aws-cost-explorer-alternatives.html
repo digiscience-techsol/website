@@ -35,6 +35,31 @@
     <p><a class="button" href="/cloud-ai-cost-review">Cloud &amp; AI Cost Review (fixed price)</a>
        <a class="button" href="/get-finops-comparison-onepager">Comparison PDF</a>
        <a class="button" href="/cloud-waste-triage">Free waste triage</a></p>
+    <section id="aws-ce-comparison-block" class="section section-tight" style="margin-top:1.25rem;padding:1.25rem;border:1px solid rgba(120,190,255,.32);border-radius:12px">
+      <h2 id="aws-ce-verdict-first-screen" style="margin-top:0">Verdict (read first)</h2>
+      <p class="serp-lead"><strong>Usually keep AWS Cost Explorer</strong>—AWS documents it as free for standard Cost Explorer views and accurate for AWS drill-down. <strong>Add FinOps SaaS</strong> when multi-cloud showback, virtual tags, or continuous anomaly workflows must run in one product. <strong>Book a fixed export audit</strong> when drill-down is fine but nobody classifies spend as act, investigate, or hold—before you renew or switch platforms. We sell only the export audit path, not a dashboard.</p>
+      <p><strong>Checked 9 December 2026.</strong> Authority links used in the table: <a href="https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html" rel="noopener">AWS Cost Explorer</a>, <a href="https://docs.aws.amazon.com/cost-management/latest/userguide/manage-ad.html" rel="noopener">AWS Cost Anomaly Detection</a>, <a href="https://opencost.io/docs/" rel="noopener">OpenCost</a> (Kubernetes allocation).</p>
+      <h3>Four AWS Cost Explorer alternatives compared</h3>
+      <table id="finops-alternatives-compared" border="1" cellpadding="8" style="border-collapse:collapse;width:100%;margin-top:.5rem">
+        <thead><tr><th>Path</th><th>Best for</th><th>Trade-off</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Stay on Cost Explorer</strong> (plus <a href="https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html" rel="noopener">AWS Budgets</a> and Cost Anomaly Detection)</td><td>Single AWS organisation; named owners and tags; authoritative AWS-native reports at no licence fee</td><td>AWS-only; allocation rules and action on findings are on your team</td></tr>
+          <tr><td><strong>FinOps and cloud cost platforms</strong></td><td>Multi-cloud allocation, showback, and alerts in one subscription when owners already exist</td><td>Licence cost and adoption—charts alone do not assign owners. See <a href="/cloudability-alternatives">Cloudability alternatives</a> for one platform family.</td></tr>
+          <tr><td><strong>Savings-share vendors</strong></td><td>Commitment coverage when usage is stable and ownership is clear</td><td>Narrow lever; fee structure and blast radius need review. See <a href="/savings-share-vs-fixed-fee-finops">savings-share vs fixed fee</a>.</td></tr>
+          <tr><td><strong>Fixed-price <a href="/cloud-ai-cost-review">Cloud &amp; AI Cost Review</a></strong> (billing export only)</td><td>Ranked savings from your export in 5 working days before buying or renewing SaaS</td><td>Not continuous monitoring; your team implements changes; we are not a Cost Explorer replacement</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section id="when-finops-saas-wins" class="section section-tight" style="margin-top:1.25rem">
+      <h2>When a FinOps SaaS platform wins</h2>
+      <p>Per AWS documentation, Cost Explorer and Anomaly Detection cover AWS-native drill-down and ML-based spend alerts. A third-party FinOps platform is worth the licence when <em>all</em> of the following are true:</p>
+      <ul>
+        <li><strong>Multi-cloud or Kubernetes showback</strong> must land in one place—e.g. AWS plus Azure/GCP lines, or pod-level allocation where <a href="https://opencost.io/docs/" rel="noopener">OpenCost</a> alone is not enough for your RBAC and chargeback model.</li>
+        <li><strong>Finance and engineering both need continuous dashboards</strong> with role-based access—not a one-time report.</li>
+        <li><strong>Named owners exist</strong> for top spend lines; the gap is tooling, not accountability.</li>
+      </ul>
+      <p><strong>When SaaS usually does <em>not</em> win:</strong> a single AWS account with accurate Cost Explorer views but no act/investigate/hold decisions (a new subscription repeats the problem), or you only need Kubernetes allocation (try OpenCost before a platform pilot).</p>
+    </section>
     <h2>What Cost Explorer already does well</h2>
     <p>Cost Explorer is built into AWS, free for standard reports, and accurate for single-account drill-down. Teams with clear owners and tags often do not need a replacement—only discipline and a decision register.</p>
     <h2>Why teams search for alternatives</h2>
@@ -65,17 +90,20 @@
       <h3>Sources read for this comparison</h3>
       <ul>
         <li><a href="https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html" rel="noopener">AWS — What is Cost Explorer?</a></li>
-        <li><a href="https://docs.aws.amazon.com/cost-management/latest/userguide/ce-forecast.html" rel="noopener">AWS — Cost Explorer capabilities</a></li>
+        <li><a href="https://docs.aws.amazon.com/cost-management/latest/userguide/manage-ad.html" rel="noopener">AWS — Cost Anomaly Detection</a></li>
+        <li><a href="https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html" rel="noopener">AWS — Managing costs with budgets</a></li>
+        <li><a href="https://opencost.io/docs/" rel="noopener">OpenCost documentation</a> (Kubernetes cost monitoring scope).</li>
         <li><a href="https://developers.google.com/search/docs/specialty/ecommerce/write-high-quality-reviews" rel="noopener">Google Search Central — high-quality reviews</a> (benefits, drawbacks, who each option suits).</li>
         <li><a href="https://developers.google.com/search/docs/fundamentals/creating-helpful-content" rel="noopener">Google Search Central — helpful content</a> (original analysis, not rewritten vendor blurbs).</li>
       </ul>
     </section>
-    <h2>Four AWS Cost Explorer alternatives compared</h2>
-    <ol id="finops-alternatives-compared">
-      <li><strong>Stay on Cost Explorer</strong> — best when owners and tags already exist; add AWS Budgets and Cost Anomaly Detection (free).</li>
-      <li><strong>FinOps / cloud cost platforms</strong> — multi-cloud allocation and alerts; still need owners. See <a href="/cloudability-alternatives">Cloudability alternatives</a> for one platform family.</li>
-      <li><strong>Savings-share vendors</strong> — commitment automation; watch blast radius and fee structure. See <a href="/savings-share-vs-fixed-fee-finops">savings-share vs fixed fee</a>.</li>
-      <li><strong>Fixed-price <a href="/cloud-ai-cost-review">Cloud &amp; AI Cost Review</a></strong> — ranked savings from your billing export in 5 working days; not a dashboard and not continuous monitoring.</li>
+    <h2>A practical decision order</h2>
+    <ol>
+      <li><strong>Can you name an owner for each top AWS spend line?</strong> If not, a fixed <a href="/cloud-ai-cost-review">billing-export review</a> ranks waste before platform shopping.</li>
+      <li><strong>Is the pain Kubernetes-only?</strong> Pilot <a href="https://opencost.io/docs/" rel="noopener">OpenCost</a> before a FinOps SaaS licence.</li>
+      <li><strong>Is spend AWS-only with working tags?</strong> Stay on Cost Explorer; add Budgets and Anomaly Detection per AWS docs.</li>
+      <li><strong>Do several clouds need showback with RBAC?</strong> Shortlist FinOps platforms and run a time-boxed pilot on real data.</li>
+      <li><strong>Is usage steady and ownership clear?</strong> Evaluate savings-share or commitment automation last.</li>
     </ol>
     <section class="section section-tight" id="aws-cost-explorer-alternatives-priced-cost-review" style="margin-top:2rem;padding:1.25rem;border:1px solid rgba(120,190,255,.28);border-radius:12px">
       <h2 style="margin-top:0">When Cost Explorer is not the bottleneck</h2>
@@ -106,7 +134,8 @@
       <li><a href="/aws-cost-optimization">AWS cost optimization</a></li>
       <li><a href="/get-cloud-cost-checklist-onepager">Decision checklist PDF</a></li>
     </ul>
-    <p>Updated 9 Dec 2026: V-196 SERP pack—renew/switch framing, replacement FAQ, meta/JSON-LD pass (export audit vs platforms); fixed-price cost-review section links to <a href="/cloud-ai-cost-review">Cloud &amp; AI Cost Review</a>.</p>
+    <p>Updated 9 Dec 2026: V-205 comparison deepen—first-screen verdict, four-path decision table with sourced vendor docs, when FinOps SaaS wins; V-196 SERP pack and cost-review links unchanged.</p>
+    <p style="font-size:.85rem;opacity:.75">Product and vendor names are trademarks of their respective owners and are used for identification only. Descriptions reflect publicly stated positioning as understood at the time of writing; confirm current features and pricing with each vendor. DigiScience does not guarantee savings.</p>
     <section class="section section-tight" data-sources>
       <p>Author: <a href="/founder">Rajiv DG</a>, Founder and CEO. <a href="/editorial-policy">Editorial and corrections policy</a>.</p>
     </section>
