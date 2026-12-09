@@ -36,7 +36,13 @@ test('ai-workflow-pilot.html: query-first SERP pack', () => {
   assert.match(html, /id="workflow-pilot-faq"/);
   assert.match(html, /class="serp-lead"/);
   assert.match(html, /id="service-facts"/);
-  assert.match(html, /ProfessionalService/);
+  assert.doesNotMatch(html, /ProfessionalService/);
+  assert.match(html, /"@type":"Product"/);
+  const block = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1];
+  const product = JSON.parse(block)['@graph'].find((n) => n['@type'] === 'Product');
+  assert.equal(product?.offers?.length, 4, 'expected 4 Product offers (INR/USD core + optional monthly)');
+  assert.ok(product.offers.some((o) => o.price === '74999' && o.priceCurrency === 'INR'));
+  assert.ok(product.offers.some((o) => o.price === '1800' && o.priceCurrency === 'USD'));
   const mainEntity = faqFromHtml();
   assert.ok(mainEntity.length >= 8, `expected ≥8 FAQ items, got ${mainEntity.length}`);
   const summaries = [...html.matchAll(/<summary>([\s\S]*?)<\/summary>/g)].map((m) => norm(m[1]));

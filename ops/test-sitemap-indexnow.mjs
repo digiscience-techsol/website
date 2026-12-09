@@ -24,8 +24,8 @@ ok(seen.has(B), 'benchmark missing from sitemap');
 const moneyLastmod = {
   '/pricing': '2026-12-08',
   '/cloud-ai-cost-review': '2026-12-09',
-  '/ai-readiness-report': '2026-12-07',
-  '/ai-workflow-pilot': '2026-12-07',
+  '/ai-readiness-report': '2026-12-09',
+  '/ai-workflow-pilot': '2026-12-09',
 };
 const lmByPath = Object.fromEntries(entries.map(([, p, lm]) => [p, lm]));
 for (const [p, want] of Object.entries(moneyLastmod)) {
@@ -52,12 +52,13 @@ ok((home.match(/href="\/cloud-ai-cost-review"/g) || []).length >= 2, 'index.html
   ok(body.includes('"price":"24999"') && body.includes('"price":"499"'), 'cloud-ai-cost-review.html: INR/USD Offer prices missing');
   ok(body.includes('id="service-facts"'), 'cloud-ai-cost-review.html: service-facts block missing');
 }
-for (const [page, price] of [
-  ['ai-readiness-report.html', '"price":"29999"'],
-  ['ai-workflow-pilot.html', '"price":"74999"'],
+for (const [page, inr, usd] of [
+  ['ai-readiness-report.html', '"price":"29999"', '"price":"799"'],
+  ['ai-workflow-pilot.html', '"price":"74999"', '"price":"1800"'],
 ]) {
   const body = rd(page);
-  ok(/ProfessionalService/.test(body) && body.includes(price), `${page}: ProfessionalService + Offer JSON-LD incomplete`);
+  ok(/"@type":"Product"/.test(body) && !/ProfessionalService/.test(body), `${page}: Product JSON-LD missing or ProfessionalService still present`);
+  ok(body.includes(inr) && body.includes(usd), `${page}: INR/USD Offer prices missing`);
   ok(body.includes('id="service-facts"'), `${page}: service-facts block missing`);
 }
 const html = rd('research/ai-governance-disclosure-benchmark/index.html');
