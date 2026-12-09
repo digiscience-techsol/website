@@ -1611,6 +1611,36 @@ const dsMarkChatPricedPathsVariantF068 = () => {
 };
 dsMarkChatPricedPathsVariantF068();
 
+// F-071: Repeat-open priced-service handoff panel (after 2nd chat_open/session) vs control (variant chat_repeat_handoff_f071_*).
+const DS_CHAT_REPEAT_HANDOFF_F071_SESSION = 'dsChatRepeatHandoffArmF071';
+const DS_CHAT_REPEAT_HANDOFF_DISMISS_F071 = 'dsChatRepeatHandoffDismissF071';
+const DS_CHAT_OPEN_COUNT_F071 = 'dsChatOpenCountF071';
+const dsChatRepeatHandoffArmF071 = () => {
+  if (dsTrackingOptedOut()) return 'control';
+  try {
+    const cached = window.sessionStorage.getItem(DS_CHAT_REPEAT_HANDOFF_F071_SESSION);
+    if (cached === 'show' || cached === 'control') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(10, 12), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'show' : 'control';
+  try { window.sessionStorage.setItem(DS_CHAT_REPEAT_HANDOFF_F071_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+const dsChatRepeatHandoffVariantTokenF071 = () => `chat_repeat_handoff_f071_${dsChatRepeatHandoffArmF071()}`;
+const dsMarkChatRepeatHandoffVariantF071 = () => {
+  const token = dsChatRepeatHandoffVariantTokenF071();
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\bchat_repeat_handoff_f071_(show|control)\b/.test(v)) {
+      const stripped = v.replace(/\bchat_repeat_handoff_f071\b/g, '').replace(/\s+/g, ' ').trim();
+      document.documentElement.setAttribute('data-ds-variant', stripped ? `${stripped} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+  return token;
+};
+dsMarkChatRepeatHandoffVariantF071();
+
 const initLeadAssistant = () => {
   if (document.querySelector('.ai-assistant-panel')) return;
 
@@ -1720,6 +1750,7 @@ const initLeadAssistant = () => {
   const transcript = [];
   const chatHandoffArmF047 = dsChatHandoffArmF047();
   const chatPricedPathsArmF068 = dsChatPricedPathsArmF068();
+  const chatRepeatHandoffArmF071 = dsChatRepeatHandoffArmF071();
 
   const dsChatHandoffDismissedF047 = () => {
     try { return sessionStorage.getItem(DS_CHAT_HANDOFF_DISMISS_F047) === '1'; } catch { return false; }
@@ -1752,6 +1783,61 @@ const initLeadAssistant = () => {
       });
     });
     host.insertBefore(row, quickActions);
+  };
+
+  const dsChatRepeatHandoffDismissedF071 = () => {
+    try { return sessionStorage.getItem(DS_CHAT_REPEAT_HANDOFF_DISMISS_F071) === '1'; } catch { return false; }
+  };
+  const dsBumpChatOpenCountF071 = () => {
+    try {
+      const n = parseInt(sessionStorage.getItem(DS_CHAT_OPEN_COUNT_F071) || '0', 10) + 1;
+      sessionStorage.setItem(DS_CHAT_OPEN_COUNT_F071, String(n));
+      return n;
+    } catch {
+      return 1;
+    }
+  };
+  const mountChatRepeatHandoffF071 = (openCount) => {
+    if (
+      chatRepeatHandoffArmF071 !== 'show' ||
+      openCount < 2 ||
+      dsChatRepeatHandoffDismissedF071() ||
+      panel.querySelector('.ai-chat-repeat-handoff-f071') ||
+      panel.querySelector('.ai-chat-handoff-f047')
+    ) {
+      return;
+    }
+    panel.classList.add('has-repeat-handoff-f071');
+    const block = document.createElement('div');
+    block.className = 'ai-chat-repeat-handoff-f071';
+    block.setAttribute('role', 'region');
+    block.setAttribute('aria-label', 'Pick a fixed-price enquiry');
+    block.innerHTML = `
+      <p class="ai-chat-repeat-handoff-lead">Welcome back—choose a fixed-price offer to open the short form (no auto-submit).</p>
+      <div class="ai-chat-repeat-handoff-links">
+        <a href="/contact?service=cost-review#lead-form" data-ds-chat-repeat-service="cost-review">Cloud &amp; AI Cost Review · ₹24,999 / $499</a>
+        <a href="/contact?service=ai-readiness-report#lead-form" data-ds-chat-repeat-service="ai-readiness-report">AI Readiness Report · ₹29,999 / $799</a>
+        <a href="/contact?service=ai-workflow-pilot#lead-form" data-ds-chat-repeat-service="ai-workflow-pilot">AI Workflow Pilot · from ₹74,999 / $1,800</a>
+      </div>
+      <button type="button" class="ai-chat-repeat-handoff-dismiss">Not now</button>
+    `;
+    block.querySelector('.ai-chat-repeat-handoff-dismiss').addEventListener('click', () => {
+      try { sessionStorage.setItem(DS_CHAT_REPEAT_HANDOFF_DISMISS_F071, '1'); } catch { /* ignore */ }
+      block.remove();
+      panel.classList.remove('has-repeat-handoff-f071');
+    });
+    block.querySelectorAll('a[data-ds-chat-repeat-service]').forEach((link) => {
+      link.addEventListener('click', () => {
+        const service = link.getAttribute('data-ds-chat-repeat-service') || '';
+        trackEvent('chat_service_link_click', {
+          service,
+          page_path: window.location.pathname,
+          variant: dsChatRepeatHandoffVariantTokenF071(),
+          handoff: 'repeat_open'
+        });
+      });
+    });
+    messages.parentElement.insertBefore(block, messages);
   };
 
   const mountChatServiceHandoffF047 = () => {
@@ -2192,13 +2278,16 @@ const initLeadAssistant = () => {
     panel.classList.toggle('open', open);
     toggle.setAttribute('aria-expanded', String(open));
     if (open) {
+      const openCountF071 = dsBumpChatOpenCountF071();
       trackEvent('chat_open', {
         source,
         page_path: window.location.pathname,
-        variant: `${dsChatHandoffVariantTokenF047()} ${dsChatPricedPathsVariantTokenF068()}`.trim()
+        open_count: openCountF071,
+        variant: `${dsChatHandoffVariantTokenF047()} ${dsChatPricedPathsVariantTokenF068()} ${dsChatRepeatHandoffVariantTokenF071()}`.trim()
       });
       mountChatPricedPathsF068();
       mountChatServiceHandoffF047();
+      mountChatRepeatHandoffF071(openCountF071);
       window.setTimeout(() => questionInput.focus(), 120);
     }
   };
