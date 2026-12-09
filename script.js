@@ -4251,6 +4251,63 @@ const installInlineFormAbF050 = () => {
 };
 installInlineFormAbF050();
 
+// F-074: On /pricing inline arm, map URL hash (#cost-review, #readiness, #pilot) to F-027 quick-need service match (variant pricing_hash_sync_f074_*).
+const DS_PRICING_HASH_SYNC_F074_SESSION = 'dsPricingHashSyncF074Arm';
+const DS_PRICING_HASH_TO_CHOOSER_F074 = {
+  'cost-review': 'cost',
+  readiness: 'readiness',
+  pilot: 'pilot',
+};
+const dsPricingHashSyncArmF074 = () => {
+  if (dsTrackingOptedOut()) return 'control';
+  try {
+    const cached = window.sessionStorage.getItem(DS_PRICING_HASH_SYNC_F074_SESSION);
+    if (cached === 'sync' || cached === 'control') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(1, 3), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'sync' : 'control';
+  try { window.sessionStorage.setItem(DS_PRICING_HASH_SYNC_F074_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+const dsParsePricingServiceHashF074 = () => {
+  const raw = String(window.location.hash || '').replace(/^#/, '').trim().toLowerCase();
+  if (!raw || raw === 'pricing-quick-need' || raw === 'pricing-inline-enquiry-f050') return null;
+  return DS_PRICING_HASH_TO_CHOOSER_F074[raw] ? raw : null;
+};
+const dsApplyPricingHashSyncF074 = () => {
+  const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  if (path !== '/pricing') return;
+  if (dsPricingHashSyncArmF074() !== 'sync') return;
+  if (dsInlineFormArmF050() !== 'inline') return;
+  const hashKey = dsParsePricingServiceHashF074();
+  if (!hashKey) return;
+  const chooserKey = DS_PRICING_HASH_TO_CHOOSER_F074[hashKey];
+  if (!chooserKey) return;
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\bpricing_hash_sync_f074_sync\b/.test(v)) {
+      document.documentElement.setAttribute('data-ds-variant', v ? `${v} pricing_hash_sync_f074_sync` : 'pricing_hash_sync_f074_sync');
+    }
+  } catch { /* ignore */ }
+  dsApplyChooserQuickNeedF027(chooserKey);
+};
+const installPricingHashSyncF074 = () => {
+  const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  if (path !== '/pricing') return;
+  const arm = dsPricingHashSyncArmF074();
+  const token = `pricing_hash_sync_f074_${arm}`;
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\bpricing_hash_sync_f074_(sync|control)\b/.test(v)) {
+      const stripped = v.replace(/\bpricing_hash_sync_f074\b/g, '').replace(/\s+/g, ' ').trim();
+      document.documentElement.setAttribute('data-ds-variant', stripped ? `${stripped} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+  dsApplyPricingHashSyncF074();
+  window.addEventListener('hashchange', () => { dsApplyPricingHashSyncF074(); });
+};
+
 // F-031: Honest one-line contact CTA after governance checklist planner CSV/JSON download (variant post_download_cta_f031_*).
 const DS_POST_DOWNLOAD_CTA_F031_SESSION = 'dsPostDownloadCtaArmF031';
 const dsPostDownloadCtaArmF031 = () => {
@@ -5446,3 +5503,4 @@ const installServiceChooserF018 = () => {
   render();
 };
 installServiceChooserF018();
+installPricingHashSyncF074();
