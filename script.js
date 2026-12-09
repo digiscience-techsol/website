@@ -5397,6 +5397,51 @@ const installScorecardTrueProofF059 = () => {
 };
 installScorecardTrueProofF059();
 
+// F-058: Compact below-submit trust on scorecard optional gap-report form (50% show vs control).
+const DS_SCORECARD_SUBMIT_TRUST_F058_SESSION = 'dsScorecardSubmitTrustArmF058';
+const dsScorecardSubmitTrustMarkupF058 = () =>
+  `<p class="sc-submit-trust-f058"><strong>Purpose:</strong> ${DS_TRUST_PURPOSE.scorecard_lead_form} <a href="/privacy">How enquiry data is used (DPDP)</a>. <strong>After you send:</strong> on-screen confirmation; when inbound email replies resume we aim to email your gap report within 2 business days. You can <a href="/privacy">request correction or deletion</a> of enquiry data anytime.</p>`;
+const dsScorecardSubmitTrustArmF058 = () => {
+  if (dsTrackingOptedOut()) return 'control';
+  try {
+    const cached = window.sessionStorage.getItem(DS_SCORECARD_SUBMIT_TRUST_F058_SESSION);
+    if (cached === 'show' || cached === 'control') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(3, 5), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'show' : 'control';
+  try { window.sessionStorage.setItem(DS_SCORECARD_SUBMIT_TRUST_F058_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+const installScorecardSubmitTrustF058 = () => {
+  const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  if (path !== '/ai-governance-readiness-scorecard') return;
+  const arm = dsScorecardSubmitTrustArmF058();
+  const token = `scorecard_submit_trust_f058_${arm}`;
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\bscorecard_submit_trust_f058_(show|control)\b/.test(v)) {
+      const stripped = v.replace(/\bscorecard_submit_trust_f058\b/g, '').replace(/\s+/g, ' ').trim();
+      document.documentElement.setAttribute('data-ds-variant', stripped ? `${stripped} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+  if (arm !== 'show') return;
+  const lead = document.getElementById('scLead');
+  if (!lead || lead.querySelector('[data-ds-f058-trust]')) return;
+  const submit = lead.querySelector('button[type="submit"]');
+  if (!submit) return;
+  const wrap = document.createElement('div');
+  wrap.className = 'sc-submit-trust-wrap-f058';
+  wrap.dataset.dsF058Trust = '1';
+  wrap.setAttribute('role', 'note');
+  wrap.setAttribute('aria-label', 'What happens when you request the gap report');
+  wrap.innerHTML = dsScorecardSubmitTrustMarkupF058();
+  const note = lead.querySelector('#scNote');
+  if (note) submit.parentNode.insertBefore(wrap, note);
+  else submit.insertAdjacentElement('afterend', wrap);
+};
+installScorecardSubmitTrustF058();
+
 // F-052: Show priced /contact?service= chips inside #home-service-discovery (50% chips arm).
 const installHomeDiscoveryChipsF052 = () => {
   const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
