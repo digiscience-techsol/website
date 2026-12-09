@@ -14,6 +14,8 @@ test('AWS Cost Explorer alternatives page has hero serp-lead and export-audit me
     html,
     /meta name="description" content="[^"]*AWS Cost Explorer alternatives[^"]*billing-export[^"]*24,999 \/ \$499/,
   );
+  assert.match(html, /renew or switch/i);
+  assert.match(html, /Is DigiScience an AWS Cost Explorer replacement/i);
   assert.match(html, /id="finops-alternatives-faq"/);
   const faqBlock = html.slice(
     html.indexOf('id="finops-alternatives-faq"'),
