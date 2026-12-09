@@ -167,6 +167,7 @@ check('F-043 aws_hub kind in ds-service-sticky', /ctx\.kind === 'aws_hub'/.test(
 check('F-078 inline_aws_hub_f078 wired', /installInlineFormAbF078/.test(script) && /data-ds-f078-panel/.test(read('aws-cost-optimization.html')));
 check('F-080 inline_readiness_hub_f080 wired', /installInlineFormAbF080/.test(script) && /data-ds-f080-panel/.test(read('ai-readiness-report.html')));
 check('F-081 inline_cost_review_f081 wired', /installInlineFormAbF081/.test(script) && /data-ds-f081-panel/.test(read('cloud-ai-cost-review.html')));
+check('F-082 inline_research_f082 wired', /installInlineFormAbF082/.test(script) && /data-ds-f082-panel/.test(read('research/finops-export-review-scope-2026/index.html')));
 check('F-046 azure_hub_f046 variant', /azure_hub_f046/.test(read('azure-cost-optimization.html')));
 check('F-046 click_azure_hub_enquiry whitelisted', SIGNAL_EVENTS.has('click_azure_hub_enquiry'));
 check('F-046 azure_hub kind in ds-service-sticky', /ctx\.kind === 'azure_hub'/.test(script));

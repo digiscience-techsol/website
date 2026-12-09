@@ -4558,6 +4558,46 @@ const installInlineFormAbF081 = () => {
 };
 installInlineFormAbF081();
 
+// F-082: Inline 3-field cost-review enquiry on /research/finops-export-review-scope-2026 (variant inline_research_f082_*; mirrors F-078).
+const DS_INLINE_RESEARCH_F082_PATH = '/research/finops-export-review-scope-2026';
+const DS_INLINE_RESEARCH_F082_ANCHOR = '#finops-export-scope-enquiry-f082';
+const DS_INLINE_RESEARCH_F082_SESSION = 'dsInlineResearchArmF082';
+const dsInlineResearchArmF082 = () => {
+  if (dsTrackingOptedOut()) return 'redirect';
+  try {
+    const cached = window.sessionStorage.getItem(DS_INLINE_RESEARCH_F082_SESSION);
+    if (cached === 'inline' || cached === 'redirect') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(4, 6), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'inline' : 'redirect';
+  try { window.sessionStorage.setItem(DS_INLINE_RESEARCH_F082_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+const installInlineFormAbF082 = () => {
+  const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  if (path !== DS_INLINE_RESEARCH_F082_PATH) return;
+  const arm = dsInlineResearchArmF082();
+  const token = `inline_research_f082_${arm}`;
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\binline_research_f082_(inline|redirect)\b/.test(v)) {
+      const stripped = v.replace(/\binline_research_f082\b/g, '').replace(/\s+/g, ' ').trim();
+      document.documentElement.setAttribute('data-ds-variant', stripped ? `${stripped} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+  if (arm !== 'inline') return;
+  const panel = document.querySelector('[data-ds-f082-panel]');
+  const form = document.getElementById('finopsExportScopeInlineFormF082');
+  if (panel) panel.hidden = false;
+  if (form && !form.dataset.dsFieldMarksF022) installFieldRequirementMarksF022();
+  document.querySelectorAll('a[data-ds-f082-enquiry="1"]').forEach((link) => {
+    link.setAttribute('href', DS_INLINE_RESEARCH_F082_ANCHOR);
+    link.setAttribute('data-ds-f082-scroll', '1');
+  });
+};
+installInlineFormAbF082();
+
 // F-077: Scope-honesty strip above inline F-042 forms on FinOps hubs (variant alt_scope_trust_f077_*).
 const DS_ALT_SCOPE_TRUST_F077_PATHS = new Set(['/cloudability-alternatives', '/aws-cost-explorer-alternatives']);
 const DS_ALT_SCOPE_TRUST_F077_SESSION = 'dsAltScopeTrustArmF077';
