@@ -164,6 +164,7 @@ check('F-049 estimator enquiry contact href', /\/contact\?service=cost-review#le
 check('F-043 aws_hub_f043 variant', /aws_hub_f043/.test(read('aws-cost-optimization.html')));
 check('F-043 click_aws_hub_enquiry whitelisted', SIGNAL_EVENTS.has('click_aws_hub_enquiry'));
 check('F-043 aws_hub kind in ds-service-sticky', /ctx\.kind === 'aws_hub'/.test(script));
+check('F-078 inline_aws_hub_f078 wired', /installInlineFormAbF078/.test(script) && /data-ds-f078-panel/.test(read('aws-cost-optimization.html')));
 check('F-046 azure_hub_f046 variant', /azure_hub_f046/.test(read('azure-cost-optimization.html')));
 check('F-046 click_azure_hub_enquiry whitelisted', SIGNAL_EVENTS.has('click_azure_hub_enquiry'));
 check('F-046 azure_hub kind in ds-service-sticky', /ctx\.kind === 'azure_hub'/.test(script));
