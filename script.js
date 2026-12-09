@@ -434,6 +434,7 @@ const DS_FUNNEL_MAP = {
   chat_service_handoff_click: 'chat_service_handoff_click',
   chat_service_link_click: 'chat_service_link_click',
   click_scorecard_band_service: 'click_scorecard_band_service',
+  click_scorecard_email_bridge: 'click_scorecard_email_bridge',
   scroll_nudge_open: 'prompt_shown', email_capture_open: 'prompt_shown',
   scroll_nudge_dismiss: 'prompt_dismiss', email_capture_dismiss: 'prompt_dismiss',
   scroll_nudge_click: 'prompt_accept', email_capture_tool_click: 'prompt_accept',
@@ -4876,6 +4877,103 @@ const installScorecardFormFocusF072 = () => {
   });
 };
 installScorecardFormFocusF072();
+
+// F-073: Priced readiness/cost chips after optional gap-report email step (50% show vs control).
+const DS_SCORECARD_EMAIL_BRIDGE_F073_SESSION = 'dsScorecardEmailBridgeArmF073';
+const DS_SCORECARD_EMAIL_BRIDGE_CHIPS_F073 = [
+  {
+    service: 'ai-readiness-report',
+    label: 'AI Readiness Report · ₹29,999 / $799',
+    href: '/contact?service=ai-readiness-report#lead-form',
+    clickEvent: 'click_service_ai-readiness-report',
+  },
+  {
+    service: 'cost-review',
+    label: 'Cloud & AI Cost Review · ₹24,999 / $499',
+    href: '/contact?service=cost-review#lead-form',
+    clickEvent: 'click_service_cost-review',
+  },
+];
+const dsScorecardEmailBridgeArmF073 = () => {
+  if (dsTrackingOptedOut()) return 'control';
+  try {
+    const cached = window.sessionStorage.getItem(DS_SCORECARD_EMAIL_BRIDGE_F073_SESSION);
+    if (cached === 'show' || cached === 'control') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(12, 14), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'show' : 'control';
+  try { window.sessionStorage.setItem(DS_SCORECARD_EMAIL_BRIDGE_F073_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+const installScorecardEmailBridgeF073 = () => {
+  const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  if (path !== '/ai-governance-readiness-scorecard') return;
+  const arm = dsScorecardEmailBridgeArmF073();
+  const token = `scorecard_email_bridge_f073_${arm}`;
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\bscorecard_email_bridge_f073_(show|control)\b/.test(v)) {
+      const stripped = v.replace(/\bscorecard_email_bridge_f073\b/g, '').replace(/\s+/g, ' ').trim();
+      document.documentElement.setAttribute('data-ds-variant', stripped ? `${stripped} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+  if (arm !== 'show') return;
+  const reportOpt = document.getElementById('scReportOpt');
+  const lead = document.getElementById('scLead');
+  if (!reportOpt || !lead) return;
+  let bridge = reportOpt.querySelector('[data-ds-f073-bridge]');
+  if (!bridge) {
+    bridge = document.createElement('div');
+    bridge.className = 'sc-bridge-f073 sc-noprint';
+    bridge.dataset.dsF073Bridge = '1';
+    bridge.hidden = true;
+    bridge.innerHTML = '<p>Fixed-price follow-ups (optional enquiry — score stays on this page):</p><div class="sc-chip-row"></div>';
+    const row = bridge.querySelector('.sc-chip-row');
+    DS_SCORECARD_EMAIL_BRIDGE_CHIPS_F073.forEach((chip) => {
+      const a = document.createElement('a');
+      a.href = chip.href;
+      a.textContent = chip.label;
+      a.dataset.dsF073Service = chip.service;
+      row.appendChild(a);
+    });
+    const anchor = reportOpt.querySelector('p.sc-note');
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(bridge, anchor);
+    else reportOpt.appendChild(bridge);
+    bridge.querySelectorAll('a[data-ds-f073-service]').forEach((link) => {
+      if (link.dataset.dsF073Wired) return;
+      link.dataset.dsF073Wired = '1';
+      link.addEventListener('click', () => {
+        const service = link.dataset.dsF073Service || '';
+        const chip = DS_SCORECARD_EMAIL_BRIDGE_CHIPS_F073.find((c) => c.service === service);
+        trackEvent('click_scorecard_email_bridge', {
+          service,
+          variant: token,
+          page_path: path,
+          source: 'scorecard_optional_email',
+        });
+        if (chip) {
+          trackEvent(chip.clickEvent, {
+            service,
+            source: 'scorecard_email_bridge_f073',
+            variant: token,
+          });
+        }
+      });
+    });
+  }
+  const revealBridge = () => {
+    if (!bridge) return;
+    bridge.hidden = false;
+  };
+  reportOpt.addEventListener('toggle', () => {
+    if (reportOpt.open) revealBridge();
+  });
+  lead.addEventListener('submit', () => {
+    window.setTimeout(revealBridge, 400);
+  }, true);
+};
+installScorecardEmailBridgeF073();
 
 // F-052: Show priced /contact?service= chips inside #home-service-discovery (50% chips arm).
 const installHomeDiscoveryChipsF052 = () => {

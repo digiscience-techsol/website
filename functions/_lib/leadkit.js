@@ -160,6 +160,7 @@ export const SIGNAL_EVENTS = new Set([
   'chat_service_handoff_click',
   'chat_service_link_click',
   'click_scorecard_band_service',
+  'click_scorecard_email_bridge',
   'intent_combo'
 ]);
 export const INTENT_PAGES = new Set(['pricing', 'design_partner', 'scorecard', 'assessment']);
