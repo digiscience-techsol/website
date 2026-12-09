@@ -1,5 +1,7 @@
 .governance-planner { scroll-margin-top: 6rem; }
 .governance-planner [hidden] { display: none !important; }
+.governance-scorecard-strip { margin: 12px 0 4px; padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(120, 190, 255, .35); background: rgba(12, 28, 52, .55); }
+.governance-scorecard-strip a { font-weight: 700; text-underline-offset: 2px; }
 .governance-hero-enquiry-pair { display: flex; flex-direction: column; gap: .75rem; margin-top: .5rem; }
 @media (min-width: 768px) {
   .governance-hero-enquiry-pair { flex-direction: row; align-items: flex-start; gap: 1rem; }

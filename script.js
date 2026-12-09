@@ -430,6 +430,7 @@ const DS_FUNNEL_MAP = {
   click_waste_estimator_enquiry: 'click_waste_estimator_enquiry',
   click_home_service_enquiry: 'click_home_service_enquiry',
   click_checklist_readiness_enquiry: 'click_checklist_readiness_enquiry',
+  click_checklist_scorecard_hop: 'click_checklist_scorecard_hop',
   click_free_resource_enquiry: 'click_free_resource_enquiry',
   chat_service_handoff_click: 'chat_service_handoff_click',
   chat_service_link_click: 'chat_service_link_click',
@@ -621,7 +622,7 @@ dsNoteIntentPage();
 
 const trackEvent = (eventName, params = {}) => {
   if (!eventName) return;
-  if (eventName === 'click_whatsapp' || eventName === 'click_booking' || eventName === 'click_rfq_guide_enquiry' || eventName === 'click_landing_zone_enquiry' || eventName === 'click_azure_hub_enquiry' || eventName === 'click_aws_hub_enquiry' || eventName === 'click_aws_audit_guide_enquiry' || eventName === 'click_alt_sticky_enquiry' || eventName === 'click_waste_estimator_enquiry' || eventName === 'click_home_service_enquiry' || eventName === 'click_checklist_readiness_enquiry' || eventName === 'click_free_resource_enquiry' || eventName === 'chat_service_handoff_click' || eventName === 'chat_service_link_click' || eventName === 'click_scorecard_band_service' || eventName.startsWith('click_service_')) {
+  if (eventName === 'click_whatsapp' || eventName === 'click_booking' || eventName === 'click_rfq_guide_enquiry' || eventName === 'click_landing_zone_enquiry' || eventName === 'click_azure_hub_enquiry' || eventName === 'click_aws_hub_enquiry' || eventName === 'click_aws_audit_guide_enquiry' || eventName === 'click_alt_sticky_enquiry' || eventName === 'click_waste_estimator_enquiry' || eventName === 'click_home_service_enquiry' || eventName === 'click_checklist_readiness_enquiry' || eventName === 'click_checklist_scorecard_hop' || eventName === 'click_free_resource_enquiry' || eventName === 'chat_service_handoff_click' || eventName === 'chat_service_link_click' || eventName === 'click_scorecard_band_service' || eventName.startsWith('click_service_')) {
     const now = Date.now();
     if (dsSigSeen[eventName] && now - dsSigSeen[eventName] < DS_CLICK_DEDUPE_MS) return;
     dsSigSeen[eventName] = now;
@@ -4377,6 +4378,47 @@ const installChecklistReadinessCtaF053 = () => {
   }
 };
 installChecklistReadinessCtaF053();
+
+// F-065: Above-fold scorecard self-check strip on governance checklist (variant checklist_scorecard_f065_*).
+const DS_CHECKLIST_SCORECARD_F065_SESSION = 'dsChecklistScorecardArmF065';
+const dsChecklistScorecardArmF065 = () => {
+  if (dsTrackingOptedOut()) return 'hide';
+  try {
+    const cached = window.sessionStorage.getItem(DS_CHECKLIST_SCORECARD_F065_SESSION);
+    if (cached === 'show' || cached === 'hide') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(14, 16), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'show' : 'hide';
+  try { window.sessionStorage.setItem(DS_CHECKLIST_SCORECARD_F065_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+const installChecklistScorecardStripF065 = () => {
+  const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  if (path !== '/proof-assets/responsible-ai-governance-checklist') return;
+  const arm = dsChecklistScorecardArmF065();
+  const token = `checklist_scorecard_f065_${arm}`;
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\bchecklist_scorecard_f065_(show|hide)\b/.test(v)) {
+      const stripped = v.replace(/\bchecklist_scorecard_f065\b/g, '').replace(/\s+/g, ' ').trim();
+      document.documentElement.setAttribute('data-ds-variant', stripped ? `${stripped} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+  const strip = document.querySelector('[data-ds-f065-strip]');
+  if (!strip || arm !== 'show') return;
+  strip.hidden = false;
+  const link = strip.querySelector('[data-ds-f065-scorecard]');
+  if (link && !link.dataset.dsF065Wired) {
+    link.dataset.dsF065Wired = '1';
+    link.addEventListener('click', () => trackEvent('click_checklist_scorecard_hop', {
+      event_label: 'governance_checklist_scorecard_strip',
+      link_url: link.getAttribute('href') || '',
+      variant: token
+    }));
+  }
+};
+installChecklistScorecardStripF065();
 
 // F-054: Inline 3-field readiness enquiry at end of governance checklist vs redirect control (variant inline_checklist_f054_*).
 const DS_INLINE_CHECKLIST_F054_PATH = '/proof-assets/responsible-ai-governance-checklist';
