@@ -118,6 +118,21 @@ test('page keeps static guidance and safe progressive enhancement without a lead
   assert.match(section, /href="\/ai-readiness-report"/);
 });
 
+test('ai cost governance checklist intent is visible in page hero before planner', () => {
+  const html = readFileSync(new URL('../proof-assets/responsible-ai-governance-checklist.html', import.meta.url), 'utf8');
+  const heroStart = html.indexOf('page-hero');
+  const heroEnd = html.indexOf('</section>', heroStart);
+  assert.ok(heroStart > 0 && heroEnd > heroStart, 'page hero section');
+  const hero = html.slice(heroStart, heroEnd);
+  const plannerAt = html.indexOf('id="governance-planner"');
+  assert.ok(heroEnd < plannerAt, 'hero should end before planner');
+  assert.match(hero, /AI cost governance checklist/i);
+  assert.match(hero, /href="#ai-cost-governance-checklist"/);
+  assert.match(hero, /billing export/i);
+  assert.match(hero, /href="\/cloud-ai-cost-review"/);
+  assert.match(hero, /price-val[^>]*data-ds-inr="₹24,999"/);
+});
+
 test('recruiting governance intent is visible early with a labelled synthetic example', () => {
   const html = readFileSync(new URL('../proof-assets/responsible-ai-governance-checklist.html', import.meta.url), 'utf8');
   const rec = html.indexOf('id="ai-recruiting-governance-checklist"');
