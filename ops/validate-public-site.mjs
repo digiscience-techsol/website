@@ -152,7 +152,7 @@ if (sitemapUrls.includes('https://digisciencetechsol.com/thank-you')) {
 }
 const moneySitemapLastmod = {
   'https://digisciencetechsol.com/pricing': '2026-12-08',
-  'https://digisciencetechsol.com/cloud-ai-cost-review': '2026-12-08',
+  'https://digisciencetechsol.com/cloud-ai-cost-review': '2026-12-09',
   'https://digisciencetechsol.com/ai-readiness-report': '2026-12-07',
   'https://digisciencetechsol.com/ai-workflow-pilot': '2026-12-07',
 };

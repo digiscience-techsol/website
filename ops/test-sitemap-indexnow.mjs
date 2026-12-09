@@ -23,7 +23,7 @@ const B = '/research/ai-governance-disclosure-benchmark/';
 ok(seen.has(B), 'benchmark missing from sitemap');
 const moneyLastmod = {
   '/pricing': '2026-12-08',
-  '/cloud-ai-cost-review': '2026-12-08',
+  '/cloud-ai-cost-review': '2026-12-09',
   '/ai-readiness-report': '2026-12-07',
   '/ai-workflow-pilot': '2026-12-07',
 };
