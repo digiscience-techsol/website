@@ -118,6 +118,19 @@ test('page keeps static guidance and safe progressive enhancement without a lead
   assert.match(section, /href="\/ai-readiness-report"/);
 });
 
+test('main query ai governance checklist has visible definition block in hero', () => {
+  const html = readFileSync(new URL('../proof-assets/responsible-ai-governance-checklist.html', import.meta.url), 'utf8');
+  const heroStart = html.indexOf('page-hero');
+  const heroEnd = html.indexOf('</section>', heroStart);
+  const hero = html.slice(heroStart, heroEnd);
+  assert.match(hero, /id="ai-governance-checklist-definition"/);
+  assert.match(hero, /What is an AI governance checklist\?/);
+  assert.match(hero, /AI governance checklist<\/strong> is a gap-analysis/);
+  assert.match(hero, /Free on this page:/);
+  assert.match(hero, /Optional paid help:/);
+  assert.match(hero, /href="\/ai-readiness-report"/);
+});
+
 test('ai cost governance checklist intent is visible in page hero before planner', () => {
   const html = readFileSync(new URL('../proof-assets/responsible-ai-governance-checklist.html', import.meta.url), 'utf8');
   const heroStart = html.indexOf('page-hero');
