@@ -5142,6 +5142,63 @@ const installScorecardEmailBridgeF073 = () => {
 };
 installScorecardEmailBridgeF073();
 
+// F-059: Compact F-011 true-proof card on scorecard result, before optional email (50% show vs control).
+const DS_SCORECARD_TRUE_PROOF_F059_SESSION = 'dsScorecardTrueProofArmF059';
+const dsScorecardTrueProofArmF059 = () => {
+  if (dsTrackingOptedOut()) return 'control';
+  try {
+    const cached = window.sessionStorage.getItem(DS_SCORECARD_TRUE_PROOF_F059_SESSION);
+    if (cached === 'show' || cached === 'control') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(14, 16), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'show' : 'control';
+  try { window.sessionStorage.setItem(DS_SCORECARD_TRUE_PROOF_F059_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+const dsScorecardTrueProofMarkupF059 = () =>
+  `<p class="ds-true-proof-lead"><strong>Inspect before you email.</strong> No fabricated quotes — only dated, source-linked artefacts.</p>
+<ul>
+<li><a href="${DS_BENCHMARK_URL}" data-track="click_proof_asset">30-firm disclosure benchmark</a> (6&nbsp;Dec&nbsp;2026): public filings only; mean <strong>4.2/10</strong> (<a href="${DS_BENCHMARK_CSV}" data-track="click_proof_asset">scores.csv</a>).</li>
+<li><a href="${DS_SAMPLE_URL}" data-track="click_proof_asset">Sample assessment (synthetic)</a> — illustrative decision-pack structure, not a client engagement.</li>
+</ul>
+<p class="ds-true-proof-note">Figures are published research, not a compliance finding about your firm.</p>`;
+const installScorecardTrueProofF059 = () => {
+  const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  if (path !== '/ai-governance-readiness-scorecard') return;
+  const arm = dsScorecardTrueProofArmF059();
+  const token = `scorecard_true_proof_f059_${arm}`;
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\bscorecard_true_proof_f059_(show|control)\b/.test(v)) {
+      const stripped = v.replace(/\bscorecard_true_proof_f059\b/g, '').replace(/\s+/g, ' ').trim();
+      document.documentElement.setAttribute('data-ds-variant', stripped ? `${stripped} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+  if (arm !== 'show') return;
+  const scForm = document.getElementById('scForm');
+  const reportOpt = document.getElementById('scReportOpt');
+  if (!scForm || !reportOpt) return;
+  const injectTrueProof = () => {
+    if (reportOpt.closest('#scResult')?.hidden) return;
+    let card = document.getElementById('scTrueProofF059');
+    if (!card) {
+      card = document.createElement('div');
+      card.id = 'scTrueProofF059';
+      card.className = 'ds-true-proof ds-true-proof--compact sc-true-proof-f059 sc-noprint';
+      card.setAttribute('role', 'complementary');
+      card.setAttribute('aria-label', 'Verifiable proof you can inspect before requesting the gap report');
+      card.innerHTML = dsScorecardTrueProofMarkupF059();
+      reportOpt.parentNode.insertBefore(card, reportOpt);
+      dsWireProofBlockLinks(card);
+    }
+  };
+  scForm.addEventListener('submit', () => {
+    window.requestAnimationFrame(() => window.requestAnimationFrame(injectTrueProof));
+  });
+};
+installScorecardTrueProofF059();
+
 // F-052: Show priced /contact?service= chips inside #home-service-discovery (50% chips arm).
 const installHomeDiscoveryChipsF052 = () => {
   const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
