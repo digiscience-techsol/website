@@ -4136,7 +4136,7 @@ const installInlineFormAbF024 = () => {
   const form = document.getElementById('costReviewInlineForm');
   if (panel) panel.hidden = false;
   if (form && !form.dataset.dsFieldMarksF022) installFieldRequirementMarksF022();
-  document.querySelectorAll('a[href="/contact?service=cost-review#lead-form"][data-track="click_service_cost-review"]').forEach((link) => {
+  document.querySelectorAll('a[href="/contact?service=cost-review#lead-form"][data-track="click_service_cost-review"]:not([data-ds-f081-enquiry="1"])').forEach((link) => {
     link.setAttribute('href', '#cost-review-enquiry-f024');
     link.setAttribute('data-ds-f024-scroll', '1');
   });
@@ -4503,6 +4503,60 @@ const installInlineFormAbF080 = () => {
   }
 };
 installInlineFormAbF080();
+
+// F-081: Inline 3-field cost-review enquiry on /cloud-ai-cost-review (variant inline_cost_review_f081_*; mirrors F-078 hub pattern).
+const DS_INLINE_COST_REVIEW_F081_PATH = '/cloud-ai-cost-review';
+const DS_INLINE_COST_REVIEW_F081_ANCHOR = '#cost-review-enquiry-f081';
+const DS_INLINE_COST_REVIEW_F081_SESSION = 'dsInlineCostReviewArmF081';
+const dsInlineCostReviewArmF081 = () => {
+  if (dsTrackingOptedOut()) return 'redirect';
+  try {
+    const cached = window.sessionStorage.getItem(DS_INLINE_COST_REVIEW_F081_SESSION);
+    if (cached === 'inline' || cached === 'redirect') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(14, 16), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'inline' : 'redirect';
+  try { window.sessionStorage.setItem(DS_INLINE_COST_REVIEW_F081_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+const installInlineFormAbF081 = () => {
+  const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  if (path !== DS_INLINE_COST_REVIEW_F081_PATH) return;
+  const arm = dsInlineCostReviewArmF081();
+  const token = `inline_cost_review_f081_${arm}`;
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\binline_cost_review_f081_(inline|redirect)\b/.test(v)) {
+      const stripped = v.replace(/\binline_cost_review_f081\b/g, '').replace(/\s+/g, ' ').trim();
+      document.documentElement.setAttribute('data-ds-variant', stripped ? `${stripped} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+  if (arm !== 'inline') return;
+  const panel = document.querySelector('[data-ds-f081-panel]');
+  const f024Panel = document.querySelector('[data-ds-f024-panel]');
+  const form = document.getElementById('cloudAiCostReviewInlineFormF081');
+  if (panel) panel.hidden = false;
+  if (f024Panel) f024Panel.hidden = true;
+  if (form && !form.dataset.dsFieldMarksF022) installFieldRequirementMarksF022();
+  document.querySelectorAll('a[data-ds-f081-enquiry="1"]').forEach((link) => {
+    link.setAttribute('href', DS_INLINE_COST_REVIEW_F081_ANCHOR);
+    link.setAttribute('data-ds-f081-scroll', '1');
+  });
+  const stickyPrimary = document.querySelector('.ds-sticky-cta [data-ds-sticky-primary]');
+  if (stickyPrimary) {
+    stickyPrimary.setAttribute('href', DS_INLINE_COST_REVIEW_F081_ANCHOR);
+    stickyPrimary.setAttribute('data-ds-f081-scroll', '1');
+  }
+  const nextBlock = document.getElementById('what-happens-next');
+  if (nextBlock) {
+    const firstStep = nextBlock.querySelector('ol li');
+    if (firstStep) {
+      firstStep.innerHTML = 'You complete the short enquiry on this page (three fields, consent unticked; see <a href="/privacy">how enquiry data is used</a>).';
+    }
+  }
+};
+installInlineFormAbF081();
 
 // F-077: Scope-honesty strip above inline F-042 forms on FinOps hubs (variant alt_scope_trust_f077_*).
 const DS_ALT_SCOPE_TRUST_F077_PATHS = new Set(['/cloudability-alternatives', '/aws-cost-explorer-alternatives']);
