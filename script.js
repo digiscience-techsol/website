@@ -4181,7 +4181,7 @@ const installInlineFormAbF030 = () => {
   const form = document.getElementById('readinessReportInlineForm');
   if (panel) panel.hidden = false;
   if (form && !form.dataset.dsFieldMarksF022) installFieldRequirementMarksF022();
-  document.querySelectorAll('a[href="/contact?service=ai-readiness-report#lead-form"][data-track="click_service_ai-readiness-report"]').forEach((link) => {
+  document.querySelectorAll('a[href="/contact?service=ai-readiness-report#lead-form"][data-track="click_service_ai-readiness-report"]:not([data-ds-f080-enquiry="1"])').forEach((link) => {
     link.setAttribute('href', '#readiness-report-enquiry-f030');
     link.setAttribute('data-ds-f030-scroll', '1');
   });
@@ -4449,6 +4449,60 @@ const installInlineFormAbF078 = () => {
   }
 };
 installInlineFormAbF078();
+
+// F-080: Inline 3-field readiness enquiry on /ai-readiness-report (variant inline_readiness_hub_f080_*; mirrors F-078 hub pattern).
+const DS_INLINE_READINESS_HUB_F080_PATH = '/ai-readiness-report';
+const DS_INLINE_READINESS_HUB_F080_ANCHOR = '#ai-readiness-report-enquiry-f080';
+const DS_INLINE_READINESS_HUB_F080_SESSION = 'dsInlineReadinessHubArmF080';
+const dsInlineReadinessHubArmF080 = () => {
+  if (dsTrackingOptedOut()) return 'redirect';
+  try {
+    const cached = window.sessionStorage.getItem(DS_INLINE_READINESS_HUB_F080_SESSION);
+    if (cached === 'inline' || cached === 'redirect') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(10, 12), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'inline' : 'redirect';
+  try { window.sessionStorage.setItem(DS_INLINE_READINESS_HUB_F080_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+const installInlineFormAbF080 = () => {
+  const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  if (path !== DS_INLINE_READINESS_HUB_F080_PATH) return;
+  const arm = dsInlineReadinessHubArmF080();
+  const token = `inline_readiness_hub_f080_${arm}`;
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\binline_readiness_hub_f080_(inline|redirect)\b/.test(v)) {
+      const stripped = v.replace(/\binline_readiness_hub_f080\b/g, '').replace(/\s+/g, ' ').trim();
+      document.documentElement.setAttribute('data-ds-variant', stripped ? `${stripped} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+  if (arm !== 'inline') return;
+  const panel = document.querySelector('[data-ds-f080-panel]');
+  const f030Panel = document.querySelector('[data-ds-f030-panel]');
+  const form = document.getElementById('aiReadinessReportInlineFormF080');
+  if (panel) panel.hidden = false;
+  if (f030Panel) f030Panel.hidden = true;
+  if (form && !form.dataset.dsFieldMarksF022) installFieldRequirementMarksF022();
+  document.querySelectorAll('a[data-ds-f080-enquiry="1"]').forEach((link) => {
+    link.setAttribute('href', DS_INLINE_READINESS_HUB_F080_ANCHOR);
+    link.setAttribute('data-ds-f080-scroll', '1');
+  });
+  const stickyPrimary = document.querySelector('.ds-sticky-cta [data-ds-sticky-primary]');
+  if (stickyPrimary) {
+    stickyPrimary.setAttribute('href', DS_INLINE_READINESS_HUB_F080_ANCHOR);
+    stickyPrimary.setAttribute('data-ds-f080-scroll', '1');
+  }
+  const nextBlock = document.getElementById('what-happens-next');
+  if (nextBlock) {
+    const firstStep = nextBlock.querySelector('ol li');
+    if (firstStep) {
+      firstStep.innerHTML = 'You complete the short enquiry on this page (three fields, consent unticked; see <a href="/privacy">how enquiry data is used</a>).';
+    }
+  }
+};
+installInlineFormAbF080();
 
 // F-077: Scope-honesty strip above inline F-042 forms on FinOps hubs (variant alt_scope_trust_f077_*).
 const DS_ALT_SCOPE_TRUST_F077_PATHS = new Set(['/cloudability-alternatives', '/aws-cost-explorer-alternatives']);
