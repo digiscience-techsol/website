@@ -361,7 +361,7 @@ const resolveServiceQueryKey = (raw) => {
   const key = String(raw).trim().toLowerCase();
   return SERVICE_QUERY_ALIASES[key] || key;
 };
-const serviceQueryKey = resolveServiceQueryKey(serviceQuery);
+let serviceQueryKey = resolveServiceQueryKey(serviceQuery);
 const serviceOptions = {
   "cost-review": "Cloud and AI Cost Review",
   "ai-readiness-report": "AI Readiness Report",
@@ -386,19 +386,21 @@ const serviceOptions = {
 };
 
 const DS_PAID_CONTACT_SERVICE_KEYS = ['cost-review', 'ai-readiness-report', 'ai-workflow-pilot'];
-if (serviceSelect && serviceOptions[serviceQueryKey]) {
-  serviceSelect.value = serviceOptions[serviceQueryKey];
-  if (formSelectionNote && !DS_PAID_CONTACT_SERVICE_KEYS.includes(serviceQueryKey)) {
-    formSelectionNote.hidden = false;
-    formSelectionNote.textContent = `You are enquiring about the ${serviceOptions[serviceQueryKey]}.`;
-  }
-  try {
-    const v = document.documentElement.getAttribute('data-ds-variant') || '';
-    if (!/\bservice_query_f019\b/.test(v)) {
-      document.documentElement.setAttribute('data-ds-variant', v ? `${v} service_query_f019` : 'service_query_f019');
+const dsApplyContactServiceQueryPrefill = () => {
+  if (serviceSelect && serviceOptions[serviceQueryKey]) {
+    serviceSelect.value = serviceOptions[serviceQueryKey];
+    if (formSelectionNote && !DS_PAID_CONTACT_SERVICE_KEYS.includes(serviceQueryKey)) {
+      formSelectionNote.hidden = false;
+      formSelectionNote.textContent = `You are enquiring about the ${serviceOptions[serviceQueryKey]}.`;
     }
-  } catch { /* DOM unavailable */ }
-}
+    try {
+      const v = document.documentElement.getAttribute('data-ds-variant') || '';
+      if (!/\bservice_query_f019\b/.test(v)) {
+        document.documentElement.setAttribute('data-ds-variant', v ? `${v} service_query_f019` : 'service_query_f019');
+      }
+    } catch { /* DOM unavailable */ }
+  }
+};
 
 // --- Inbound funnel measurement: aggregate-only counters (/api/signal), no identifiers, no cookies, GPC/DNT honoured. ---
 // Research brief: ceo/research/standards/lead-conversion.md. Flow doc: ceo/LEAD-CONVERSION.md.
@@ -460,6 +462,89 @@ const dsTrackingOptedOut = () => {
     return window.localStorage.getItem('dsConsent') === 'declined';
   } catch { return false; }
 };
+
+// F-079: Same-origin document.referrer → paid service prefill + chip reinforcement on /contact (variant contact_referrer_sync_f079_*).
+const DS_CONTACT_REFERRER_SERVICE_F079 = {
+  '/cloud-ai-cost-review': 'cost-review',
+  '/ai-readiness-report': 'ai-readiness-report',
+  '/ai-workflow-pilot': 'ai-workflow-pilot',
+  '/aws-cost-optimization': 'cost-review',
+  '/azure-cost-optimization': 'cost-review',
+  '/cloudability-alternatives': 'cost-review',
+  '/aws-cost-explorer-alternatives': 'cost-review',
+  '/guides/azure-aws-ai-landing-zone-readiness': 'cost-review',
+  '/guides/aws-cost-audit-checklist': 'cost-review',
+  '/guides/manufacturing-enquiry-workflow': 'cost-review',
+  '/guides/enquiry-process-flowchart-and-rfq-triage': 'ai-workflow-pilot',
+};
+const DS_CONTACT_REFERRER_LABEL_F079 = {
+  '/cloud-ai-cost-review': 'Cloud & AI Cost Review page',
+  '/ai-readiness-report': 'AI Readiness Report page',
+  '/ai-workflow-pilot': 'AI Workflow Pilot page',
+  '/aws-cost-optimization': 'AWS cost optimization hub',
+  '/azure-cost-optimization': 'Azure cost optimization hub',
+  '/cloudability-alternatives': 'Cloudability alternatives hub',
+  '/aws-cost-explorer-alternatives': 'AWS Cost Explorer alternatives hub',
+  '/guides/azure-aws-ai-landing-zone-readiness': 'landing zone readiness guide',
+  '/guides/aws-cost-audit-checklist': 'AWS cost audit guide',
+  '/guides/manufacturing-enquiry-workflow': 'manufacturing enquiry guide',
+  '/guides/enquiry-process-flowchart-and-rfq-triage': 'RFQ triage guide',
+};
+const DS_CONTACT_REFERRER_SYNC_F079_SESSION = 'dsContactReferrerSyncArmF079';
+let dsContactReferrerChipLineF079 = '';
+const dsContactReferrerSyncArmF079 = () => {
+  if (dsTrackingOptedOut()) return 'control';
+  try {
+    const cached = window.sessionStorage.getItem(DS_CONTACT_REFERRER_SYNC_F079_SESSION);
+    if (cached === 'sync' || cached === 'control') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(10, 12), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'sync' : 'control';
+  try { window.sessionStorage.setItem(DS_CONTACT_REFERRER_SYNC_F079_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+const dsSameOriginReferrerPathF079 = () => {
+  try {
+    if (!document.referrer) return '';
+    const refUrl = new URL(document.referrer);
+    if (refUrl.origin !== window.location.origin) return '';
+    return refUrl.pathname.replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  } catch {
+    return '';
+  }
+};
+const dsRunContactReferrerSyncF079 = () => {
+  const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  if (path !== '/contact') return;
+  const arm = dsContactReferrerSyncArmF079();
+  const token = `contact_referrer_sync_f079_${arm}`;
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!new RegExp(`\\b${token}\\b`).test(v)) {
+      document.documentElement.setAttribute('data-ds-variant', v ? `${v} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+  if (arm !== 'sync') return;
+  const refPath = dsSameOriginReferrerPathF079();
+  const refService = refPath ? DS_CONTACT_REFERRER_SERVICE_F079[refPath] : '';
+  if (!refService || !DS_PAID_CONTACT_SERVICE_KEYS.includes(refService)) return;
+  const paidInUrl = DS_PAID_CONTACT_SERVICE_KEYS.includes(serviceQueryKey);
+  if (!paidInUrl) {
+    serviceQueryKey = refService;
+    try {
+      const u = new URL(window.location.href);
+      u.searchParams.set('service', refService);
+      window.history.replaceState(null, '', `${u.pathname}${u.search}${u.hash}`);
+    } catch { /* ignore */ }
+  } else if (serviceQueryKey !== refService) {
+    return;
+  }
+  const label = DS_CONTACT_REFERRER_LABEL_F079[refPath];
+  if (label) dsContactReferrerChipLineF079 = `Continuing from the ${label}`;
+};
+dsRunContactReferrerSyncF079();
+dsApplyContactServiceQueryPrefill();
 
 // F-010: defer Turnstile script + explicit widget until the form is near view or focused (speed_f010 variant pages).
 const DS_TURNSTILE_EXPLICIT_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
@@ -3962,8 +4047,9 @@ const installContactServiceChipF055 = () => {
   }
   note.className = 'form-selection-note contact-service-chip-f055';
   note.setAttribute('role', 'status');
+  const kicker = dsContactReferrerChipLineF079 || 'Your enquiry is matched to';
   note.innerHTML = `<span class="contact-service-chip-inner">
-<span class="contact-service-chip-kicker">Your enquiry is matched to</span>
+<span class="contact-service-chip-kicker">${kicker}</span>
 <strong class="contact-service-chip-title">${meta.label}</strong>
 <span class="contact-service-chip-price price-val" data-ds-inr="${meta.inr}" data-ds-usd="${meta.usd}">${meta.inr} / ${meta.usd}</span>
 <span class="contact-service-chip-time">${meta.days} · fixed price (invoice currency per company country)</span>
