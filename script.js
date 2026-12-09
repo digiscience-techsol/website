@@ -3835,6 +3835,36 @@ const installServicePromptF025 = () => {
 };
 installServicePromptF025();
 
+// F-075: Focus first empty required field after service chip/note (variant contact_chip_focus_f075_*; pairs F-055).
+const DS_CONTACT_CHIP_FOCUS_F075_SESSION = 'dsContactChipFocusArmF075';
+const dsContactChipFocusArmF075 = () => {
+  if (dsTrackingOptedOut()) return 'control';
+  try {
+    const cached = window.sessionStorage.getItem(DS_CONTACT_CHIP_FOCUS_F075_SESSION);
+    if (cached === 'focus' || cached === 'control') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(12, 14), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'focus' : 'control';
+  try { window.sessionStorage.setItem(DS_CONTACT_CHIP_FOCUS_F075_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+const dsFirstEmptyRequiredFieldF075 = (form) => {
+  if (!form) return null;
+  const fields = form.querySelectorAll(
+    'input[required]:not([type=hidden]):not([type=checkbox]), textarea[required], select[required]'
+  );
+  for (const field of fields) {
+    try {
+      if (field.disabled || field.closest('[hidden]')) continue;
+      const style = window.getComputedStyle(field);
+      if (style.display === 'none' || style.visibility === 'hidden') continue;
+    } catch { /* ignore */ }
+    if (!String(field.value || '').trim()) return field;
+  }
+  return null;
+};
+
 // F-055: Visible service confirmation chip + focus matched need field on /contact?service= (variant contact_service_chip_f055_*).
 const DS_SERVICE_CHIP_META_F055 = {
   'cost-review': {
@@ -3905,7 +3935,7 @@ const installContactServiceChipF055 = () => {
 </span>
 <a class="contact-service-chip-change" href="/pricing">Choose a different service</a>`;
   const need = form && form.querySelector('input[name="businessProblem"]');
-  if (need && document.location.hash === '#lead-form') {
+  if (need && document.location.hash === '#lead-form' && dsContactChipFocusArmF075() !== 'focus') {
     window.requestAnimationFrame(() => {
       try {
         need.focus({ preventScroll: true });
@@ -3915,6 +3945,44 @@ const installContactServiceChipF055 = () => {
   }
 };
 installContactServiceChipF055();
+
+const installContactChipFocusF075 = () => {
+  const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  if (path !== '/contact' || !DS_PAID_CONTACT_SERVICE_KEYS.includes(serviceQueryKey)) return;
+  const arm = dsContactChipFocusArmF075();
+  const token = `contact_chip_focus_f075_${arm}`;
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\bcontact_chip_focus_f075_(focus|control)\b/.test(v)) {
+      const stripped = v.replace(/\bcontact_chip_focus_f075\b/g, '').replace(/\s+/g, ' ').trim();
+      document.documentElement.setAttribute('data-ds-variant', stripped ? `${stripped} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+  if (arm !== 'focus') return;
+  const form = document.getElementById('contactForm');
+  if (!form || form.dataset.dsStart) return;
+  const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.requestAnimationFrame(() => {
+    const field = dsFirstEmptyRequiredFieldF075(form);
+    if (!field) return;
+    try {
+      field.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
+    } catch { /* ignore */ }
+    window.setTimeout(() => {
+      if (form.dataset.dsStart) return;
+      try {
+        field.focus({ preventScroll: true });
+        trackEvent('contact_chip_focus_path', {
+          variant: token,
+          form_name: form.id || 'contactForm',
+          page_path: path,
+          service: serviceQueryKey,
+        });
+      } catch { /* ignore */ }
+    }, reduce ? 0 : 380);
+  });
+};
+installContactChipFocusF075();
 
 // F-024: Inline 3-field enquiry on /cloud-ai-cost-review vs redirect-only control (variant inline_form_f024_*).
 const DS_INLINE_FORM_F024_SESSION = 'dsInlineFormArmF024';
