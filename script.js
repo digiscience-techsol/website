@@ -1370,6 +1370,26 @@ const dsFinopsContext = (rawPath) => {
       }
     };
   }
+  // F-070: scorecard page — fixed-price sticky + no scroll/exit nudge (pairs F-057 band CTA and optional gap form).
+  if (p === '/ai-governance-readiness-scorecard') {
+    const waText = 'Hi DigiScience, I finished the governance scorecard and want to scope a fixed-price next step. (ref: /ai-governance-readiness-scorecard)';
+    return {
+      kind: 'scorecard',
+      path: p,
+      waText,
+      noNudge: true,
+      stickyScrollRatio: 0.22,
+      stickyLabel: 'Fixed-price follow-up:',
+      stickyPrimary: {
+        label: 'AI Readiness Report enquiry',
+        href: '/contact?service=ai-readiness-report#lead-form',
+        track: 'service',
+        clickEvent: 'click_service_ai-readiness-report',
+        scorecardChromeF070: true,
+      },
+      stickyExtra: { label: 'Compare three services', href: '/pricing', track: 'extra' },
+    };
+  }
   // RBI FREE-AI + DPDP wedge pages (generic): scorecard-first prompts, WhatsApp with a page-specific prefilled draft.
   const govLabels = {
     '/solution-assessment': 'solution assessment page',
@@ -2688,7 +2708,8 @@ document.querySelectorAll('a[href*="ai-readiness"]:not([data-track])').forEach((
   link.addEventListener('click', () => trackEvent('click_ai_readiness', { event_label: link.getAttribute('href') }));
 });
 
-document.querySelectorAll('a[href*="solution-assessment"]:not([data-track])').forEach((link) => {
+document.querySelectorAll('a[href="/solution-assessment"], a[href^="/solution-assessment?"]').forEach((link) => {
+  if (link.hasAttribute('data-track')) return;
   link.addEventListener('click', () => trackEvent('click_solution_assessment', { event_label: link.getAttribute('href') }));
 });
 
@@ -2897,8 +2918,9 @@ const initStickyConversionBar = () => {
 
   const ctx = dsFinopsContext(p);
   const bar = document.createElement('aside');
-  bar.className = `ds-sticky-cta${ctx && (ctx.kind === 'service' || ctx.kind === 'home' || ctx.kind === 'pricing' || ctx.kind === 'rfq_guide' || ctx.kind === 'landing_zone_guide' || ctx.kind === 'aws_audit_guide' || ctx.kind === 'aws_hub' || ctx.kind === 'azure_hub' || ctx.kind === 'alt_finops') ? ' ds-service-sticky' : ''}`;
-  bar.setAttribute('aria-label', ctx && (ctx.kind === 'service' || ctx.kind === 'home' || ctx.kind === 'pricing' || ctx.kind === 'rfq_guide' || ctx.kind === 'landing_zone_guide' || ctx.kind === 'aws_audit_guide' || ctx.kind === 'aws_hub' || ctx.kind === 'azure_hub' || ctx.kind === 'alt_finops') ? 'Get started or book a call' : 'Quick booking and WhatsApp contact');
+  const dsServiceStickyKinds = new Set(['service', 'home', 'pricing', 'scorecard', 'rfq_guide', 'landing_zone_guide', 'aws_audit_guide', 'aws_hub', 'azure_hub', 'alt_finops']);
+  bar.className = `ds-sticky-cta${ctx && dsServiceStickyKinds.has(ctx.kind) ? ' ds-service-sticky' : ''}`;
+  bar.setAttribute('aria-label', ctx && dsServiceStickyKinds.has(ctx.kind) ? 'Get started or book a call' : 'Quick booking and WhatsApp contact');
   bar.hidden = true;
   const waIntent = (ctx && ctx.waText) || 'Hi DigiScience, I want to discuss one AI or cloud problem';
   const stickyPrimary = (ctx && ctx.stickyPrimary) || { label: 'Book a 30-minute call', href: DS_BOOK_URL, track: 'booking' };
