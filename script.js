@@ -4823,6 +4823,60 @@ const installScorecardBandCtaF057 = () => {
 };
 installScorecardBandCtaF057();
 
+// F-072: Post-complete scroll/focus to optional gap form (50% focus vs control; pairs F-057).
+const DS_SCORECARD_FORM_FOCUS_F072_SESSION = 'dsScorecardFormFocusArmF072';
+const dsScorecardFormFocusArmF072 = () => {
+  if (dsTrackingOptedOut()) return 'control';
+  try {
+    const cached = window.sessionStorage.getItem(DS_SCORECARD_FORM_FOCUS_F072_SESSION);
+    if (cached === 'focus' || cached === 'control') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(10, 12), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'focus' : 'control';
+  try { window.sessionStorage.setItem(DS_SCORECARD_FORM_FOCUS_F072_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+const installScorecardFormFocusF072 = () => {
+  const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  if (path !== '/ai-governance-readiness-scorecard') return;
+  const arm = dsScorecardFormFocusArmF072();
+  const token = `scorecard_form_focus_f072_${arm}`;
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\bscorecard_form_focus_f072_(focus|control)\b/.test(v)) {
+      const stripped = v.replace(/\bscorecard_form_focus_f072\b/g, '').replace(/\s+/g, ' ').trim();
+      document.documentElement.setAttribute('data-ds-variant', stripped ? `${stripped} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+  if (arm !== 'focus') return;
+  const scForm = document.getElementById('scForm');
+  const reportOpt = document.getElementById('scReportOpt');
+  const lead = document.getElementById('scLead');
+  if (!scForm || !reportOpt || !lead) return;
+  scForm.addEventListener('submit', () => {
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const pauseMs = reduce ? 180 : 650;
+        window.setTimeout(() => {
+          try {
+            if (!reportOpt.open) reportOpt.open = true;
+            const field = lead.querySelector('input[name="name"]');
+            reportOpt.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
+            trackEvent('scorecard_form_focus_path', { variant: token, form_name: 'scorecard_lead_form', page_path: path });
+            window.setTimeout(() => {
+              if (!field || lead.dataset.dsStart) return;
+              try { field.focus({ preventScroll: true }); } catch { /* ignore */ }
+            }, reduce ? 0 : 380);
+          } catch { /* ignore */ }
+        }, pauseMs);
+      });
+    });
+  });
+};
+installScorecardFormFocusF072();
+
 // F-052: Show priced /contact?service= chips inside #home-service-discovery (50% chips arm).
 const installHomeDiscoveryChipsF052 = () => {
   const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
