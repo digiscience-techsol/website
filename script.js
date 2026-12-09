@@ -4319,6 +4319,38 @@ installFreeResourceStripF066();
 
 installInlineFormAbF042();
 
+// F-077: Scope-honesty strip above inline F-042 forms on FinOps hubs (variant alt_scope_trust_f077_*).
+const DS_ALT_SCOPE_TRUST_F077_PATHS = new Set(['/cloudability-alternatives', '/aws-cost-explorer-alternatives']);
+const DS_ALT_SCOPE_TRUST_F077_SESSION = 'dsAltScopeTrustArmF077';
+const dsAltScopeTrustArmF077 = () => {
+  if (dsTrackingOptedOut()) return 'control';
+  try {
+    const cached = window.sessionStorage.getItem(DS_ALT_SCOPE_TRUST_F077_SESSION);
+    if (cached === 'show' || cached === 'control') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(12, 14), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'show' : 'control';
+  try { window.sessionStorage.setItem(DS_ALT_SCOPE_TRUST_F077_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+const installAltScopeTrustF077 = () => {
+  const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  if (!DS_ALT_SCOPE_TRUST_F077_PATHS.has(path)) return;
+  const arm = dsAltScopeTrustArmF077();
+  const token = `alt_scope_trust_f077_${arm}`;
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\balt_scope_trust_f077_(show|control)\b/.test(v)) {
+      const stripped = v.replace(/\balt_scope_trust_f077\b/g, '').replace(/\s+/g, ' ').trim();
+      document.documentElement.setAttribute('data-ds-variant', stripped ? `${stripped} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+  if (arm !== 'show' || dsInlineFormArmF042() !== 'inline') return;
+  document.querySelectorAll('[data-ds-f077-scope]').forEach((el) => { el.hidden = false; });
+};
+installAltScopeTrustF077();
+
 // F-050: On /pricing inline arm, route priced CTAs to on-page 3-field form (synced with chooser via F-027).
 const installInlineFormAbF050 = () => {
   const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';

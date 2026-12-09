@@ -141,6 +141,7 @@ check('F-048 aws_audit_guide kind in ds-service-sticky', /ctx\.kind === 'aws_aud
 check('F-076 manufacturing_guide_f076 variant', /manufacturing_guide_f076/.test(read('guides/manufacturing-enquiry-workflow/index.html')));
 check('F-076 click_manufacturing_guide_enquiry whitelisted', SIGNAL_EVENTS.has('click_manufacturing_guide_enquiry'));
 check('F-076 manufacturing_guide in dsServiceStickyKinds', /'manufacturing_guide'/.test(script) && /dsServiceStickyKinds\.has\(ctx\.kind\)/.test(script));
+check('F-077 alt_scope_trust_f077 on FinOps hubs', /alt_scope_trust_f077/.test(read('cloudability-alternatives.html')) && /data-ds-f077-scope/.test(read('aws-cost-explorer-alternatives.html')) && /installAltScopeTrustF077/.test(script));
 check('F-051 alt_sticky_f051 on cloudability hub', /alt_sticky_f051/.test(read('cloudability-alternatives.html')));
 check('F-051 click_alt_sticky_enquiry whitelisted', SIGNAL_EVENTS.has('click_alt_sticky_enquiry'));
 check('F-051 alt_finops kind in ds-service-sticky', /ctx\.kind === 'alt_finops'/.test(script));
