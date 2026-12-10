@@ -431,6 +431,7 @@ const DS_FUNNEL_MAP = {
   click_manufacturing_guide_enquiry: 'click_manufacturing_guide_enquiry',
   click_alt_sticky_enquiry: 'click_alt_sticky_enquiry',
   click_alt_verdict_inline_jump: 'click_alt_verdict_inline_jump',
+  click_checklist_mainquery_inline_jump: 'click_checklist_mainquery_inline_jump',
   click_waste_estimator_enquiry: 'click_waste_estimator_enquiry',
   click_home_service_enquiry: 'click_home_service_enquiry',
   click_checklist_readiness_enquiry: 'click_checklist_readiness_enquiry',
@@ -709,7 +710,7 @@ dsNoteIntentPage();
 
 const trackEvent = (eventName, params = {}) => {
   if (!eventName) return;
-  if (eventName === 'click_whatsapp' || eventName === 'click_booking' || eventName === 'click_rfq_guide_enquiry' || eventName === 'click_landing_zone_enquiry' || eventName === 'click_azure_hub_enquiry' || eventName === 'click_aws_hub_enquiry' || eventName === 'click_aws_audit_guide_enquiry' || eventName === 'click_manufacturing_guide_enquiry' || eventName === 'click_alt_sticky_enquiry' || eventName === 'click_alt_verdict_inline_jump' || eventName === 'click_waste_estimator_enquiry' || eventName === 'click_home_service_enquiry' || eventName === 'click_checklist_readiness_enquiry' || eventName === 'click_checklist_scorecard_hop' || eventName === 'click_free_resource_enquiry' || eventName === 'chat_service_handoff_click' || eventName === 'chat_service_link_click' || eventName === 'click_scorecard_band_service' || eventName.startsWith('click_service_')) {
+  if (eventName === 'click_whatsapp' || eventName === 'click_booking' || eventName === 'click_rfq_guide_enquiry' || eventName === 'click_landing_zone_enquiry' || eventName === 'click_azure_hub_enquiry' || eventName === 'click_aws_hub_enquiry' || eventName === 'click_aws_audit_guide_enquiry' || eventName === 'click_manufacturing_guide_enquiry' || eventName === 'click_alt_sticky_enquiry' || eventName === 'click_alt_verdict_inline_jump' || eventName === 'click_checklist_mainquery_inline_jump' || eventName === 'click_waste_estimator_enquiry' || eventName === 'click_home_service_enquiry' || eventName === 'click_checklist_readiness_enquiry' || eventName === 'click_checklist_scorecard_hop' || eventName === 'click_free_resource_enquiry' || eventName === 'chat_service_handoff_click' || eventName === 'chat_service_link_click' || eventName === 'click_scorecard_band_service' || eventName.startsWith('click_service_')) {
     const now = Date.now();
     if (dsSigSeen[eventName] && now - dsSigSeen[eventName] < DS_CLICK_DEDUPE_MS) return;
     dsSigSeen[eventName] = now;
@@ -4981,6 +4982,52 @@ const installInlineFormAbF054 = () => {
   });
 };
 installInlineFormAbF054();
+
+// F-085: Main-query answer (V-208) to F-054 inline panel jump on governance checklist (variant checklist_mainquery_jump_f085_*).
+const DS_CHECKLIST_MAINQUERY_F085_PATH = '/proof-assets/responsible-ai-governance-checklist';
+const DS_CHECKLIST_MAINQUERY_F085_ANCHOR = '#governance-checklist-enquiry-f054';
+const DS_CHECKLIST_MAINQUERY_F085_SESSION = 'dsChecklistMainqueryJumpArmF085';
+const dsChecklistMainqueryJumpArmF085 = () => {
+  if (dsTrackingOptedOut()) return 'control';
+  try {
+    const cached = window.sessionStorage.getItem(DS_CHECKLIST_MAINQUERY_F085_SESSION);
+    if (cached === 'show' || cached === 'control') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(8, 10), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'show' : 'control';
+  try { window.sessionStorage.setItem(DS_CHECKLIST_MAINQUERY_F085_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+const installChecklistMainqueryInlineJumpF085 = () => {
+  const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  if (path !== DS_CHECKLIST_MAINQUERY_F085_PATH) return;
+  const arm = dsChecklistMainqueryJumpArmF085();
+  const token = `checklist_mainquery_jump_f085_${arm}`;
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\bchecklist_mainquery_jump_f085_(show|control)\b/.test(v)) {
+      const stripped = v.replace(/\bchecklist_mainquery_jump_f085\b/g, '').replace(/\s+/g, ' ').trim();
+      document.documentElement.setAttribute('data-ds-variant', stripped ? `${stripped} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+  if (arm !== 'show' || dsInlineChecklistArmF054() !== 'inline') return;
+  const cue = document.querySelector('[data-ds-f085-cue]');
+  if (cue) cue.hidden = false;
+  document.querySelectorAll('a[data-ds-f085-jump="1"]').forEach((link) => {
+    link.setAttribute('href', DS_CHECKLIST_MAINQUERY_F085_ANCHOR);
+    if (link.dataset.dsF085JumpWired) return;
+    link.dataset.dsF085JumpWired = '1';
+    link.addEventListener('click', () => {
+      trackEvent('click_checklist_mainquery_inline_jump', {
+        page_path: path,
+        service: 'ai-readiness-report',
+        source: 'mainquery_cue',
+      });
+    });
+  });
+};
+installChecklistMainqueryInlineJumpF085();
 
 // F-067: Single-line dismissible scroll nudge (50%) → F-054 enquiry anchor on governance checklist.
 const DS_CHECKLIST_NUDGE_F067_SESSION = 'dsChecklistScrollNudgeF067Arm';
