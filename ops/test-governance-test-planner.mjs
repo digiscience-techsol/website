@@ -118,6 +118,18 @@ test('page keeps static guidance and safe progressive enhancement without a lead
   assert.match(section, /href="\/ai-readiness-report"/);
 });
 
+test('governance checklist freshness dates align visible hero, JSON-LD and last reviewed copy', () => {
+  const html = readFileSync(new URL('../proof-assets/responsible-ai-governance-checklist.html', import.meta.url), 'utf8');
+  assert.match(html, /id="governance-checklist-content-dates"/);
+  assert.match(html, /Last reviewed <time datetime="2026-12-10">10 December 2026<\/time>/);
+  assert.match(html, /Published <time datetime="2026-05-22">22 May 2026<\/time>/);
+  assert.match(html, /"dateModified":"2026-12-10"/);
+  const heroStart = html.indexOf('page-hero');
+  const datesAt = html.indexOf('governance-checklist-content-dates');
+  const defAt = html.indexOf('ai-governance-checklist-definition');
+  assert.ok(datesAt > heroStart && datesAt < defAt, 'content dates should appear after H1 and before main query answer');
+});
+
 test('main query ai governance checklist has visible definition block in hero', () => {
   const html = readFileSync(new URL('../proof-assets/responsible-ai-governance-checklist.html', import.meta.url), 'utf8');
   const heroStart = html.indexOf('page-hero');
