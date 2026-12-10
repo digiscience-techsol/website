@@ -143,6 +143,21 @@ test('main query ai governance checklist has visible definition block in hero', 
   assert.match(hero, /href="\/ai-readiness-report"/);
 });
 
+test('ai governance assessment query has visible answer block in hero (V-211)', () => {
+  const html = readFileSync(new URL('../proof-assets/responsible-ai-governance-checklist.html', import.meta.url), 'utf8');
+  const heroStart = html.indexOf('page-hero');
+  const heroEnd = html.indexOf('</section>', heroStart);
+  const hero = html.slice(heroStart, heroEnd);
+  const checklistDefAt = hero.indexOf('ai-governance-checklist-definition');
+  const assessmentDefAt = hero.indexOf('ai-governance-assessment-definition');
+  assert.ok(assessmentDefAt > checklistDefAt, 'assessment answer should follow main checklist definition');
+  assert.match(hero, /What is an AI governance assessment\?/);
+  assert.match(hero, /AI governance assessment<\/strong> scores whether oversight/);
+  assert.match(hero, /Assessment vs checklist:/);
+  assert.match(hero, /ungated, no sign-up/);
+  assert.match(hero, /not a certification audit or gated PDF/);
+});
+
 test('ai cost governance checklist intent is visible in page hero before planner', () => {
   const html = readFileSync(new URL('../proof-assets/responsible-ai-governance-checklist.html', import.meta.url), 'utf8');
   const heroStart = html.indexOf('page-hero');
