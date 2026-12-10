@@ -5731,6 +5731,73 @@ const installScorecardSubmitTrustF058 = () => {
 };
 installScorecardSubmitTrustF058();
 
+// F-062: Optional gap-report <details> summary copy A/B (honest gap-count vs neutral; stays closed).
+const DS_SCORECARD_SUMMARY_F062_SESSION = 'dsScorecardSummaryArmF062';
+const DS_SCORECARD_SUMMARY_NEUTRAL_F062 = 'Optional: email me the one-page gap report';
+const dsScorecardSummaryArmF062 = () => {
+  if (dsTrackingOptedOut()) return 'neutral';
+  try {
+    const cached = window.sessionStorage.getItem(DS_SCORECARD_SUMMARY_F062_SESSION);
+    if (cached === 'curiosity' || cached === 'neutral') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(10, 12), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'curiosity' : 'neutral';
+  try { window.sessionStorage.setItem(DS_SCORECARD_SUMMARY_F062_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+const dsScorecardGapCountF062 = () => {
+  const scoreEl = document.getElementById('scNum');
+  const n = scoreEl ? parseInt(String(scoreEl.textContent || '').trim(), 10) : NaN;
+  if (!Number.isFinite(n) || n < 0 || n > 12) return null;
+  return 12 - n;
+};
+const dsScorecardSummaryCuriosityCopyF062 = (gapCount) => {
+  if (gapCount === 0) {
+    return 'Optional: email a one-page report — no gaps from this self-check';
+  }
+  const noun = gapCount === 1 ? 'gap' : 'gaps';
+  return `Optional: email a one-page report on your ${gapCount} ${noun}`;
+};
+const installScorecardSummaryF062 = () => {
+  const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  if (path !== '/ai-governance-readiness-scorecard') return;
+  const arm = dsScorecardSummaryArmF062();
+  const token = `scorecard_summary_f062_${arm}`;
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\bscorecard_summary_f062_(curiosity|neutral)\b/.test(v)) {
+      const stripped = v.replace(/\bscorecard_summary_f062\b/g, '').replace(/\s+/g, ' ').trim();
+      document.documentElement.setAttribute('data-ds-variant', stripped ? `${stripped} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+  const scForm = document.getElementById('scForm');
+  const details = document.getElementById('scReportOpt');
+  if (!scForm || !details) return;
+  const summary = details.querySelector('summary');
+  if (!summary) return;
+  const applySummary = () => {
+    if (details.open) return;
+    if (arm === 'curiosity') {
+      const gapCount = dsScorecardGapCountF062();
+      if (gapCount === null) return;
+      summary.textContent = dsScorecardSummaryCuriosityCopyF062(gapCount);
+    } else {
+      summary.textContent = DS_SCORECARD_SUMMARY_NEUTRAL_F062;
+    }
+  };
+  scForm.addEventListener('submit', () => {
+    window.requestAnimationFrame(() => window.requestAnimationFrame(applySummary));
+  });
+  const resetBtn = document.getElementById('scReset');
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      summary.textContent = DS_SCORECARD_SUMMARY_NEUTRAL_F062;
+    });
+  }
+};
+installScorecardSummaryF062();
+
 // F-052: Show priced /contact?service= chips inside #home-service-discovery (50% chips arm).
 const installHomeDiscoveryChipsF052 = () => {
   const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
