@@ -99,7 +99,7 @@ if(window.dsTrackEvent)try{dsTrackEvent('scorecard_complete',{score:s,form_name:
 var ro=document.getElementById('scReportOpt');if(ro&&!ro.dataset.dsToggle){ro.dataset.dsToggle='1';ro.addEventListener('toggle',function(){if(!ro.open)return;if(window.dsTrackEvent){try{dsTrackEvent('scorecard_report_open',{form_name:'scorecard_lead_form'})}catch(x){}try{dsTrackEvent('form_view',{form_name:'scorecard_lead_form'})}catch(x){}}});}
 });
 document.getElementById('scReset').addEventListener('click',function(){res.hidden=true;err.hidden=true});
-document.getElementById('scPrint').addEventListener('click',function(){window.print()});
+document.getElementById('scPrint').addEventListener('click',function(){if(window.dsTrackEvent){try{dsTrackEvent('scorecard_print_click',{form_name:'scorecard',score:state.score})}catch(x){}}window.print()});
 var lead=document.getElementById('scLead'),note=document.getElementById('scNote'),t0=Date.now(),hi=false;
 ['pointerdown','keydown','touchstart','focusin'].forEach(function(n){window.addEventListener(n,function(){hi=true},{once:true,passive:true})});
 function say(m){note.textContent=m;note.classList.add('show')}

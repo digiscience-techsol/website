@@ -48,7 +48,9 @@ const makeEnv = (opts = {}) => {
   const cases = [
     ['form_view', {}, 'form_view'], ['form_start', { form_name: 'contact_form' }, 'form_start'],
     ['lead_submit_attempt', { form_name: 'contact_form' }, 'form_submit'], ['scorecard_start', {}, 'scorecard_start'],
-    ['scorecard_complete', { score: 5 }, 'scorecard_complete'], ['click_whatsapp', {}, 'whatsapp_click'],
+    ['scorecard_complete', { score: 5 }, 'scorecard_complete'],
+    ['scorecard_print_click', { form_name: 'scorecard', score: 5 }, 'scorecard_print_click'],
+    ['click_whatsapp', {}, 'whatsapp_click'],
     ['click_booking', {}, 'booking_click'], ['sticky_cta_click', {}, 'sticky_cta_click'],
     ['scroll_nudge_open', {}, 'prompt_shown'], ['scroll_nudge_click', {}, 'prompt_accept'], ['scroll_nudge_dismiss', {}, 'prompt_dismiss'],
     ['currency_toggle', {}, 'currency_toggle'],
@@ -161,6 +163,8 @@ check('F-039 checklist_cost_f039 wired', /installChecklistCostCtaF039/.test(scri
 check('F-053 checklist_readiness_f053 wired', /installChecklistReadinessCtaF053/.test(script) && /data-ds-f053-cta/.test(read('proof-assets/responsible-ai-governance-checklist.html')));
 check('F-065 checklist_scorecard_f065 wired', /installChecklistScorecardStripF065/.test(script) && /data-ds-f065-strip/.test(read('proof-assets/responsible-ai-governance-checklist.html')));
 check('F-065 click_checklist_scorecard_hop whitelisted', SIGNAL_EVENTS.has('click_checklist_scorecard_hop'));
+check('F-064 scorecard_print_click wired on scPrint', /dsTrackEvent\('scorecard_print_click'/.test(read('ai-governance-readiness-scorecard.html')));
+check('F-064 scorecard_print_click whitelisted', SIGNAL_EVENTS.has('scorecard_print_click'));
 check('F-054 inline_checklist_f054 wired', /installInlineFormAbF054/.test(script) && /data-ds-f054-panel/.test(read('proof-assets/responsible-ai-governance-checklist.html')));
 check('F-067 checklist_scroll_nudge_f067 wired', /installChecklistScrollNudgeF067/.test(script) && /checklist_scroll_nudge_f067/.test(read('proof-assets/responsible-ai-governance-checklist.html')));
 check('F-069 pricing_scroll_nudge_f069 wired', /installPricingScrollNudgeF069/.test(script) && /pricing_scroll_nudge_f069/.test(read('index.html')) && /pricing_scroll_nudge_f069/.test(read('pricing.html')));

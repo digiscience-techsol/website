@@ -410,6 +410,7 @@ const DS_FUNNEL_MAP = {
   service_workflow_pilot_view: 'page_service_workflow_pilot',
   form_view: 'form_view', form_start: 'form_start', form_submit: 'form_submit',
   scorecard_start: 'scorecard_start', scorecard_complete: 'scorecard_complete',
+  scorecard_print_click: 'scorecard_print_click',
   click_booking: 'booking_click', click_whatsapp: 'whatsapp_click', sticky_cta_click: 'sticky_cta_click',
   currency_toggle: 'currency_toggle',
   'click_service_cost-review': 'click_service_cost-review',
