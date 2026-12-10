@@ -148,6 +148,8 @@ check('F-084 alt_verdict_inline_f084 on aws-ce hub', /alt_verdict_inline_f084/.t
 check('F-084 click_alt_verdict_inline_jump whitelisted', SIGNAL_EVENTS.has('click_alt_verdict_inline_jump'));
 check('F-085 checklist_mainquery_jump_f085 wired', /installChecklistMainqueryInlineJumpF085/.test(script) && /data-ds-f085-cue/.test(read('proof-assets/responsible-ai-governance-checklist.html')));
 check('F-085 click_checklist_mainquery_inline_jump whitelisted', SIGNAL_EVENTS.has('click_checklist_mainquery_inline_jump'));
+check('F-086 research_methodology_f086 wired', /installResearchMethodologyInlineJumpF086/.test(script) && /data-ds-f086-cue/.test(read('research/finops-export-review-scope-2026/index.html')));
+check('F-086 click_research_methodology_inline_jump whitelisted', SIGNAL_EVENTS.has('click_research_methodology_inline_jump'));
 check('F-051 alt_sticky_f051 on cloudability hub', /alt_sticky_f051/.test(read('cloudability-alternatives.html')));
 check('F-051 click_alt_sticky_enquiry whitelisted', SIGNAL_EVENTS.has('click_alt_sticky_enquiry'));
 check('F-051 alt_finops kind in ds-service-sticky', /ctx\.kind === 'alt_finops'/.test(script));

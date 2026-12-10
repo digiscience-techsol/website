@@ -432,6 +432,7 @@ const DS_FUNNEL_MAP = {
   click_alt_sticky_enquiry: 'click_alt_sticky_enquiry',
   click_alt_verdict_inline_jump: 'click_alt_verdict_inline_jump',
   click_checklist_mainquery_inline_jump: 'click_checklist_mainquery_inline_jump',
+  click_research_methodology_inline_jump: 'click_research_methodology_inline_jump',
   click_waste_estimator_enquiry: 'click_waste_estimator_enquiry',
   click_home_service_enquiry: 'click_home_service_enquiry',
   click_checklist_readiness_enquiry: 'click_checklist_readiness_enquiry',
@@ -710,7 +711,7 @@ dsNoteIntentPage();
 
 const trackEvent = (eventName, params = {}) => {
   if (!eventName) return;
-  if (eventName === 'click_whatsapp' || eventName === 'click_booking' || eventName === 'click_rfq_guide_enquiry' || eventName === 'click_landing_zone_enquiry' || eventName === 'click_azure_hub_enquiry' || eventName === 'click_aws_hub_enquiry' || eventName === 'click_aws_audit_guide_enquiry' || eventName === 'click_manufacturing_guide_enquiry' || eventName === 'click_alt_sticky_enquiry' || eventName === 'click_alt_verdict_inline_jump' || eventName === 'click_checklist_mainquery_inline_jump' || eventName === 'click_waste_estimator_enquiry' || eventName === 'click_home_service_enquiry' || eventName === 'click_checklist_readiness_enquiry' || eventName === 'click_checklist_scorecard_hop' || eventName === 'click_free_resource_enquiry' || eventName === 'chat_service_handoff_click' || eventName === 'chat_service_link_click' || eventName === 'click_scorecard_band_service' || eventName.startsWith('click_service_')) {
+  if (eventName === 'click_whatsapp' || eventName === 'click_booking' || eventName === 'click_rfq_guide_enquiry' || eventName === 'click_landing_zone_enquiry' || eventName === 'click_azure_hub_enquiry' || eventName === 'click_aws_hub_enquiry' || eventName === 'click_aws_audit_guide_enquiry' || eventName === 'click_manufacturing_guide_enquiry' || eventName === 'click_alt_sticky_enquiry' || eventName === 'click_alt_verdict_inline_jump' || eventName === 'click_checklist_mainquery_inline_jump' || eventName === 'click_research_methodology_inline_jump' || eventName === 'click_waste_estimator_enquiry' || eventName === 'click_home_service_enquiry' || eventName === 'click_checklist_readiness_enquiry' || eventName === 'click_checklist_scorecard_hop' || eventName === 'click_free_resource_enquiry' || eventName === 'chat_service_handoff_click' || eventName === 'chat_service_link_click' || eventName === 'click_scorecard_band_service' || eventName.startsWith('click_service_')) {
     const now = Date.now();
     if (dsSigSeen[eventName] && now - dsSigSeen[eventName] < DS_CLICK_DEDUPE_MS) return;
     dsSigSeen[eventName] = now;
@@ -4599,6 +4600,52 @@ const installInlineFormAbF082 = () => {
   });
 };
 installInlineFormAbF082();
+
+// F-086: Method section to F-082 inline jump on FinOps export research (variant research_methodology_f086_*).
+const DS_RESEARCH_METHODLOGY_F086_PATH = '/research/finops-export-review-scope-2026';
+const DS_RESEARCH_METHODLOGY_F086_ANCHOR = '#finops-export-scope-enquiry-f082';
+const DS_RESEARCH_METHODLOGY_F086_SESSION = 'dsResearchMethodologyJumpArmF086';
+const dsResearchMethodologyJumpArmF086 = () => {
+  if (dsTrackingOptedOut()) return 'control';
+  try {
+    const cached = window.sessionStorage.getItem(DS_RESEARCH_METHODLOGY_F086_SESSION);
+    if (cached === 'show' || cached === 'control') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(10, 12), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'show' : 'control';
+  try { window.sessionStorage.setItem(DS_RESEARCH_METHODLOGY_F086_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+const installResearchMethodologyInlineJumpF086 = () => {
+  const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  if (path !== DS_RESEARCH_METHODLOGY_F086_PATH) return;
+  const arm = dsResearchMethodologyJumpArmF086();
+  const token = `research_methodology_f086_${arm}`;
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\bresearch_methodology_f086_(show|control)\b/.test(v)) {
+      const stripped = v.replace(/\bresearch_methodology_f086\b/g, '').replace(/\s+/g, ' ').trim();
+      document.documentElement.setAttribute('data-ds-variant', stripped ? `${stripped} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+  if (arm !== 'show' || dsInlineResearchArmF082() !== 'inline') return;
+  const cue = document.querySelector('[data-ds-f086-cue]');
+  if (cue) cue.hidden = false;
+  document.querySelectorAll('a[data-ds-f086-jump="1"]').forEach((link) => {
+    link.setAttribute('href', DS_RESEARCH_METHODLOGY_F086_ANCHOR);
+    if (link.dataset.dsF086JumpWired) return;
+    link.dataset.dsF086JumpWired = '1';
+    link.addEventListener('click', () => {
+      trackEvent('click_research_methodology_inline_jump', {
+        page_path: path,
+        service: 'cost-review',
+        source: 'methodology_cue',
+      });
+    });
+  });
+};
+installResearchMethodologyInlineJumpF086();
 
 // F-077: Scope-honesty strip above inline F-042 forms on FinOps hubs (variant alt_scope_trust_f077_*).
 const DS_ALT_SCOPE_TRUST_F077_PATHS = new Set(['/cloudability-alternatives', '/aws-cost-explorer-alternatives']);

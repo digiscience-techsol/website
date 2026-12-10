@@ -156,6 +156,7 @@ export const SIGNAL_EVENTS = new Set([
   'click_alt_sticky_enquiry',
   'click_alt_verdict_inline_jump',
   'click_checklist_mainquery_inline_jump',
+  'click_research_methodology_inline_jump',
   'click_waste_estimator_enquiry',
   'click_home_service_enquiry',
   'click_checklist_readiness_enquiry',
