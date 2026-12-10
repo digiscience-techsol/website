@@ -430,6 +430,7 @@ const DS_FUNNEL_MAP = {
   click_aws_audit_guide_enquiry: 'click_aws_audit_guide_enquiry',
   click_manufacturing_guide_enquiry: 'click_manufacturing_guide_enquiry',
   click_alt_sticky_enquiry: 'click_alt_sticky_enquiry',
+  click_alt_verdict_inline_jump: 'click_alt_verdict_inline_jump',
   click_waste_estimator_enquiry: 'click_waste_estimator_enquiry',
   click_home_service_enquiry: 'click_home_service_enquiry',
   click_checklist_readiness_enquiry: 'click_checklist_readiness_enquiry',
@@ -708,7 +709,7 @@ dsNoteIntentPage();
 
 const trackEvent = (eventName, params = {}) => {
   if (!eventName) return;
-  if (eventName === 'click_whatsapp' || eventName === 'click_booking' || eventName === 'click_rfq_guide_enquiry' || eventName === 'click_landing_zone_enquiry' || eventName === 'click_azure_hub_enquiry' || eventName === 'click_aws_hub_enquiry' || eventName === 'click_aws_audit_guide_enquiry' || eventName === 'click_manufacturing_guide_enquiry' || eventName === 'click_alt_sticky_enquiry' || eventName === 'click_waste_estimator_enquiry' || eventName === 'click_home_service_enquiry' || eventName === 'click_checklist_readiness_enquiry' || eventName === 'click_checklist_scorecard_hop' || eventName === 'click_free_resource_enquiry' || eventName === 'chat_service_handoff_click' || eventName === 'chat_service_link_click' || eventName === 'click_scorecard_band_service' || eventName.startsWith('click_service_')) {
+  if (eventName === 'click_whatsapp' || eventName === 'click_booking' || eventName === 'click_rfq_guide_enquiry' || eventName === 'click_landing_zone_enquiry' || eventName === 'click_azure_hub_enquiry' || eventName === 'click_aws_hub_enquiry' || eventName === 'click_aws_audit_guide_enquiry' || eventName === 'click_manufacturing_guide_enquiry' || eventName === 'click_alt_sticky_enquiry' || eventName === 'click_alt_verdict_inline_jump' || eventName === 'click_waste_estimator_enquiry' || eventName === 'click_home_service_enquiry' || eventName === 'click_checklist_readiness_enquiry' || eventName === 'click_checklist_scorecard_hop' || eventName === 'click_free_resource_enquiry' || eventName === 'chat_service_handoff_click' || eventName === 'chat_service_link_click' || eventName === 'click_scorecard_band_service' || eventName.startsWith('click_service_')) {
     const now = Date.now();
     if (dsSigSeen[eventName] && now - dsSigSeen[eventName] < DS_CLICK_DEDUPE_MS) return;
     dsSigSeen[eventName] = now;
@@ -4629,6 +4630,52 @@ const installAltScopeTrustF077 = () => {
   document.querySelectorAll('[data-ds-f077-scope]').forEach((el) => { el.hidden = false; });
 };
 installAltScopeTrustF077();
+
+// F-084: Verdict-to-inline scroll cue on AWS CE alternatives hub (variant alt_verdict_inline_f084_*).
+const DS_ALT_VERDICT_INLINE_F084_PATH = '/aws-cost-explorer-alternatives';
+const DS_ALT_VERDICT_INLINE_F084_ANCHOR = '#aws-cost-explorer-enquiry-f042';
+const DS_ALT_VERDICT_INLINE_F084_SESSION = 'dsAltVerdictInlineArmF084';
+const dsAltVerdictInlineArmF084 = () => {
+  if (dsTrackingOptedOut()) return 'control';
+  try {
+    const cached = window.sessionStorage.getItem(DS_ALT_VERDICT_INLINE_F084_SESSION);
+    if (cached === 'show' || cached === 'control') return cached;
+  } catch { /* ignore */ }
+  const vid = String(dsVisitorId || '');
+  const bucket = /^[a-f0-9]{16}$/i.test(vid) ? parseInt(vid.slice(6, 8), 16) : 0;
+  const arm = (bucket % 2) === 0 ? 'show' : 'control';
+  try { window.sessionStorage.setItem(DS_ALT_VERDICT_INLINE_F084_SESSION, arm); } catch { /* ignore */ }
+  return arm;
+};
+const installAltVerdictInlineF084 = () => {
+  const path = String(window.location.pathname || '').replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  if (path !== DS_ALT_VERDICT_INLINE_F084_PATH) return;
+  const arm = dsAltVerdictInlineArmF084();
+  const token = `alt_verdict_inline_f084_${arm}`;
+  try {
+    const v = document.documentElement.getAttribute('data-ds-variant') || '';
+    if (!/\balt_verdict_inline_f084_(show|control)\b/.test(v)) {
+      const stripped = v.replace(/\balt_verdict_inline_f084\b/g, '').replace(/\s+/g, ' ').trim();
+      document.documentElement.setAttribute('data-ds-variant', stripped ? `${stripped} ${token}` : token);
+    }
+  } catch { /* ignore */ }
+  if (arm !== 'show' || dsInlineFormArmF042() !== 'inline') return;
+  const cue = document.querySelector('[data-ds-f084-cue]');
+  if (cue) cue.hidden = false;
+  document.querySelectorAll('a[data-ds-f084-jump="1"]').forEach((link) => {
+    link.setAttribute('href', DS_ALT_VERDICT_INLINE_F084_ANCHOR);
+    if (link.dataset.dsF084JumpWired) return;
+    link.dataset.dsF084JumpWired = '1';
+    link.addEventListener('click', () => {
+      trackEvent('click_alt_verdict_inline_jump', {
+        page_path: path,
+        service: 'cost-review',
+        source: 'verdict_cue',
+      });
+    });
+  });
+};
+installAltVerdictInlineF084();
 
 // F-050: On /pricing inline arm, route priced CTAs to on-page 3-field form (synced with chooser via F-027).
 const installInlineFormAbF050 = () => {
