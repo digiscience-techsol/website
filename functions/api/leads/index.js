@@ -123,9 +123,14 @@ export async function onRequest({ request, env }) {
   allKeys.sort((a, b) => {
     const aTime = String(a?.metadata?.submittedAt || a?.name || '');
     const bTime = String(b?.metadata?.submittedAt || b?.name || '');
-    return bTime.localeCompare(aTime);
+    return bTime.localeCompare(aTime) || String(b?.name || '').localeCompare(String(a?.name || ''));   // tie-break on key name so page boundaries are deterministic
   });
-  const newestKeys = allKeys.slice(0, limit);
+  // Paging for pollers: before=<time>|<key> (the nextBefore this API returns) yields only records strictly after that position in (time desc, key desc) order, so equal timestamps at a page edge are neither skipped nor repeated.
+  const before = url.searchParams.get('before');
+  const keyTime = (k) => String(k?.metadata?.submittedAt || k?.name || '');
+  const [bt, bn] = before ? [before.split('|')[0], before.includes('|') ? before.split('|').slice(1).join('|') : null] : [null, null];
+  const pool = before ? allKeys.filter((k) => keyTime(k) < bt || (bn !== null && keyTime(k) === bt && String(k.name) < bn)) : allKeys;
+  const newestKeys = pool.slice(0, limit);
   const records = (await Promise.all(newestKeys.map(async (item) => {
     const value = await env.LEADS_KV.get(item.name, 'json');
     return value ? sanitizeRecord(value) : null;
@@ -137,6 +142,7 @@ export async function onRequest({ request, env }) {
     ok: true,
     count: records.length,
     totalStored: allKeys.length,
+    nextBefore: pool.length > limit ? `${keyTime(newestKeys[newestKeys.length - 1])}|${newestKeys[newestKeys.length - 1].name}` : '',
     cursor: '',
     leads: records
   }), {

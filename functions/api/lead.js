@@ -134,7 +134,8 @@ const toLead = (payload, request) => {
     sourcePage: sourcePage.split(/[?#]/)[0].slice(0, 250),
     serviceId: /^[a-z0-9-]{1,80}$/.test(payload.serviceId || '') ? payload.serviceId : '',
     formType,
-    submittedAt: getFirst(payload, ['submittedAt']) || new Date().toISOString(),
+    submittedAt: new Date().toISOString(),   // server clock only: a client-supplied submittedAt could pin a record to the top of /api/leads or skew a poller's watermark
+    clientSubmittedAt: getFirst(payload, ['submittedAt']) || '',
     fullName,
     businessEmail,
     phone: phoneVal,
@@ -443,7 +444,11 @@ async function handleLead({ request, env, waitUntil }) {
     const score = scored.total;
     const category = scored.tier;
     const quarantined = quality.quality === 'suspect' || quality.quality === 'spam';
-    const recommendedAction = nextAction(lead, category);
+    const recommendedAction = quarantined
+      ? 'Quarantined by the spam filter: stored only. No reply, no nurture. Review by hand in the lead list.'
+      : quality.quality === 'test'
+        ? 'Internal or test record: no action. No reply, no nurture.'
+        : nextAction(lead, category);
     const unsubToken = randomToken(12);
     const record = {
       leadId,
