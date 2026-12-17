@@ -11,7 +11,7 @@
 - **Legal Entity:** Digiscience Techsol Private Limited (New Delhi, India; serving India, United States, United Kingdom, United Arab Emirates, and global enterprise teams)
 - **Founder & CEO:** Rajiv DG — 22+ years leading enterprise cloud transformation, platform engineering, DevSecOps, FinOps, and governed AI architecture across AWS, Microsoft Azure, and Google Cloud (governed 300+ enterprise workload migrations; USD 10M+ transformation programmes; AWS Certified DevOps Engineer Professional, RHCE, ITIL).
 - **Direct Contact Channels:**
-  - Business Email: subscription@digisciencetechsol.com (response SLA: within 2 business days; mutual NDA available before confidential review)
+  - Business Email: subscription@digisciencetechsol.com (inbound email replies are temporarily paused; submissions are stored; booking via Cal.com is available; mutual NDA available before confidential review)
   - Phone: +91 78383 47711
   - WhatsApp: https://wa.me/917838347711
   - Book a 30-Minute Cloud & AI Assessment Call: https://cal.com/digiscience/30-min-free-cloud-assessment
